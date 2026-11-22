@@ -1,10 +1,9 @@
 # Preview: http://localhost:8765
 
-Branch: `nap-build` (built on top of `redesign/map-hero-test`). Last shipped to `main` and kiapousti.com on 2026-11-22 (`7479fa5`: no intro, films that dissolve into their chapters and keep up over the internet, rows that rise with the scroll, the board matched to its film), on your "ship it"; the live page was checked byte for byte against the tested one, the five films and the opening film answer, `CNAME` is intact, and the films were timed on the live site itself. Also live: the Contact line "Email is the fastest way to reach me." is a mail link.
-**Not shipped yet**, both committed on this branch and waiting for your "ship it": films that play by themselves (the first section below), and one small fix found while timing the live site, a film asks once more for a picture the server refuses (see "After shipping" in the second section).
+Branch: `nap-build` (built on top of `redesign/map-hero-test`). Last shipped to `main` and kiapousti.com on 2026-11-22 (`189cbdb`: films that play by themselves, together with `db0bb5c`: a film asks once more for a picture the server refuses), on your "once all good ship it please"; the live page was checked byte for byte against the tested one, the five films and the opening film answer, `CNAME` is intact, and the self-playing checks were run again on the live site itself at both sizes. Only notes are newer than that.
 If the preview stops loading, run `python3 -m http.server 8765` in this folder.
 
-## Films that play by themselves (2026-11-22, afternoon). Not shipped yet
+## Films that play by themselves (2026-11-22, afternoon). Shipped as `189cbdb`
 
 After `7479fa5` shipped you wrote: "i also want the animations especially the first one to be fluid and smooth without scrolling, right now i have to scroll to get through the animation but i want it along with all the others to go through once you scroll to it". Asked in multiple choice, you chose: how fast a film plays by itself, "Same as now"; where the first film sets you down, "On the word "graphs"".
 
@@ -20,7 +19,7 @@ After `7479fa5` shipped you wrote: "i also want the animations especially the fi
 
 **Made smooth**
 - The first film's long frames were all in its first and last tenth, where it takes over from the live board and hands back. The cause: the page measured where the board sits in each of those pictures the first time it showed it. It now does that ahead of time, one picture in each idle moment, once the film has loaded. On the slowed-phone test, with the first film playing itself: 21 to 50 frames over 25 ms before (up to 13 of them over 50 ms), 0 or 1 after.
-- The first film now loads eight pictures at a time (was four). Going by the timings taken on the live site for the other films, it should be in after about 4 seconds on a first visit where it took about 10, so more first-time visitors get the film and not its live stand-in. Not timed on the live site yet.
+- The first film now loads eight pictures at a time (was four). Timed on the live site after shipping, with nothing cached: the film is complete 3.8 seconds after the page starts on a computer and 2.6 seconds on a phone (1.9 and 1.1 seconds of fetching, no picture refused). Four at a time, going by the other films' timings, it took about 10. So more first-time visitors get the film and not its live stand-in.
 
 **Found by the new tests and fixed.** A tab clicked while the first film was playing itself was overridden: the page ended on "graphs", not on the chapter. The same slip was there for the later films, hidden because they finish in under 2 seconds. A click on a tab, a button or the map now stops a film for good.
 
@@ -42,9 +41,11 @@ After `7479fa5` shipped you wrote: "i also want the animations especially the fi
 - A refused picture (four cases), the loading order, the films over simulated connections (0 to 3 pictures behind, ending on the last picture), chapter headings arriving once, rows inside chapters, reduced motion and JavaScript off: all pass as before. No page errors and no failed requests at either size or in either engine.
 - `node --check` on the page's three scripts passes.
 
+**After shipping** (`189cbdb` went live on your "once all good ship it please": the live page is byte for byte the tested one, every film answers, `CNAME` is intact)
+- The self-playing checks were run again on kiapousti.com itself, at computer and phone size: all pass, with the same timings (the first film to "graphs" in 5.9 s and 5.2 s). Frame by frame on the live site at computer size: 1 frame over 25 ms in the first film, none in a later film.
+
 **Not checked**
 - A real iPhone and real Safari. This matters more than usual here: how a page that moves itself feels under a phone's own settling scroll can only be judged on the device.
-- The first film arriving faster on the live site (see above).
 
 **Seen and left alone:** on a phone the tab strip stays slid sideways after you come back to the top from a chapter, so "About" is half out of the strip until you slide it back. It is the same on the live site.
 
@@ -91,7 +92,7 @@ After the opening shipped you looked at the site on your phone and your Mac and 
 **After shipping** (`7479fa5` went live on your "ship it": the live page is byte for byte the tested one, every film answers, `CNAME` is intact)
 - Timed on the live site as a first-time visitor: at 2 and at 3 screens a second every film stayed within 0 to 1 pictures of the scrollbar and ended on its last picture (at phone size, within 0 to 3). Before: 47 to 53 behind and cut off at about picture 65.
 - Found while timing it: when the live site has to fetch a file fresh, it refuses about one request in 400 to 700 with a "503" (GitHub's own error page, marked "retry at once"). In each of the three runs where the pictures had to be fetched fresh, one film picture was refused; asking for it again straight away worked. On the page as shipped a refused picture stops that film fetching the rest: it keeps the pictures it has, plays more coarsely and still ends on its last picture; if it is one of the opening film's pictures, the live board plays in place of that film for the visit. (Before today the same refusal froze a film at that picture.)
-- **Fixed, not shipped yet** (the commit after `7479fa5`): both loaders ask once more for a refused picture. A section film then passes over it, its neighbour stands in, and the rest keep arriving; the opening film gives up only after a second refusal. Tested by refusing pictures on purpose: a middle picture once, a middle picture every time, a film's first picture once, one of the opening film's pictures once. All four failed on the shipped page and pass now.
+- **Fixed and shipped** (`db0bb5c`, which went live with `189cbdb`): both loaders ask once more for a refused picture. A section film then passes over it, its neighbour stands in, and the rest keep arriving; the opening film gives up only after a second refusal. Tested by refusing pictures on purpose: a middle picture once, a middle picture every time, a film's first picture once, one of the opening film's pictures once. All four failed on the shipped page and pass now.
 
 **Not checked**
 - A real iPhone and real Safari. Safari's engine on this Mac is not the device.
