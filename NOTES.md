@@ -1,7 +1,29 @@
 # Preview: http://localhost:8765
 
-Branch: `nap-build` (built on top of `redesign/map-hero-test`). Last shipped to `main` and kiapousti.com on 2026-11-22 (`189cbdb`: films that play by themselves, together with `db0bb5c`: a film asks once more for a picture the server refuses), on your "once all good ship it please"; the live page was checked byte for byte against the tested one, the five films and the opening film answer, `CNAME` is intact, and the self-playing checks were run again on the live site itself at both sizes. Also live: the Contact line "Email is the fastest way to reach me." is a mail link. Shipped after that, on 2026-12-03 on your "Ship it": the 3D lag fix (`f016f34`, next section); the live page was checked byte for byte against the committed one, the films and the 3D model file answer, and `CNAME` is intact. Only notes are newer than that.
+Branch: `nap-build` (built on top of `redesign/map-hero-test`). Last shipped to `main` and kiapousti.com on 2026-11-22 (`189cbdb`: films that play by themselves, together with `db0bb5c`: a film asks once more for a picture the server refuses), on your "once all good ship it please"; the live page was checked byte for byte against the tested one, the five films and the opening film answer, `CNAME` is intact, and the self-playing checks were run again on the live site itself at both sizes. Also live: the Contact line "Email is the fastest way to reach me." is a mail link. Shipped after that, on 2026-12-03 on your "Ship it": the 3D lag fix (`f016f34`, next section); the live page was checked byte for byte against the committed one, the films and the 3D model file answer, and `CNAME` is intact. Newer than that and NOT live yet: the first film flowing straight into "graphs" (next section), committed and waiting for your "ship it".
 If the preview stops loading, run `python3 -m http.server 8765` in this folder.
+
+## The first film flows straight into "graphs" (2026-12-03, night). Committed, not shipped
+
+You wrote: "after it shows the monte carlo transition in that nice animation it goes back to the small one that goes into the parts of the second part. Can we change it so it transforms from the first nice animation to the next without doing that". Stills of the live page showed what that was: after the film the page handed back to the small live board, which changed colour and broke into pieces that flew into the network beside "graphs".
+
+**What changed** (one CSS line and script; no words, no new pictures)
+- Once the film's pictures have arrived, the film plays to its wide shot of the whole triangle of pegs (picture 100 of 120; 67 of 80 on phones), holds it, and dissolves into "graphs" with the network already formed and in place. The small board, its colour change and its break-up are not shown.
+- "graphs" moves up under the film's last screen of scroll, as chapters do under their films, so the page is one screen shorter: 32.1 screens on a computer (was 33.1), 52.4 on a phone (was 53.4).
+- If the film's pictures have not arrived, nothing changes: the live board plays in the film's place and turns into the network as before.
+- Kept: no intro, the home screen, the film playing by itself, your scroll taking over, landing on "graphs", scrolling back up.
+
+**Checked** (Chrome and Safari's engine through Playwright, 1440 x 900 and phone size; a render was running, so timings are rough)
+- Before and after stills, held and in motion (a real mouse wheel at a steady pace, and the page playing by itself), eight runs: the film and "graphs" together never fell below full coverage, "graphs" moved 0 px on screen while showing, the page never stepped backwards.
+- Standing checks 11 of 11 in both engines at both sizes, and once more by the approval agent. The first film now lands on "graphs" in about 4 to 5 s on a computer (was 6.3).
+- With the film's pictures blocked the page keeps its old length and the live board plays. Opened at Experience before the pictures arrive, the page does not jump when they do.
+- Reduced motion and JavaScript off: the same as before, line for line. No page errors, no failed requests.
+
+**Left alone:** when the page lands on "graphs" the word sits 27.5 px lower than where it finally pins. It did before too. A faint ghost of the pegs shows behind "graphs" for a moment near the end of the dissolve.
+
+**Not checked:** real Safari and a real iPhone, including the phone's moving toolbar.
+
+**Not built, on the approval agent's call:** a rendered ending in which the brass lattice of pegs lets go of the board and settles into the network (about 50 new pictures, about 15 minutes of rendering, about 0.6 MB more on a computer). She judged it too close to the pieces flying together that you asked to be spared. If the dissolve still feels like a cut, say so and it gets made.
 
 ## The 3D models stop slowing your scroll (2026-12-03). Shipped as `f016f34`
 

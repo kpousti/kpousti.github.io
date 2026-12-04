@@ -402,6 +402,7 @@ footer { padding: 0 24px 96px; text-align: left; max-width: 1128px; margin: 0 au
 .fly:not(.live) .fly-stage { display: none; }
 .fly.live { height: 190vh; }
 .fly.live.filmed { height: 330vh; } /* with the opening film: more scroll for it to play over */
+.fly.live.filmed.cut { margin-bottom: -100vh; } /* once the film's pictures are in, its last screen of scroll is the giant words' own arrival: the film dissolves into "graphs", which waits behind it already in place (script) */
 .film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; will-change: opacity, transform; } /* the film's frames, drawn by scroll; it fills the screen, cropped to fit like a photo */
 .fly.live .fly-stage, .reel.live .fly-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; pointer-events: none; }
 /* Section films: before a chapter, a film made in advance plays by scroll, the way the opening one does. Script turns each one on once it knows the film's pictures are there; without script, with reduced motion, or with no footage, the section takes no room at all.
@@ -1205,6 +1206,7 @@ var pointer = { x: -1, y: -1, active: false };
   function go(to, el) { // el: the film this glide plays
     var H = window.innerHeight, pace = (window.innerWidth < 700 ? 0.8 : 0.65) * H * (to < window.scrollY ? 1.5 : 1), id = carry = performance.now(), last = id, pos = window.scrollY, v = 0; // px a second; quicker going back up, where there is no film to keep pace with
     var down = to >= pos, T = gaps.slice().sort(function (a, b) { return a - b; })[gaps.length >> 1] || 1000 / 60, beat = el && window.KP_BEAT ? window.KP_BEAT(el, down, 1000 / T) : null; // the film's stretch of the page and its beat (see KP_BEAT); nothing if its pictures are not there, and then the page glides as it always did
+    if (beat && down && to < beat.y1) beat.y1 = to; // the first film ends where "graphs" is pinned; where a phone's toolbars make a screen shorter than 100vh that is a few pixels early, and the film must not carry the page past it
     (function step(now) {
       if (carry !== id) return; // the visitor took over
       var dt = Math.min(50, now - last) / 1000, left = to - pos, d = Math.abs(left); last = now;
@@ -3706,7 +3708,8 @@ import * as THREE from './vendor/three.module.min.js';
   // ----- The opening film. The fly-through can be played from a film: a camera move over the same board, rendered in Blender (blender/film_galton.py) as numbered pictures with no background, film/d for computers and film/p for phones.
   // The page draws the picture that matches the scroll. The pictures load quietly after the page is up; until every one is there the live fly-through plays as before, and the film takes over only while it is off screen.
   // No film with reduced motion, when the visitor has asked to save data, or on a slow connection. -----
-  var NET = navigator.connection || {}, CINE = !REDUCE && !NET.saveData && !/2g|3g/.test(NET.effectiveType || ''), FILM = { tf: '', tiny: null, n: PHONE ? 80 : 120, dir: PHONE ? './film/p/' : './film/d/', img: [], got: 0, loaded: false, ok: false, at: -1, a: -1, cv: document.getElementById('film'), ctx: null };
+  var NET = navigator.connection || {}, CINE = !REDUCE && !NET.saveData && !/2g|3g/.test(NET.effectiveType || ''), FILM = { tf: '', tiny: null, n: PHONE ? 80 : 120, dir: PHONE ? './film/p/' : './film/d/', img: [], got: 0, loaded: false, ok: false, cut: false, out: 0, at: -1, a: -1, cv: document.getElementById('film'), ctx: null, stage: thru && thru.querySelector('.thru-stage'), so: '', st: '' };
+  FILM.j = Math.round(0.83 * (FILM.n - 1)); // the wide shot with the whole triangle of pegs (picture 100 of 120, 67 of 80): the film ends here and dissolves into "graphs" instead of pulling back to the small board
   if (FLY && FILM.cv && CINE) {
     flyEl.classList.add('filmed'); FILM.ctx = FILM.cv.getContext('2d'); if (PHONE) { FILM.cv.width = 720; FILM.cv.height = 1280; }
     var filmNext = 0, filmGet = function (again) { // eight at a time, in order (the live site answers a batch in about a third of a second whatever its size, so the film is in after about 4 s on a first visit, where four at a time took about 10); again: a picture the server refused, asked for a second time (the live site answers about one request in 800 with a 503)
@@ -3726,10 +3729,25 @@ import * as THREE from './vendor/three.module.min.js';
     return span < 10 ? null : { y0: y0, y1: y0 + span, n: F.n, ppr: hz >= rate ? 1 / Math.round(hz / rate) : Math.round(rate / hz) };
   };
   function playX(el) { var P = window.KP_PLAY; return P && P.el === el ? P : null; } // a film playing itself says which picture it is on
-  function film(fl) { // every frame: fl is how far through the fly-through the page is. Answers how much of the screen the film has (0 to 1)
+  function film(fl, tt, tb, span) { // every frame: fl is how far through the fly-through the page is; tt, tb: the top and bottom of the giant words' section on screen; span: the film's stretch of scroll. Answers how much of the screen the film has (0 to 1)
     if (!FILM.ctx) return 0;
     if (FILM.loaded && !FILM.ok && (fl <= 0 || fl >= 1)) FILM.ok = true;
-    var a = FILM.ok ? smooth(fl / 0.045) * (1 - smooth((fl - 0.955) / 0.045)) : 0, P = playX(flyEl), i = P ? Math.floor(P.x + 1e-6) : Math.round(fl * (FILM.n - 1)); // it dissolves in from the live board and back out to it, where both show the whole board from the front
+    if (FILM.ok && !FILM.cut && (fl <= 0 || tb < 0)) { // the giant words move up under the film's last screen, only while neither is on screen: above it nothing moves; below it the page is put back where it was, so the reader sees no jump (whether or not the browser does that itself)
+      FILM.cut = true; flyEl.classList.add('cut');
+      if (fl > 0) { var dy = thru.getBoundingClientRect().top - tt; if (Math.abs(dy) > 1) window.scrollBy(0, dy); }
+      return 0;
+    }
+    FILM.out = FILM.cut ? 1 - smooth(tt / Math.max(1, (1 - FILM.j / (FILM.n - 1)) * span)) : smooth((fl - 0.955) / 0.045); // with the words behind it, the film dissolves into them over its last pictures, done exactly as they are pinned; without, it hands back to the live board
+    var a = FILM.ok ? smooth(fl / 0.045) * (1 - FILM.out) : 0, P = playX(flyEl), i = P ? Math.floor(P.x + 1e-6) : Math.round(fl * (FILM.n - 1)); // it dissolves in from the live board, where both show the whole board from the front
+    if (FILM.cut) {
+      i = Math.min(i, FILM.j); // the dissolve holds the wide shot
+      var so = tt <= 0 ? '' : tt < H ? FILM.out.toFixed(3) : '0', st = tt > 0 && tt < H; // the words come up under the film unseen, and show only as the film dissolves
+      if (so !== FILM.so) FILM.stage.style.opacity = FILM.so = so;
+      if (st !== FILM.st) { // held where they will stand once the page stops on "graphs": fixed to the screen, so the browser holds them as it scrolls (moved back from script each frame, they trailed a hand's scroll by a frame)
+        FILM.st = st; var S = FILM.stage.style;
+        if (st) { S.top = (FILM.stage.getBoundingClientRect().top - tt).toFixed(1) + 'px'; S.left = S.right = '0'; S.position = 'fixed'; } else S.position = S.top = S.left = S.right = '';
+      }
+    }
     if (a !== FILM.a) { FILM.a = a; FILM.cv.style.opacity = a; }
     if (a > 0 && i !== FILM.at && FILM.img[i]) {
       var dir = i >= FILM.at ? 1 : -1, q, im; FILM.at = i; FILM.ctx.clearRect(0, 0, FILM.cv.width, FILM.cv.height); FILM.ctx.drawImage(FILM.img[i], 0, 0, FILM.cv.width, FILM.cv.height);
@@ -3750,7 +3768,7 @@ import * as THREE from './vendor/three.module.min.js';
   }
   function filmFit(fl, lx, ly, S) { // through the two cross-fades the film's picture is moved and scaled so that its board lies exactly on the live one (lx, ly: the live model's place on screen; S: its pixels per unit), on any size of screen; then it eases to its own framing
     if (!FILM.ctx || !(FILM.a > 0)) return;
-    var t = Math.max(1 - smooth((fl - 0.045) / 0.07), smooth((fl - 0.885) / 0.07)), b = t > 0.001 ? filmBox(FILM.at) : null, tf = '';
+    var t = Math.max(1 - smooth((fl - 0.045) / 0.07), FILM.cut ? 0 : smooth((fl - 0.885) / 0.07)), b = t > 0.001 ? filmBox(FILM.at) : null, tf = FILM.cut && FILM.out > 0 ? 'scale(' + (1 - 0.06 * FILM.out).toFixed(4) + ')' : ''; // dissolving into "graphs", the held wide shot keeps drawing back a little
     if (b) {
       var sc = Math.max(W / FILM.cv.width, H / FILM.cv.height), fw = FILM.cv.width * sc, fh = FILM.cv.height * sc, k = (2.28 * K * S) / (b.h * fh); // the board, feet to crown, is 2.28 of its own units tall
       var cx = (b.cx - 0.5) * fw, cy = (b.cy - 0.5) * fh, dx = lx - W / 2 - cx * k, dy = ly - (BY + 0.015 * K - 0.05) * S - H / 2 - cy * k; // the film's board, measured from the middle of the screen; and how far it must move once scaled
@@ -3893,11 +3911,13 @@ import * as THREE from './vendor/three.module.min.js';
     var lag = sc - sS, heroBottom = hero.getBoundingClientRect().bottom, rr = thru.getBoundingClientRect(), r = { top: rr.top + lag, bottom: rr.bottom + lag, height: rr.height };
     // The fly-through between the opening and "How I think": fe is how far it has arrived, fl how far through it, and peak is 0 at both ends and 1 in the middle, where the camera is closest.
     var fr = FLY ? flyEl.getBoundingClientRect() : null, fe = FLY ? smooth((H - fr.top - lag) / H) : 0, fl = FLY ? clamp(-(fr.top + lag) / Math.max(1, fr.height - H), 0, 1) : 0, peak = Math.pow(Math.sin(Math.PI * smooth(fl)), 2);
-    boom = 0.42 * peak; var filmO = film(fl), filmR = reels(lag), filmA = Math.max(filmO, filmR); // how much of the screen a film has: the opening one, or a section's
+    boom = 0.42 * peak; var filmO = film(fl, r.top, r.bottom, FLY ? fr.height - H : 0), filmR = reels(lag), filmA = Math.max(filmO, filmR); // how much of the screen a film has: the opening one, or a section's
     window.KP_COVER = filmR >= 0.999; // a section film has the whole screen: the sea behind it rests too (see the backdrop)
     LITE = !REDUCE && now - scAt < 250 && filmA <= 0; // see draw3d
     // Poses blended by scroll: beside the hero words, crossing the giant word in the pinned scene, then centred behind each chapter.
     var en = smooth((H - r.top) / H), q = smooth(-r.top / Math.max(1, r.height - H)), out = clamp((H - r.bottom) / H, 0, 1), d = smooth(out);
+    var melt = FILM.cut && r.top > 0 && r.top < H ? FILM.out : 0; // the words came up under the film: under the film the model stays the board, as before (and the board's readout stays over the film); as the film dissolves it is already the network beside "graphs" (its change from the board is never seen)
+    if (FILM.cut && r.top > 0 && r.top < H) en = melt > 0 ? 1 : 0;
     // Every chapter and every project is a stop with its own shape. Entering a chapter, the model fades in at its place in the title block, already rebuilding; entering a project, the model slides across to the free side as it changes.
     var ql = clamp(-r.top / Math.max(1, r.height - H), 0, 1), lift = 1 - smooth((ql - 0.4) / 0.25); // how far through the pinned scene, unsmoothed; and how high the network floats
     // The page opens on the turbine. Arriving at "How I think" its parts become a network of balls and rods floating in space, and the search spreads across it. At "routes" the network settles flat as the streets, the city rises between them and the route is drawn.
@@ -4012,7 +4032,8 @@ import * as THREE from './vendor/three.module.min.js';
       markFor = shown + ':' + plannedAt; mark++;
       for (var xi = 0; xi < shown; xi++) { explored[xi].mark = mark; seenNode[explored[xi].a] = seenNode[explored[xi].b] = mark; }
     }
-    gOff = ride ? rT - sc : 0; galton(now, dt, (pour ? smooth((m - 0.95) / 0.04) : tb > 0 ? smooth((tb - 0.8) / 0.2) : cur ? 0 : 1 - smooth(en * 4)) * smooth((t - partsAt - 900) / 600) * (NAV.on ? 0 : 1), peak, tb > 0 ? 0 : fe);
+    gOff = ride ? rT - sc : 0; galton(now, dt, (pour ? smooth((m - 0.95) / 0.04) : tb > 0 ? smooth((tb - 0.8) / 0.2) : cur ? 0 : melt > 0 ? 1 - melt : 1 - smooth(en * 4)) * smooth((t - partsAt - 900) / 600) * (NAV.on ? 0 : 1), peak, tb > 0 ? 0 : fe);
+    if (melt > 0) gRig.visible = false; // the readout fades with the film; the board's steel balls are not drawn over the network
     if (tb > 0) fly(0, 1, t, 1, 1 - tb); else if (folding) fly(1, 0, t, wc, 0); else fly(cur ? 1 : en, cur ? 0 : lift, t, cur ? (wc > 0.001 ? 1 : 0) : 1, cur ? 1 - wc : 0);
     fittings(cur ? 1 : en, cur ? 0 : lift, cur ? wc : 1); raise(wc); // the turbine's parts stay on as the city's streets, and leave when the city does
     camL.copy(camera.position); city.worldToLocal(camL); dMat.uniforms.uS.value = S * 6 * renderer.getPixelRatio() * (LITE && post && post.k ? post.k : 1); // points are sized in the model's own units
