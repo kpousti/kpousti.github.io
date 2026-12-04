@@ -1,7 +1,37 @@
 # Preview: http://localhost:8765
 
-Branch: `nap-build` (built on top of `redesign/map-hero-test`). Last shipped to `main` and kiapousti.com on 2026-11-22 (`189cbdb`: films that play by themselves, together with `db0bb5c`: a film asks once more for a picture the server refuses), on your "once all good ship it please"; the live page was checked byte for byte against the tested one, the five films and the opening film answer, `CNAME` is intact, and the self-playing checks were run again on the live site itself at both sizes. Also live: the Contact line "Email is the fastest way to reach me." is a mail link. Only notes are newer than that.
+Branch: `nap-build` (built on top of `redesign/map-hero-test`). Last shipped to `main` and kiapousti.com on 2026-11-22 (`189cbdb`: films that play by themselves, together with `db0bb5c`: a film asks once more for a picture the server refuses), on your "once all good ship it please"; the live page was checked byte for byte against the tested one, the five films and the opening film answer, `CNAME` is intact, and the self-playing checks were run again on the live site itself at both sizes. Also live: the Contact line "Email is the fastest way to reach me." is a mail link. Newer than that and NOT live yet: the 3D lag fix of 2026-12-03 (next section), committed and waiting for your "ship it".
 If the preview stops loading, run `python3 -m http.server 8765` in this folder.
+
+## The 3D models stop slowing your scroll (2026-12-03). Committed, not shipped
+
+On 2026-12-01 you wrote that the site is "laggy both on Mac and iPhone". Asked in multiple choice, you said: Safari on the Mac and an iPhone Pro (both 120-a-second screens), Low Power Mode off, in "Films playing", "Scrolling by hand" and "3D models and demos". `kiapousti.com/?fps` read 60 on both. On a page of old/new switches you found the page "Clearly smoother" with the 3D models hidden, and could not tell the film pacings apart ("not sure").
+
+**Why the earlier tests missed it.** They asked whether 60 frames a second arrive on time, in test browsers that run at 60. They do. But Safari scrolls at 120 on your screens and redraws what a page animates from script at 60, and the 3D model was taking 9 to 13 thousandths of a second of the graphics chip per frame, competing with that scrolling.
+
+**What changed** (all of it script: no words, no CSS)
+- While the page is moving and no film is on screen, the 3D model is drawn smaller (about 2 million pixels), with coarser shadows and 8 blur samples, and enlarged. A quarter of a second after the scroll rests it is drawn at full size, as before.
+- The model is not drawn at all when it is off screen or under a film, and the sea strip rests under a section film.
+- The model no longer trails your scroll on computers (it had a deliberate lag of about a tenth of a second). This was the approval agent's call; one line brings it back.
+- Films playing by themselves step evenly: the first film 30 pictures a second (each held exactly two refreshes), section films two pictures a refresh, taken from the screen's own measured refresh. The first film reaches "graphs" in 6.3 s on a computer (was 5.9) and 4.6 s on a phone (was 5.2); a later film takes 2.4 s (was 2.5) and 1.8 s (was 2.3).
+- `?fps` now shows four lines (rate and lowest rate, late frames and the worst gap, film pictures a second, window size) and, on a tap, late frames for each part of the page.
+
+**Checked** (Chrome and Safari's engine through Playwright; Mac size 1728 x 1117 at 2x and phone size 393 x 659 at 3x)
+- Graphics time per drawn 3D frame while the page moves, Mac size, median: Safari's engine 11.0 to 4.0 ms, Chrome 13.0 to 4.8. Measured again by the approval agent on a quiet machine: 11.0 to 4.0 and 14.6 to 5.6. At rest 11 to 10. Around a film the model stays full size on purpose (About by hand: 10).
+- Under a film the 3D is drawn in 0 or 1 frames. The off-screen skip was never wrong (0 of 76 at Mac size, 0 of 1,047 at phone size, both engines).
+- Stills at rest, 3456 x 2234, six positions: 99.99% to 100% of pixels identical.
+- Standing checks 11 of 11 in every run (both engines, both sizes, and once more by the approval agent). Reduced motion and JavaScript off: the same as the old page line for line.
+- Phone size on this Mac: graphics time unchanged (about 2 ms; there was nothing to save), the 3D drawn about half as often.
+
+**Not fixed** (no fix could be proven)
+- In Safari's engine, one slow frame of 42 to 86 ms as each section film first comes up under the hand (43 to 53 before).
+- A 30 to 42 ms script frame just before the first film lands on "graphs".
+- Memory on a phone is unchanged: the first film keeps its 80 pictures for the life of the page (about 295 MB if all are unpacked at once).
+
+**Not checked**
+- Real Safari and a real iPhone. While you scroll the model is softer and sharpens a quarter of a second after you stop; whether that shows as a pop has only been judged from stills.
+
+Made by a diagnosis agent and a proof agent, and passed by an approval agent who re-ran the headline number. The scripts are `.pw-browsers/smooth-*.js` (not in git).
 
 ## Films that play by themselves (2026-11-22, afternoon). Shipped as `189cbdb`
 

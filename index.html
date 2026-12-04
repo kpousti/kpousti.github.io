@@ -1028,6 +1028,54 @@ function applyTheme(key) {
 applyTheme('night');
 var REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+// ---------- ?fps in the address: a readout for chasing lag on a real device (it is not shown otherwise). Four lines: how often the page draws; late frames and the worst gap; the film's beat; the window.
+// Tap it for every part of the page with its own count of late frames. It counts every frame the page draws, in a loop of its own. A frame is late when the gap before it is over one and a half
+// screen refreshes; the refresh is measured here (the middle of the last sixty gaps), never assumed, and Safari's clock only reads in whole milliseconds, so 17 is not late where 16.7 is the refresh. ----------
+(function () {
+  if (!/[?&]fps\b/.test(location.search)) return;
+  var box = document.body.appendChild(document.createElement('div')), gaps = [], T = 1000 / 60, last = 0, n = 0, t0 = 0, rate = 0, low = 0, late = 0, all = 0, worst = 0, worstIn = '', parts = {}, order = [], marks = [], markAt = -1e9, list = false;
+  var pic = -1, shown = -1, shownAt = 0, frameNo = 0, pics = [], film = 'film: none played yet', draw0 = CanvasRenderingContext2D.prototype.drawImage;
+  CanvasRenderingContext2D.prototype.drawImage = function (im) { var m = im && im.src && this.canvas.width > 200 && /film\/.*?(\d+)\.webp/.exec(im.src); if (m) pic = +m[1]; return draw0.apply(this, arguments); }; // which film picture went on screen (only while this readout is on)
+  box.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99;max-width:calc(100vw - 16px);box-sizing:border-box;padding:6px 9px;border-radius:6px;background:rgba(0,0,0,.88);color:#fff;font:12px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;cursor:pointer';
+  box.addEventListener('click', function () { list = !list; show(); });
+  function show() {
+    var s = Math.round(rate) + ' a second' + (low ? ', lowest ' + Math.round(low) : '') + ' (refresh ' + T.toFixed(1) + ' ms)\nlate frames ' + late + ' of ' + all + (worst ? ', worst gap ' + Math.round(worst) + ' ms in ' + worstIn : '') + '\n' + film + '\n'
+      + window.innerWidth + ' x ' + window.innerHeight + ' at ' + window.devicePixelRatio + 'x';
+    if (list) order.forEach(function (k) { s += '\n' + k + ': ' + parts[k].late + ' late of ' + parts[k].n + ', worst ' + Math.round(parts[k].worst) + ' ms'; }); else s += '\n(tap for each part of the page)';
+    box.textContent = s;
+  }
+  (function tick(now) {
+    requestAnimationFrame(tick);
+    var d = now - last, i, here = 'Home', mid = window.scrollY + window.innerHeight / 2, p; last = now; frameNo++;
+    if (now < 4000 || d > 1000 || d <= 0) { t0 = now; n = 0; return; } // the page is still arriving, or the tab was away
+    gaps.push(d); if (gaps.length > 60) gaps.shift();
+    T = gaps.slice().sort(function (a, b) { return a - b; })[gaps.length >> 1];
+    if (now - markAt > 1000) { // where each part of the page begins, read again once a second (the films take their room late)
+      markAt = now; marks = [];
+      [].forEach.call(document.querySelectorAll('.fly.live, #thru, .reel.live, main > .chapter, .finale.live'), function (e) {
+        marks.push([e.getBoundingClientRect().top + window.scrollY, e.id === 'fly' ? 'First film' : e.id === 'thru' ? 'Giant words' : e.getAttribute('data-film') ? 'Film ' + e.getAttribute('data-film') : e.classList.contains('finale') ? 'Ending' : e.id ? e.id.charAt(0).toUpperCase() + e.id.slice(1) : 'Chapter']);
+      });
+      marks.sort(function (a, b) { return a[0] - b[0]; });
+    }
+    for (i = 0; i < marks.length && marks[i][0] <= mid; i++) here = marks[i][1];
+    p = parts[here] || (order.push(here), parts[here] = { n: 0, late: 0, worst: 0 });
+    all++; n++; p.n++;
+    if (d > 1.5 * T) { late++; p.late++; }
+    if (d > p.worst) p.worst = d;
+    if (d > worst) { worst = d; worstIn = here; }
+    if (pic !== shown) { // a film showed a new picture: how many pictures it moved on, and how many refreshes the last one was held
+      if (shown >= 0 && Math.abs(pic - shown) < 20) { pics.push([now, Math.abs(pic - shown), frameNo - shownAt]); if (pics.length > 150) pics.shift(); } else pics = [];
+      shown = pic; shownAt = frameNo;
+    }
+    if (now - t0 >= 1000) {
+      rate = n * 1000 / (now - t0); if (!low || rate < low) low = rate; n = 0; t0 = now;
+      var r = pics.filter(function (q) { return now - q[0] < 1500; }), st = r.map(function (q) { return q[1]; }), hd = r.map(function (q) { return q[2]; }), lo = Math.min.apply(null, st), hi = Math.max.apply(null, st), hl = Math.min.apply(null, hd), hh = Math.max.apply(null, hd);
+      if (r.length > 9) film = 'film: ' + Math.round(r.length * 1000 / Math.max(1, r[r.length - 1][0] - r[0][0])) + ' new pictures a second, ' + (lo === hi && hl === hh ? 'even' : 'uneven (' + (lo !== hi ? 'moves on ' + lo + ' to ' + hi + ' pictures' : 'held ' + hl + ' to ' + hh + ' refreshes') + ')');
+      show();
+    }
+  })(0);
+})();
 function rgba(c, a) { return 'rgba(' + c + ',' + a + ')'; }
 // Seeded random generator, so every visit draws the same graphs.
 function rng(seed) {
@@ -1139,43 +1187,58 @@ var pointer = { x: -1, y: -1, active: false };
 // two thirds of a screen a second (a little more on phones), and slows over the last tenth of a screen. Any wheel, touch, key or click stops it on that frame; after a scroll it goes on when the visitor stops again, and after a click on a tab, a button or the page it stays stopped.
 // It never starts while a finger is down or the page is still coasting, and never without a recent wheel, touch or key: dragging the scrollbar, a reload part way down or a tab click do not set it off.
 // Once it has landed it waits for the visitor's next move.
+// Inside a film's own stretch (while its stage is pinned and its pictures play) the film sets the pace, counted in screen refreshes and not in milliseconds: the first film shows each picture for a whole number of
+// refreshes (30 pictures a second), a section film moves on a whole number of pictures each refresh (120 a second), so the beat is even. Before that it changed picture on an uneven beat (two refreshes, two, one; or two pictures, two, one)
+// at a perfect frame rate. The refresh rate is measured, never assumed to be 60. The film says which picture it is on (KP_PLAY) and the page follows it; KP_PLAY goes the moment the visitor scrolls, touches, clicks or presses a key.
 (function () {
   if (REDUCE) return;
   var lastY = window.scrollY, dir = 1, movedAt = 0, inputAt = -1e9, touching = false, carry = 0; // inputAt starts long ago: a page opened or reloaded inside a film must not move by itself
-  function input() { inputAt = performance.now(); carry = 0; }
-  function hold() { inputAt = -1e9; carry = 0; } // stops it, and leaves it stopped until the visitor scrolls again
+  function input() { inputAt = performance.now(); carry = 0; window.KP_PLAY = null; }
+  function hold() { inputAt = -1e9; carry = 0; window.KP_PLAY = null; } // stops it, and leaves it stopped until the visitor scrolls again
   ['wheel', 'touchmove'].forEach(function (ev) { window.addEventListener(ev, input, { passive: true }); });
   window.addEventListener('keydown', function (e) { if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/.test(e.key)) input(); else hold(); }, { passive: true }); // keys that scroll count as scrolling; Tab and the rest stop it and must not set the page moving under someone using the keyboard
   window.addEventListener('pointerdown', hold, { passive: true }); // a mouse click stops a film that is playing itself (a finger sets it going again when it lifts: its touch events come after this)
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a, button')) hold(); }, true); // a tab, a button or the map: the page goes where that says, and a film must not carry it off on the way
   window.addEventListener('touchstart', function () { touching = true; input(); }, { passive: true });
   ['touchend', 'touchcancel'].forEach(function (ev) { window.addEventListener(ev, function () { touching = false; input(); }, { passive: true }); });
-  function go(to) {
+  var gaps = [], seen = 0; // the last thirty gaps between frames: the screen's refresh as this browser gives it to the page
+  function go(to, el) { // el: the film this glide plays
     var H = window.innerHeight, pace = (window.innerWidth < 700 ? 0.8 : 0.65) * H * (to < window.scrollY ? 1.5 : 1), id = carry = performance.now(), last = id, pos = window.scrollY, v = 0; // px a second; quicker going back up, where there is no film to keep pace with
+    var down = to >= pos, T = gaps.slice().sort(function (a, b) { return a - b; })[gaps.length >> 1] || 1000 / 60, beat = el && window.KP_BEAT ? window.KP_BEAT(el, down, 1000 / T) : null; // the film's stretch of the page and its beat (see KP_BEAT); nothing if its pictures are not there, and then the page glides as it always did
     (function step(now) {
       if (carry !== id) return; // the visitor took over
       var dt = Math.min(50, now - last) / 1000, left = to - pos, d = Math.abs(left); last = now;
       if (d < 0.75) { lastY = to; window.scrollTo(0, to); hold(); return; } // landed: nothing more moves until the visitor does
-      var k = Math.min(1, (now - id) / 420); v += (Math.min(pace * k * k * (3 - 2 * k), Math.max(40, d * 4.5)) - v) * Math.min(1, dt * 10); // the page is at rest when this starts: it eases up to its pace over the first 0.4 s, holds it, and slows over the last tenth of a screen
-      pos += (left < 0 ? -1 : 1) * Math.min(d, v * dt); lastY = Math.round(pos); window.scrollTo(0, pos);
+      if (beat && beat.x === undefined && pos > beat.y0 - 1 && pos < beat.y1 + 1) beat.x = Math[down ? 'ceil' : 'floor']((pos - beat.y0) / (beat.y1 - beat.y0) * (beat.n - 1) - (down ? 0.001 : -0.001)); // the film's own stretch begins, from the next whole picture the way it is going (so the page never steps back)
+      if (beat && beat.x !== undefined && !beat.done) { // a dropped refresh counts double, so the film keeps its time
+        beat.x = clamp(beat.x + (down ? 1 : -1) * beat.ppr * Math.max(1, Math.round(dt * 1000 / T)), 0, beat.n - 1); beat.done = down ? beat.x >= beat.n - 1 : beat.x <= 0;
+        pos = beat.y0 + beat.x / (beat.n - 1) * (beat.y1 - beat.y0); v = beat.ppr * 1000 / T * (beat.y1 - beat.y0) / (beat.n - 1); window.KP_PLAY = { el: el, x: beat.x };
+      } else {
+        var k = Math.min(1, (now - id) / 420); v += (Math.min(pace * k * k * (3 - 2 * k), Math.max(40, d * 4.5)) - v) * Math.min(1, dt * 10); // the page is at rest when this starts: it eases up to its pace over the first 0.4 s, holds it, and slows over the last tenth of a screen
+        pos += (left < 0 ? -1 : 1) * Math.min(d, v * dt);
+      }
+      lastY = Math.round(pos); window.scrollTo(0, pos);
       requestAnimationFrame(step);
     })(id);
   }
   (function tick(now) {
     requestAnimationFrame(tick);
+    if (now - seen > 1 && now - seen < 100) { gaps.push(now - seen); if (gaps.length > 30) gaps.shift(); } seen = now;
     var y = window.scrollY;
     if (y !== lastY) { if (!carry) dir = y > lastY ? 1 : -1; lastY = y; movedAt = now; }
     if (carry || touching || now - movedAt < 48 || now - inputAt < 48 || now - inputAt > 5000) return;
-    var H = window.innerHeight, fly = document.querySelector('.fly.live'), thru = document.getElementById('thru'), reels = document.querySelectorAll('.reel.live'), to = null, r, k, tt, sh, nx;
+    var H = window.innerHeight, fly = document.querySelector('.fly.live'), thru = document.getElementById('thru'), reels = document.querySelectorAll('.reel.live'), to = null, el = null, r, k, tt, sh, nx;
     if (fly && thru) { // the first film: from where the home screen has all but left, to where the giant words are pinned
       r = fly.getBoundingClientRect(); tt = thru.getBoundingClientRect().top;
       if (r.top < 0.3 * H && tt > 2) to = dir > 0 ? y + tt : (y + r.top - H < 0.2 * H ? 0 : y + r.top - H); // down: the first giant word. Up: the home screen (on a phone its lower half, where the board stands)
     }
+    if (to !== null) el = fly;
     for (k = 0; to === null && k < reels.length; k++) {
       r = reels[k].getBoundingClientRect(); sh = reels[k].firstElementChild.offsetHeight; nx = reels[k].nextElementSibling;
       if (r.top < 0.3 * H && r.bottom > sh + 2) to = dir > 0 ? (nx && nx.id && window.KP_AIM ? window.KP_AIM(nx) : y + r.bottom - sh + 8) : y + r.top - 0.62 * H; // the film has most of the screen, or is pinned. Down: where a tab click lands the chapter. Up: far enough that the film is off the screen
+      if (to !== null) el = reels[k];
     }
-    if (to !== null) go(Math.round(to));
+    if (to !== null) go(Math.round(to), el);
   })(0);
 })();
 
@@ -1219,7 +1282,7 @@ var gold = (function () { var d = new Date(), off = ((d.getUTCHours() * 60 + d.g
   }
   function frame(now) {
     requestAnimationFrame(frame);
-    if (now - last < 30 || sky.hidden || document.body.classList.contains('nav')) return; // about thirty frames a second is plenty for water
+    if (now - last < 30 || sky.hidden || window.KP_COVER || document.body.classList.contains('nav')) return; // about thirty frames a second is plenty for water; none while a section film covers it
     last = now; var t = now - t0; place(t);
     gl.uniform1f(U.t, t * 0.001); gl.uniform1f(U.x0, (-geo.left - pan - geo.w / 2) / geo.w * 2.2689); gl.uniform1f(U.night, dusk);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -2612,7 +2675,8 @@ import * as THREE from './vendor/three.module.min.js';
 
   // ----- The model, lit like a product shot on a dark table: warm key light, cool fill, soft shadows -----
   var renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch (e) { return; } // no WebGL: the page reads fine without the model
+  var FX = window.innerWidth >= 1000 && !REDUCE; // computers: the picture is drawn off screen and passed through the camera effects (below), so the canvas itself needs no edge-smoothing: its one full-screen rectangle has no edges
+  try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: !FX, alpha: true }); } catch (e) { return; } // no WebGL: the page reads fine without the model
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
   var scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(28, 1, 0.1, 50), city = new THREE.Group();
@@ -2623,6 +2687,8 @@ import * as THREE from './vendor/three.module.min.js';
   var SHM = window.innerWidth < 700 ? 1024 : window.innerWidth < 1000 ? 2048 : Math.min(4096, renderer.capabilities.maxTextureSize); key.shadow.mapSize.set(SHM, SHM); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.01; // computers get a shadow map four times finer, so shadow edges stay crisp when the camera goes in close
   Object.assign(key.shadow.camera, { left: -1.7, right: 1.7, top: 1.7, bottom: -1.7, near: 0.5, far: 8 });
   var rig = new THREE.Group(); rig.add(key); scene.add(rig); // the lights turn with the camera, so the lit side always faces the viewer
+  var keyMove = SHM > 1024 ? key.clone() : null; // computers: the same light with the coarse shadow map phones use, for while the page is moving (see draw3d); at rest the fine one, as before
+  if (keyMove) { keyMove.shadow.mapSize.set(1024, 1024); keyMove.shadow.bias = key.shadow.bias; keyMove.shadow.normalBias = key.shadow.normalBias; keyMove.visible = false; rig.add(keyMove); }
   var rim = new THREE.DirectionalLight(0x6298ff, 0.7); rim.position.set(2.2, 1.2, -2.6); rig.add(rim);
   var fill = new THREE.DirectionalLight(0xfff1e0, 0.5); fill.position.set(1.2, 1.6, 3.2); rig.add(fill); // from beside the camera: it comes up for the upright charts, which face away from the key light
 
@@ -3650,10 +3716,20 @@ import * as THREE from './vendor/three.module.min.js';
     }, filmStart = function () { setTimeout(function () { for (var q = 0; q < 8; q++) filmGet(); }, 1200); };
     if (document.readyState === 'complete') filmStart(); else window.addEventListener('load', filmStart);
   }
+  // ----- An even beat for a film playing itself. The page's glide asks here as it starts: where this film's own stretch of the page lies, how many pictures it has, and how many it moves on at each screen refresh.
+  // hz is the refresh rate the glide measured. A film is only even at a rate that divides into the screen's, so the rate aimed for (30 pictures a second for the first film, 120 for a section film, and twice that back up the page) becomes
+  // one picture for a whole number of refreshes, or a whole number of pictures a refresh. Scrolled by hand a film follows the scrollbar exactly as before. -----
+  window.KP_BEAT = function (el, down, hz) {
+    var F = el === flyEl ? (FILM.ok ? FILM : null) : REELS.filter(function (R) { return R.el === el && R.img[0]; })[0];
+    if (!F) return null;
+    var rate = (el === flyEl ? 30 : 120) * (down ? 1 : 2), r = el.getBoundingClientRect(), y0 = window.scrollY + r.top, span = (r.height - H) * (el === flyEl ? 1 : 0.7);
+    return span < 10 ? null : { y0: y0, y1: y0 + span, n: F.n, ppr: hz >= rate ? 1 / Math.round(hz / rate) : Math.round(rate / hz) };
+  };
+  function playX(el) { var P = window.KP_PLAY; return P && P.el === el ? P : null; } // a film playing itself says which picture it is on
   function film(fl) { // every frame: fl is how far through the fly-through the page is. Answers how much of the screen the film has (0 to 1)
     if (!FILM.ctx) return 0;
     if (FILM.loaded && !FILM.ok && (fl <= 0 || fl >= 1)) FILM.ok = true;
-    var a = FILM.ok ? smooth(fl / 0.045) * (1 - smooth((fl - 0.955) / 0.045)) : 0, i = Math.round(fl * (FILM.n - 1)); // it dissolves in from the live board and back out to it, where both show the whole board from the front
+    var a = FILM.ok ? smooth(fl / 0.045) * (1 - smooth((fl - 0.955) / 0.045)) : 0, P = playX(flyEl), i = P ? Math.floor(P.x + 1e-6) : Math.round(fl * (FILM.n - 1)); // it dissolves in from the live board and back out to it, where both show the whole board from the front
     if (a !== FILM.a) { FILM.a = a; FILM.cv.style.opacity = a; }
     if (a > 0 && i !== FILM.at && FILM.img[i]) {
       var dir = i >= FILM.at ? 1 : -1, q, im; FILM.at = i; FILM.ctx.clearRect(0, 0, FILM.cv.width, FILM.cv.height); FILM.ctx.drawImage(FILM.img[i], 0, 0, FILM.cv.width, FILM.cv.height);
@@ -3724,7 +3800,7 @@ import * as THREE from './vendor/three.module.min.js';
       if (!R.on && r.bottom > -2 * H && r.top < 3 * H) { R.on = true; for (q = 0; q < 8; q++) reelGet(R); }
       else if (R.on && (r.bottom < -4 * H || r.top > 5 * H)) { R.on = false; R.img = []; R.next = 0; R.at = -1; }
       if (R.img[0] && r.top < H && r.bottom > 0) {
-        var pr = clamp(-r.top / Math.max(1, r.height - H), 0, 1), p = pr, i = Math.round(clamp(p / 0.7, 0, 1) * (R.n - 1)); // how far through its travel, by the scrollbar itself: a film answers the finger at once (the 3D model, which has weight, trails a little)
+        var pr = clamp(-r.top / Math.max(1, r.height - H), 0, 1), p = pr, P = playX(R.el), i = P ? Math.floor(P.x + 1e-6) : Math.round(clamp(p / 0.7, 0, 1) * (R.n - 1)); // how far through its travel, by the scrollbar itself: a film answers the finger at once
         var v = smooth(clamp(1 - r.top / (0.8 * H), 0, 1)), u = smooth(seg(pr, 0.76, 1)), ca = smooth((pr - 0.56) / 0.1) * (1 - smooth((pr - 0.78) / 0.1)); // v: how far it has come up and in; u: how far it has dissolved into its chapter; ca: the chapter's name over its last picture
         a = v * (1 - smooth(u / 0.85));
         tf = u > 0 ? R.out(u) : v < 1 ? 'scale(' + (1.06 - 0.06 * v).toFixed(4) + ')' : ''; // settling to its size as it arrives; drifting its own way as it goes
@@ -3744,7 +3820,7 @@ import * as THREE from './vendor/three.module.min.js';
   }
   // ----- Camera effects, on computers only: the picture is drawn off screen first, then passed through one pass that blurs what is out of focus (more as the camera goes in close), lets the brightest highlights glow, and grades it for the screen -----
   var post = null;
-  if (window.innerWidth >= 1000 && !REDUCE) (function () {
+  if (FX) (function () {
     var rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, depthTexture: new THREE.DepthTexture(2, 2), samples: renderer.capabilities.isWebGL2 ? 4 : 0 }); // four samples a pixel: edges drawn off screen are as smooth as ones drawn straight to the screen
     var u = { tC: { value: rt.texture }, tD: { value: rt.depthTexture }, px: { value: new THREE.Vector2(1, 1) }, coc: { value: 2 }, band: { value: 0.9 }, focus: { value: 6 }, exposure: { value: 1.2 } };
     var mat3 = new THREE.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, toneMapped: false, transparent: true, blending: THREE.NoBlending,
@@ -3764,19 +3840,34 @@ import * as THREE from './vendor/three.module.min.js';
         '  gl_FragColor = vec4(col * al, al);',
         '}'].join('\n') });
     var ps = new THREE.Scene(); ps.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat3));
-    post = { rt: rt, u: u, scene: ps, cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1) };
+    // While the page is moving the picture is drawn smaller (lo, see MOVE_PX), given its camera effects at that size from eight samples in place of sixteen (lite, out) and enlarged to the screen in one plain step (up). At rest it is drawn full size straight to the screen, exactly as before.
+    var lo = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, depthTexture: new THREE.DepthTexture(2, 2), samples: rt.samples }), out = new THREE.WebGLRenderTarget(2, 2, { depthBuffer: false }), up = new THREE.Scene();
+    var lite = new THREE.Scene(); lite.add(new THREE.Mesh(ps.children[0].geometry, new THREE.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, toneMapped: false, transparent: true, blending: THREE.NoBlending, vertexShader: mat3.vertexShader, fragmentShader: mat3.fragmentShader.replace(/16/g, '8') })));
+    up.add(new THREE.Mesh(ps.children[0].geometry, new THREE.ShaderMaterial({ uniforms: { t: { value: out.texture } }, depthTest: false, depthWrite: false, toneMapped: false, transparent: true, blending: THREE.NoBlending, vertexShader: mat3.vertexShader, fragmentShader: 'uniform sampler2D t; varying vec2 u; void main() { gl_FragColor = texture2D(t, u); }' })));
+    post = { rt: rt, lo: lo, out: out, lite: lite, up: up, k: 0, u: u, scene: ps, cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1) };
   })();
+  // The 3D drawing is the dearest thing on the page, and while the page scrolls it competes with the browser's own scrolling for the graphics chip. So while the page is moving and no film has any of the screen (LITE: it scrolled within the last quarter second, by hand or by itself)
+  // the picture is drawn with about MOVE_PX pixels at most and never fewer than one per CSS pixel, and its shadows come from the coarse shadow map that phones use (keyMove). At rest, and around a film, every drawing is full size with the fine shadows, as it always was
+  // (around a film because in Safari's engine the first full-size drawing after a film and a run of small ones took a tenth of a second).
+  var LITE = false, MOVE_PX = 2e6, scSeen = window.scrollY, scAt = -1e9;
   function draw3d(close) { // close: 0 to 1, how far the camera has pushed in; closer means a shallower focus
+    if (keyMove) { key.visible = !LITE; keyMove.visible = LITE; }
     if (!post) { renderer.render(scene, camera); return; }
+    var small = LITE && post.k, rt = small ? post.lo : post.rt; post.u.tC.value = rt.texture; post.u.tD.value = rt.depthTexture; // the blur's reach (px) stays in full-size pixels, so the effects look the same at either size
     post.u.coc.value = 1.6 + 7 * close; post.u.band.value = 0.9 + 1.8 * close; // pushed in, the model fills far more depth: the sharp zone widens with it, so the blades in front of the camera stay crisp and only the far end softens
-    renderer.setRenderTarget(post.rt); renderer.clear(); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(post.scene, post.cam);
+    renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, camera); renderer.setRenderTarget(small ? post.out : null); renderer.render(small ? post.lite : post.scene, post.cam);
+    if (small) { renderer.setRenderTarget(null); renderer.render(post.up, post.cam); }
   }
   // ----- Camera and layout -----
   var W = 0, H = 0, tmpV = new THREE.Vector3(), screenNodes = [], lastPick = 0, t0 = performance.now(), lastKey = '';
   function size() {
     W = window.innerWidth; H = window.innerHeight;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, W < 700 ? 1.5 : 2)); renderer.setSize(W, H, false); cv.style.height = H + 'px'; // phones: fewer pixels to shade
-    if (post) { var pr = renderer.getPixelRatio(); post.rt.setSize(Math.round(W * pr), Math.round(H * pr)); post.u.px.value.set(1 / (W * pr), 1 / (H * pr)); }
+    if (post) {
+      var pr = renderer.getPixelRatio(), k = Math.max(Math.sqrt(MOVE_PX / (W * H * pr * pr)), 1 / pr); post.k = k < 0.9 ? k : 0; // how much smaller each way the moving picture is; 0: the full picture is already about that small
+      post.rt.setSize(Math.round(W * pr), Math.round(H * pr)); post.u.px.value.set(1 / (W * pr), 1 / (H * pr));
+      if (post.k) { post.lo.setSize(Math.round(W * pr * post.k), Math.round(H * pr * post.k)); post.out.setSize(post.lo.width, post.lo.height); }
+    }
     camera.aspect = W / H; lastKey = '';
   }
   size();
@@ -3794,20 +3885,17 @@ import * as THREE from './vendor/three.module.min.js';
   var running = true, spinV = 0, zNow = '';
   var idle = 0, spin = 0, riding = false, rideT = -1, sS = -1, lastNow = 0, mat = new THREE.Matrix4();
 
-  // Add ?fps to the address to see how many frames a second this device draws (for chasing lag on a real phone).
-  var fpsEl = /[?&]fps\b/.test(location.search) && document.body.appendChild(document.createElement('div')), fpsN = 0, fpsT = 0;
-  if (fpsEl) fpsEl.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99;padding:4px 8px;background:#000;color:#fff;font:14px monospace';
   function frame(now) {
     if (!REDUCE) requestAnimationFrame(frame);
-    if (fpsEl && ++fpsN && now - fpsT > 1000) { fpsEl.textContent = Math.round(fpsN * 1000 / (now - fpsT)) + ' fps'; fpsN = 0; fpsT = now; }
     var t = REDUCE ? 1e9 : now - t0, sc = window.scrollY, wide = W >= 1000, dt = Math.min(64, now - lastNow); lastNow = now;
-    // The model follows the scroll with weight: it lags a little, then settles. Everything below reads the page as if scrolled to sS.
-    sS = REDUCE || sS < 0 || !wide ? sc : sS + (sc - sS) * (1 - Math.exp(-dt / 110)); // phones: no lag, the model is carried by the page itself (see "ride" below)
-    if (Math.abs(sc - sS) < 0.2) sS = sc;
+    if (sc !== scSeen) { scSeen = sc; scAt = now; }
+    sS = sc; // the model keeps exact pace with the page on every screen. On computers it used to trail the scroll by about a tenth of a second (so lag, below, is now always nothing); where its canvas is laid on the page (see "ride"), nothing in it shifts while the page scrolls, so the browser's own scrolling carries it
     var lag = sc - sS, heroBottom = hero.getBoundingClientRect().bottom, rr = thru.getBoundingClientRect(), r = { top: rr.top + lag, bottom: rr.bottom + lag, height: rr.height };
     // The fly-through between the opening and "How I think": fe is how far it has arrived, fl how far through it, and peak is 0 at both ends and 1 in the middle, where the camera is closest.
     var fr = FLY ? flyEl.getBoundingClientRect() : null, fe = FLY ? smooth((H - fr.top - lag) / H) : 0, fl = FLY ? clamp(-(fr.top + lag) / Math.max(1, fr.height - H), 0, 1) : 0, peak = Math.pow(Math.sin(Math.PI * smooth(fl)), 2);
     boom = 0.42 * peak; var filmO = film(fl), filmR = reels(lag), filmA = Math.max(filmO, filmR); // how much of the screen a film has: the opening one, or a section's
+    window.KP_COVER = filmR >= 0.999; // a section film has the whole screen: the sea behind it rests too (see the backdrop)
+    LITE = !REDUCE && now - scAt < 250 && filmA <= 0; // see draw3d
     // Poses blended by scroll: beside the hero words, crossing the giant word in the pinned scene, then centred behind each chapter.
     var en = smooth((H - r.top) / H), q = smooth(-r.top / Math.max(1, r.height - H)), out = clamp((H - r.bottom) / H, 0, 1), d = smooth(out);
     // Every chapter and every project is a stop with its own shape. Entering a chapter, the model fades in at its place in the title block, already rebuilding; entering a project, the model slides across to the free side as it changes.
@@ -3927,7 +4015,7 @@ import * as THREE from './vendor/three.module.min.js';
     gOff = ride ? rT - sc : 0; galton(now, dt, (pour ? smooth((m - 0.95) / 0.04) : tb > 0 ? smooth((tb - 0.8) / 0.2) : cur ? 0 : 1 - smooth(en * 4)) * smooth((t - partsAt - 900) / 600) * (NAV.on ? 0 : 1), peak, tb > 0 ? 0 : fe);
     if (tb > 0) fly(0, 1, t, 1, 1 - tb); else if (folding) fly(1, 0, t, wc, 0); else fly(cur ? 1 : en, cur ? 0 : lift, t, cur ? (wc > 0.001 ? 1 : 0) : 1, cur ? 1 - wc : 0);
     fittings(cur ? 1 : en, cur ? 0 : lift, cur ? wc : 1); raise(wc); // the turbine's parts stay on as the city's streets, and leave when the city does
-    camL.copy(camera.position); city.worldToLocal(camL); dMat.uniforms.uS.value = S * 6 * renderer.getPixelRatio(); // points are sized in the model's own units
+    camL.copy(camera.position); city.worldToLocal(camL); dMat.uniforms.uS.value = S * 6 * renderer.getPixelRatio() * (LITE && post && post.k ? post.k : 1); // points are sized in the model's own units
     for (var ai = 0; ai < ASM.length; ai++) if (ASM[ai].g) showAsm(ASM[ai], mo && (ASM[ai] === sA || ASM[ai] === sB) ? 0 : (prev && prev.asm === ASM[ai] ? 1 - m : 0) + (cur && cur.asm === ASM[ai] ? m : 0), t, yaw, !(cur && cur.asm === ASM[ai]));
     mG.visible = false; if (mo) morph(sA, sB, m, t, yaw);
     if (skLit >= 0 && t - skAt > 250) skMark(-1); // the Skills model is no longer showing: no row stays lit
@@ -3945,8 +4033,9 @@ import * as THREE from './vendor/three.module.min.js';
     screenNodes.length = 0;
     for (var q = 0; q < n * n; q++) { node3(q, cur ? 0 : lift, tmpV).project(camera); screenNodes.push((tmpV.x + 1) / 2 * W, (1 - tmpV.y) / 2 * H + (ride ? rT - sc : 0)); }
     // Draw only when something on screen changed, so a still page costs nothing.
-    var k = [NAV.on, yaw.toFixed(4), elev.toFixed(4), S | 0, CX | 0, CY | 0, shown, tubeSegs, draw.toFixed(3), risen, W, H, fA, fB, m.toFixed(3), moving ? now : 0, gTick, sS.toFixed(1), !cur || tb > 0 ? spin.toFixed(2) : 0, story ? sp.toFixed(3) : 0].join(); // spin: the rotor keeps turning even when nothing else moves
-    if (filmA >= 0.999) lastKey = ''; else if (k !== lastKey) { lastKey = k; draw3d(peak); } // while the film has the whole screen the live model is not drawn at all
+    var k = [NAV.on, yaw.toFixed(4), elev.toFixed(4), S | 0, CX | 0, CY | 0, shown, tubeSegs, draw.toFixed(3), risen, W, H, fA, fB, m.toFixed(3), moving ? now : 0, gTick, sS.toFixed(1), !cur || tb > 0 ? spin.toFixed(2) : 0, story ? sp.toFixed(3) : 0, LITE].join(); // spin: the rotor keeps turning even when nothing else moves. LITE: when the page comes to rest the picture is drawn once more, full size and with the fine shadows
+    var away = HIT.x + 3 * S < 0 || HIT.x - 3 * S > W || HIT.y + 3 * S < 0 || HIT.y - 3 * S > H; // the whole model is off the screen (it reaches about a unit and a half from its middle; three is allowed)
+    if (filmA >= 0.999 || away) lastKey = ''; else if (k !== lastKey) { lastKey = k; draw3d(peak); } // while a film has the whole screen, or the model is off it, the live model is not drawn at all
   }
 
 
