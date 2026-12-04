@@ -1,9 +1,9 @@
 # Preview: http://localhost:8765
 
-Branch: `nap-build` (built on top of `redesign/map-hero-test`). Last shipped to `main` and kiapousti.com on 2026-11-22 (`189cbdb`: films that play by themselves, together with `db0bb5c`: a film asks once more for a picture the server refuses), on your "once all good ship it please"; the live page was checked byte for byte against the tested one, the five films and the opening film answer, `CNAME` is intact, and the self-playing checks were run again on the live site itself at both sizes. Also live: the Contact line "Email is the fastest way to reach me." is a mail link. Newer than that and NOT live yet: the 3D lag fix of 2026-12-03 (next section), committed and waiting for your "ship it".
+Branch: `nap-build` (built on top of `redesign/map-hero-test`). Last shipped to `main` and kiapousti.com on 2026-11-22 (`189cbdb`: films that play by themselves, together with `db0bb5c`: a film asks once more for a picture the server refuses), on your "once all good ship it please"; the live page was checked byte for byte against the tested one, the five films and the opening film answer, `CNAME` is intact, and the self-playing checks were run again on the live site itself at both sizes. Also live: the Contact line "Email is the fastest way to reach me." is a mail link. Shipped after that, on 2026-12-03 on your "Ship it": the 3D lag fix (`f016f34`, next section); the live page was checked byte for byte against the committed one, the films and the 3D model file answer, and `CNAME` is intact. Only notes are newer than that.
 If the preview stops loading, run `python3 -m http.server 8765` in this folder.
 
-## The 3D models stop slowing your scroll (2026-12-03). Committed, not shipped
+## The 3D models stop slowing your scroll (2026-12-03). Shipped as `f016f34`
 
 On 2026-12-01 you wrote that the site is "laggy both on Mac and iPhone". Asked in multiple choice, you said: Safari on the Mac and an iPhone Pro (both 120-a-second screens), Low Power Mode off, in "Films playing", "Scrolling by hand" and "3D models and demos". `kiapousti.com/?fps` read 60 on both. On a page of old/new switches you found the page "Clearly smoother" with the 3D models hidden, and could not tell the film pacings apart ("not sure").
 
@@ -30,6 +30,8 @@ On 2026-12-01 you wrote that the site is "laggy both on Mac and iPhone". Asked i
 
 **Not checked**
 - Real Safari and a real iPhone. While you scroll the model is softer and sharpens a quarter of a second after you stop; whether that shows as a pop has only been judged from stills.
+
+**After shipping** (`f016f34` went live on your "Ship it" at 20:48): the live page is byte for byte the committed one, the first film, a section film and the 3D model file answer, and `CNAME` is intact. You had the local preview's address for your Mac and iPhone before saying "Ship it"; what you saw there is not on record.
 
 Made by a diagnosis agent and a proof agent, and passed by an approval agent who re-ran the headline number. The scripts are `.pw-browsers/smooth-*.js` (not in git).
 
