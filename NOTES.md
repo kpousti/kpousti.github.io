@@ -3,6 +3,26 @@
 Branch: `nap-build` (built on top of `redesign/map-hero-test`). Last shipped to `main` and kiapousti.com on 2026-11-22 (`189cbdb`: films that play by themselves, together with `db0bb5c`: a film asks once more for a picture the server refuses), on your "once all good ship it please"; the live page was checked byte for byte against the tested one, the five films and the opening film answer, `CNAME` is intact, and the self-playing checks were run again on the live site itself at both sizes. Also live: the Contact line "Email is the fastest way to reach me." is a mail link. Shipped after that, on 2026-12-03 on your "Ship it": the 3D lag fix (`f016f34`, next section); the live page was checked byte for byte against the committed one, the films and the 3D model file answer, and `CNAME` is intact. Newer than that and NOT live yet: the first film flowing straight into "graphs" (next section), committed and waiting for your "ship it".
 If the preview stops loading, run `python3 -m http.server 8765` in this folder.
 
+## Garage is the only look, and the colour options are gone (2026-12-05). Committed, not shipped
+
+You wrote: "can u change it so its always the garage theme, i dont want the options at the bottom of my page anymore".
+
+**What changed** (`index.html` only; no words changed, nothing added to the page's weight)
+- The page is Garage for everyone: near-black page, graphite panels, red-orange accent. It is built into the page's styles, so it is Garage from the first paint and with scripts off (before, the page started as Pacific Dusk and a script switched it).
+- The row of colour options at the bottom left is removed: its markup, its styles and its script. A choice a visitor saved earlier is no longer read, so someone who had picked another look also gets Garage.
+- The ocean sky and the live sea belonged to Pacific Dusk only, so they are no longer shown. Their element is out of the page, which also stops the sky picture (94 KB on phones, 278 KB on computers) and the sea's drawing code from loading at all. Before, they loaded even when another look hid them.
+- The browser-bar colour (`theme-color`) is Garage's page colour.
+
+**Left in place, unused:** the other four looks in `THEMES`, the ocean backdrop's styles and script, `textures/sky.jpg` and `textures/sky-wide.jpg`. Nothing reaches them now. Removing them is a separate tidy-up, worth doing once you are sure about Garage.
+
+**Not changed:** the tab icon and the share picture (`og.jpg`) are still navy and amber.
+
+**Contrast** (measured): body text 12.9:1 and headings 17.9:1 on the page; secondary text 6.9:1 on the page and 6.5:1 on panels; the red-orange 6.3:1 on the page and 5.9:1 on panels. All are above the 4.5:1 standard; the secondary text and the accent are under the 7:1 this page used to aim for. These are Garage's colours as you picked them, so they were left alone.
+
+**Tested** in Safari's engine at 1440x900 and at iPhone size (`.pw-browsers/garage-check.js`, 17 checks, all pass): the colours; Garage even after a saved "Pacific Dusk" choice; no picker; no sky picture asked for; no sideways scroll; no errors; Garage with scripts off. Stills looked at: home, About, Projects, Skills, the bottom of the page, and the first film handing over to "graphs". The 11 standing checks for the self-playing films pass 11 of 11 at both sizes. All of this ran while the Kia-bot film was rendering on the same Mac, so these are checks of behaviour, not of speed.
+
+**Not tested:** real Safari and a real iPhone. Chrome was not run for this change.
+
 ## The first film flows straight into "graphs" (2026-12-03, night). Committed, not shipped
 
 You wrote: "after it shows the monte carlo transition in that nice animation it goes back to the small one that goes into the parts of the second part. Can we change it so it transforms from the first nice animation to the next without doing that". Stills of the live page showed what that was: after the film the page handed back to the small live board, which changed colour and broke into pieces that flew into the network beside "graphs".
