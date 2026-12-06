@@ -3,7 +3,24 @@
 Branch: `nap-build` (built on top of `redesign/map-hero-test`). Last shipped to `main` and kiapousti.com on 2026-11-22 (`189cbdb`: films that play by themselves, together with `db0bb5c`: a film asks once more for a picture the server refuses), on your "once all good ship it please"; the live page was checked byte for byte against the tested one, the five films and the opening film answer, `CNAME` is intact, and the self-playing checks were run again on the live site itself at both sizes. Also live: the Contact line "Email is the fastest way to reach me." is a mail link. Shipped after that, on 2026-12-03 on your "Ship it": the 3D lag fix (`f016f34`, next section); the live page was checked byte for byte against the committed one, the films and the 3D model file answer, and `CNAME` is intact. Newer than that and NOT live yet: the first film flowing straight into "graphs" (next section), committed and waiting for your "ship it".
 If the preview stops loading, run `python3 -m http.server 8765` in this folder.
 
-## Garage is the only look, and the colour options are gone (2026-12-05). Committed, not shipped
+## Hardwood is the only look (2026-12-06). Committed, not shipped
+
+You wrote: "i also meant hardwood for the theme not gargae so can u change that".
+
+**What changed** (`index.html` only; no words changed, nothing added to the page's weight)
+- The page's one look is Hardwood instead of Garage: dark walnut page `#130d09`, panels `rgb(30,21,15)`, warm text `#d8cbbd`, headings `#f8efe4`, orange accent `#f0792b`. It is built into the page's styles, as Garage was, so it is Hardwood from the first paint and with scripts off.
+- Everything else from the Garage change of the day before stands: no colour options, no saved choice is read, no ocean backdrop.
+- The browser-bar colour (`theme-color`) is Hardwood's page colour.
+
+**Contrast, measured**: body text 12.1:1, headings 17.0:1, secondary text 6.5:1 on the page and 6.1:1 on panels, the orange accent 6.9:1 and 6.4:1, a button's label on the accent 6.9:1. All above the 4.5:1 standard. Secondary text and the accent are under this page's older 7:1 target, as they were in Garage; your colours are left as they are.
+
+**Tested** (Safari's engine under Playwright, `.pw-browsers/look-check.js`): the colours at 1440x900 and iPhone 15 size, for a visitor who had saved another look, and with scripts off; no sideways scroll, no page errors; the standing film checks 11 of 11 at both sizes.
+
+**Not tested**: real Safari, a real iPhone, Chrome.
+
+**Not changed**: the tab icon and the link-share picture (`og.jpg`) are still navy and amber. The four unused looks and the ocean backdrop's code are still in the file.
+
+## Garage is the only look, and the colour options are gone (2026-12-05). Replaced by Hardwood the next day; never shipped
 
 You wrote: "can u change it so its always the garage theme, i dont want the options at the bottom of my page anymore".
 
