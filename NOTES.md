@@ -1,9 +1,9 @@
 # Preview: http://localhost:8765
 
-Branch: `nap-build` (built on top of `redesign/map-hero-test`). Last shipped to `main` and kiapousti.com on 2026-11-22 (`189cbdb`: films that play by themselves, together with `db0bb5c`: a film asks once more for a picture the server refuses), on your "once all good ship it please"; the live page was checked byte for byte against the tested one, the five films and the opening film answer, `CNAME` is intact, and the self-playing checks were run again on the live site itself at both sizes. Also live: the Contact line "Email is the fastest way to reach me." is a mail link. Shipped after that, on 2026-12-03 on your "Ship it": the 3D lag fix (`f016f34`, next section); the live page was checked byte for byte against the committed one, the films and the 3D model file answer, and `CNAME` is intact. Newer than that and NOT live yet: the first film flowing straight into "graphs" (next section), committed and waiting for your "ship it".
+Branch: `nap-build` (built on top of `redesign/map-hero-test`). Last shipped to `main` and kiapousti.com on 2026-11-22 (`189cbdb`: films that play by themselves, together with `db0bb5c`: a film asks once more for a picture the server refuses), on your "once all good ship it please"; the live page was checked byte for byte against the tested one, the five films and the opening film answer, `CNAME` is intact, and the self-playing checks were run again on the live site itself at both sizes. Also live: the Contact line "Email is the fastest way to reach me." is a mail link. Shipped after that, on 2026-12-03 on your "Ship it": the 3D lag fix (`f016f34`, next section); the live page was checked byte for byte against the committed one, the films and the 3D model file answer, and `CNAME` is intact. Shipped after that, on 2026-12-06 on your "ship it and ill take a look" (`0cfadf3`): the first film flowing straight into "graphs", Hardwood as the only look, and Kia-bot with its facts and its walk (the three sections below); the live page was checked byte for byte against the committed one, the films, the 3D model file and Kia-bot's pictures answer, the film file and the concept pictures are not on the site, and `CNAME` is intact.
 If the preview stops loading, run `python3 -m http.server 8765` in this folder.
 
-## Hardwood is the only look (2026-12-06). Committed, not shipped
+## Hardwood is the only look (2026-12-06). Shipped with `0cfadf3` (its own commit is `8a45e0b`)
 
 You wrote: "i also meant hardwood for the theme not gargae so can u change that".
 
@@ -20,7 +20,7 @@ You wrote: "i also meant hardwood for the theme not gargae so can u change that"
 
 **Not changed**: the tab icon and the link-share picture (`og.jpg`) are still navy and amber. The four unused looks and the ocean backdrop's code are still in the file.
 
-## Kia-bot in the corner: facts, and a walk that plays its film's story on the page (2026-12-06). Committed, not shipped
+## Kia-bot in the corner: facts, and a walk that plays its film's story on the page (2026-12-06). Shipped as `0cfadf3`
 
 You asked (2026-12-01) for an animation made to the Instagram post's brief, and for something pressable that tells "a fun cool fact or an easter egg" each time. You chose Kia-bot and a fact per press. On 2026-12-06, after seeing the film and the corner figure, you wrote: "instead of asking to play the video, what if you click on the bot after those questions it has and it walks around the website to make it more interactive and still showing the same thing as it does on the video".
 
@@ -52,6 +52,8 @@ You asked (2026-12-01) for an animation made to the Instagram post's brief, and 
 
 **Approval agent** (2026-12-06, `kiabot-walk-check.md` in the shared notes folder): the walk is good enough to stand in for the film; the story reads, no jump at any pose swap, it looks right on Hardwood. Her two fixes are in: the figure no longer leaves the screen when it grows, and the walk comes on the 4th press and then every tenth, not every fifth. Fact 9 is reworded.
 
+**After shipping** (2026-12-06): the live page is byte for byte the committed one. `kiabot-check.js` and `look-check.js` were run against https://kiapousti.com/ itself and pass at Mac size, phone size, with reduced motion and with scripts off; the walk ran there with A* equal to Dijkstra. `https://kiapousti.com/kiabot/cheapest-path.mp4` and the concept pictures answer 404, as they should.
+
 **Not tested**: real Safari, a real iPhone, Chrome; how smooth the walk is on a real phone (the test engine cannot tell); a screen reader; a walk that turns round part-way (it never happened in the test runs); foot planting frame by frame.
 
 **Known limits**
@@ -80,7 +82,7 @@ You wrote: "can u change it so its always the garage theme, i dont want the opti
 
 **Not tested:** real Safari and a real iPhone. Chrome was not run for this change.
 
-## The first film flows straight into "graphs" (2026-12-03, night). Committed, not shipped
+## The first film flows straight into "graphs" (2026-12-03, night). Shipped with `0cfadf3` on 2026-12-06 (its own commit is `5504357`)
 
 You wrote: "after it shows the monte carlo transition in that nice animation it goes back to the small one that goes into the parts of the second part. Can we change it so it transforms from the first nice animation to the next without doing that". Stills of the live page showed what that was: after the film the page handed back to the small live board, which changed colour and broke into pieces that flew into the network beside "graphs".
 
