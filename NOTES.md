@@ -20,6 +20,46 @@ You wrote: "i also meant hardwood for the theme not gargae so can u change that"
 
 **Not changed**: the tab icon and the link-share picture (`og.jpg`) are still navy and amber. The four unused looks and the ocean backdrop's code are still in the file.
 
+## Kia-bot in the corner: facts, and a walk that plays its film's story on the page (2026-12-06). Committed, not shipped
+
+You asked (2026-12-01) for an animation made to the Instagram post's brief, and for something pressable that tells "a fun cool fact or an easter egg" each time. You chose Kia-bot and a fact per press. On 2026-12-06, after seeing the film and the corner figure, you wrote: "instead of asking to play the video, what if you click on the bot after those questions it has and it walks around the website to make it more interactive and still showing the same thing as it does on the video".
+
+**On the page** (`index.html`, new folder `kiabot/`)
+- Kia-bot stands in a corner of the screen: bottom left on a wide window (1420 px and up, where the left margin is clear of text and of the 3D models), bottom right and smaller on anything narrower, phones included. It appears after the page has finished loading.
+- A press tells a fact about the chapter on screen, a new one each press: this chapter's facts first, then the others in page order, then round again. The fact closes by itself after its reading time (6 seconds plus 60 ms a letter), when you scroll a third of a screen on, on Escape, or on a press elsewhere.
+- **The walk**: the fourth press, and every tenth after it (the 14th, the 24th), plays the film's story on the page instead of a fact. The page dims like night, a road network is drawn as a floor over the lower half of the screen, an A* search runs on it from Kia-bot's feet (each node it opens lights up in the order it was opened), the cheapest path lights, Kia-bot walks it, and is delighted at the end. About 12 seconds. A scroll, Escape, a press elsewhere or a press on Kia-bot ends it at once, and it returns to its corner.
+- The search is real: a new random network each time, roads that cost 1 to 2.4 times their length, A* with the straight-line distance as its guide. Every run is checked against a plain Dijkstra search and must find the same cost. Typical run: 5 to 12 nodes opened where Dijkstra opens 13 to 24, a path of 4 or 5 nodes. (The Dijkstra check shares A*'s code with the guide switched off, so it proves the guide is sound, not the network-building code.)
+- It starts the walk a few pixels in from its corner, so that at its walking size (1.8 times on a computer, twice on a phone) all of it is on screen.
+- Its feet do not slide: the walk cycle carries it 0.0994 of its box's height per cycle (measured in Blender), and the page moves it at exactly that speed. Its legs are short, so its steps are small and quick (a cycle is 0.4 s) and the path is short: about one and a half times its own height.
+- It moves out of the way while a film's pinned picture or the giant words reach the bottom tenth of the screen, and comes back in the next chapter.
+- Five pictures cut to one shared box (232x360), so nothing jumps when they swap: waving, arms up, head tilted, lost, and the twelve-frame walk as one strip. Only opacity and transform move, plus the drawing on one canvas during the walk.
+- With scripts off it is not there and nothing of it is downloaded. With reduced motion on it stands still, tells facts, and never walks (the fourth press tells the next fact).
+- Keyboard: it is a button at the end of the page; Enter or Space tells a fact; the fact is announced to screen readers.
+
+**Page weight**
+- First load: nothing. After the page has loaded: three pictures, 53 KB together (`hero.webp`, `delighted.webp`, `curious.webp`).
+- At the first press: the lost pose and the walk strip, 139 KB together (`lost.webp`, `walk.webp`). Never with reduced motion on.
+- `blender/mascot_page.py` rebuilds all of `kiabot/` (one command; it renders the 16 poses in about 3.5 minutes).
+
+**The film** ("The cheapest path", 18 seconds, full HD, with sound) is finished and approved, and is **not on the page**: the walk replaces it. The file is `film/src/mascot/final/cheapest-path.mp4` (kept out of git). All 432 frames were rendered in about 140 minutes of drawing time; the approval agent passed every frame (`film-b-final-check.md` in the shared notes folder). Short of the post's brief, said plainly: no light shafts, and surface wear is weak.
+
+**Words a visitor reads that are new: approved by you on 2026-12-06** ("Yes, use them", to the twelve facts with fact 9 reworded)
+- The twelve facts, as drafted on 2026-12-01 and reviewed by the manager. Each one about you repeats something your page already says (1.2 million nodes, about 2.5 million edges, 89%, PR #2973, 0.22 to 0.47 on synthetic data, the car voice agent, Surf Alert, Compressed Sparse Row, surfing, skating and detailing by hand). Three are public facts: the Galton board, A* published in 1968 for the robot Shakey, and Dijkstra's twenty minutes at a café.
+- Fact 9 now reads "One of these is me: Kia-bot, the hands-free voice agent for the car." (it was "That one is me...", which could point at the wrong project in Side builds).
+- Also on the page, not listed one by one when you approved: the label "Kia-bot" above each fact, and the button's name for screen readers, "Kia-bot. Press for a fact."
+
+**Tested** (Safari's engine under Playwright at 1440x900, iPhone 15 size, reduced motion, scripts off: `.pw-browsers/kiabot-check.js`): every behaviour above, the walk's five stages in order, A* equal to Dijkstra on each run, the three ways to end the walk, no sideways scroll, no page errors, and the standing film checks still 11 of 11.
+
+**Approval agent** (2026-12-06, `kiabot-walk-check.md` in the shared notes folder): the walk is good enough to stand in for the film; the story reads, no jump at any pose swap, it looks right on Hardwood. Her two fixes are in: the figure no longer leaves the screen when it grows, and the walk comes on the 4th press and then every tenth, not every fifth. Fact 9 is reworded.
+
+**Not tested**: real Safari, a real iPhone, Chrome; how smooth the walk is on a real phone (the test engine cannot tell); a screen reader; a walk that turns round part-way (it never happened in the test runs); foot planting frame by frame.
+
+**Known limits**
+- The walk is a simpler picture than the film: lines on the page and a small figure, no lighting or camera moves.
+- The walk reads as a quick shuffle, because the legs are short; the arm swing is weak at this size (the animator's own note).
+- At its largest (1.8 to 2 times its resting size) the figure is drawn slightly above its pictures' resolution on very dense screens.
+- The character's concept pictures are in `film/src/mascot/concept/` (moved there from `mascot/concept/` on 2026-12-06; kept out of git).
+
 ## Garage is the only look, and the colour options are gone (2026-12-05). Replaced by Hardwood the next day; never shipped
 
 You wrote: "can u change it so its always the garage theme, i dont want the options at the bottom of my page anymore".

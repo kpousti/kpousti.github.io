@@ -557,6 +557,37 @@ html.intro .hero > :not(h1) { animation-delay: 1.1s; }
   .sname b { font-size: clamp(2.5rem, 11vw, 4rem); }
 }
 
+/* ---------- Kia-bot: a small figure in the corner of the screen. A press tells a fact about the chapter on screen; the fourth press, and every tenth after it,
+   it plays its short film's story on the page: night falls, a road network is drawn as a floor, an A* search runs on it, the cheapest path lights up and it walks it.
+   The script shows it (it is useless without one), after the page has loaded, and moves it out of the way while a film or the giant words have the screen. ---------- */
+.kb { position: fixed; z-index: 5; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); transition: opacity 380ms var(--ease-out); }
+.kb.away { opacity: 0; visibility: hidden; transition: opacity 180ms, visibility 0s 180ms; }
+.kb-fig { display: block; position: relative; width: 46px; height: 72px; padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 53.64% 100%; transition: opacity 380ms; -webkit-tap-highlight-color: transparent; } /* the script moves and sizes it during the walk, from the point between its feet (the body's centre line is 53.64% across the pictures' shared box) */
+.kb.gone .kb-fig { opacity: 0; transition: opacity 180ms; }
+.kb-fig:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+.kb-fig img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 180ms; animation: kb-bob 3.4s var(--ease-in-out) infinite; } /* the poses share one box, so the feet stay put when they swap; the pictures bob, the button stays still */
+.kb[data-pose="hero"] .kb-hero, .kb[data-pose="delighted"] .kb-delighted, .kb[data-pose="curious"] .kb-curious, .kb[data-pose="lost"] .kb-lost, .kb[data-pose="walk"] .kb-walk { opacity: 1; }
+@media (hover: hover) { .kb[data-pose="hero"] .kb-fig:hover .kb-hero { opacity: 0; } .kb[data-pose="hero"] .kb-fig:hover .kb-curious { opacity: 1; } }
+@keyframes kb-bob { 50% { transform: translateY(-3px); } }
+.kb-walk { position: absolute; inset: 0; overflow: hidden; opacity: 0; } /* the walk: twelve pictures side by side in one file, stepped past this window */
+.kb-fig.left .kb-walk { transform: scaleX(-1); transform-origin: 53.64% 50%; } /* walking left: the same pictures, mirrored about the body's centre line */
+.kb-walk img { inset: 0 auto auto 0; width: 1200%; opacity: 1; transition: none; animation: none; }
+.kb[data-pose="walk"] .kb-walk img { animation: kb-step var(--kb-cycle, 0.4s) steps(12) infinite; }
+@keyframes kb-step { to { transform: translateX(-100%); } }
+.kb-night, .kb-net { position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity 600ms; }
+.kb-night { background: linear-gradient(to top, rgba(var(--ink-rgb), 0.95) 0, rgba(var(--ink-rgb), 0.88) 46%, rgba(var(--ink-rgb), 0.62) 100%); }
+.kb-net { width: 100%; height: 100%; }
+.kb-night.on, .kb-net.on { opacity: 1; }
+.kb-bubble { position: absolute; right: 0; bottom: calc(100% + 10px); width: min(240px, calc(100vw - 20px)); padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: rgb(var(--panel)); color: var(--text); font-size: 15px; line-height: 1.5; animation: kb-in 180ms var(--ease-out); }
+@keyframes kb-in { from { opacity: 0; transform: translateY(6px); } }
+.kb-bubble b { display: block; margin-bottom: 6px; font-family: var(--font-mono); font-size: 12px; font-weight: 400; letter-spacing: 0.02em; color: var(--accent); }
+.kb-bubble p { margin: 0; }
+@media (min-width: 1420px) { /* the left margin is wide enough to hold it clear of the text and of the 3D models */
+  .kb { right: auto; left: 18px; bottom: 16px; }
+  .kb-fig { width: 64px; height: 100px; }
+  .kb-bubble { right: auto; left: 0; width: 300px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { transition: none !important; animation: none !important; }
@@ -974,6 +1005,20 @@ html.intro .hero > :not(h1) { animation-delay: 1.1s; }
 </main>
 
 <footer><a class="top-link" href="#top">Back to top ↑</a>© 2026 Kia Pousti. All rights reserved. Designed and built by Kia Pousti. The A*, Dijkstra and Tarjan demos on this page run the real algorithms in your browser.<span class="colophon">Set in Bricolage Grotesque and IBM Plex. Hand-written HTML, CSS and JavaScript, with no frameworks.</span></footer>
+
+<div class="kb" id="kb" data-pose="hero" hidden>
+  <button class="kb-fig" id="kb-fig" type="button" aria-label="Kia-bot. Press for a fact.">
+    <img class="kb-hero" data-src="kiabot/hero.webp" width="232" height="360" alt="" decoding="async">
+    <img class="kb-delighted" data-src="kiabot/delighted.webp" width="232" height="360" alt="" decoding="async">
+    <img class="kb-curious" data-src="kiabot/curious.webp" width="232" height="360" alt="" decoding="async">
+    <img class="kb-lost" data-src="kiabot/lost.webp" data-late width="232" height="360" alt="" decoding="async">
+    <span class="kb-walk"><img data-src="kiabot/walk.webp" data-late alt="" decoding="async"></span>
+  </button>
+  <div class="kb-bubble" id="kb-bubble" hidden>
+    <b>Kia-bot</b>
+    <p id="kb-say" role="status"></p>
+  </div>
+</div>
 
 <script>
 // ---------- Shared helpers ----------
@@ -2560,6 +2605,176 @@ window.addEventListener('scroll', function () { if (!IOS_LIVE) return; var r = I
     h1.style.setProperty('--ry', (dx * 14).toFixed(2) + 'deg'); h1.style.setProperty('--rx', (-dy * 7).toFixed(2) + 'deg');
   });
   hero.addEventListener('pointerleave', function () { h1.style.setProperty('--ry', '0deg'); h1.style.setProperty('--rx', '0deg'); });
+})();
+// ---------- Kia-bot in the corner. A press tells a fact about the chapter on screen. The fourth press, and every tenth after it, plays its short film's story on the page:
+// night falls, a road network is drawn as a floor over the lower part of the screen, a real A* search runs on it from where Kia-bot stands, the cheapest path lights up, and it walks it.
+// Each fact is either words already on this page or a public fact (sources in NOTES.md). ----------
+(function () {
+  var kb = document.getElementById('kb'); if (!kb) return;
+  var fig = document.getElementById('kb-fig'), bubble = document.getElementById('kb-bubble'), say = document.getElementById('kb-say'), walkPic = fig.querySelector('.kb-walk img');
+  var FACTS = {
+    top: ['That is a Galton board. Each ball goes left or right at every peg, and the pile they make is the bell curve.',
+      'On the home screen, A* plans each route live, in your browser.'],
+    about: ["Kia's routing engine searches about 1.2 million road nodes joined by about 2.5 million edges.",
+      'A* was first published in 1968, to help a robot called Shakey find its way. Robots and routes go way back.'],
+    projects: ['Route Engine drops the points a map does not need, which makes its routes about 89% smaller to send.',
+      'Dijkstra said he designed his shortest-path algorithm in about twenty minutes, at a café, with no pencil or paper.',
+      "Tarjan's algorithm finds every strongly connected component in one pass. Kia's version is PR #2973 in TheAlgorithms/C++.",
+      "In Kia's telemetry project, an Isolation Forest lifted fault recall from 0.22 to 0.47, on synthetic data."],
+    builds: ['One of these is me: Kia-bot, the hands-free voice agent for the car.',
+      'Surf Alert reads public wave, wind and tide data each morning and says whether the surf is worth the paddle.'],
+    skills: ['Compressed Sparse Row packs a whole road graph into a few flat arrays. Less memory, faster traversal.'],
+    contact: ['Away from the keyboard, Kia surfs, skates and details cars by hand.']
+  };
+  var WALK = { stride: 0.0994, cycle: 0.4, mid: 0.5364 }; // one walk cycle carries it 0.0994 of its box's height (measured in Blender: its legs are short, so its steps are small and quick; at this speed the planted foot stays put),
+  // a cycle lasts 0.4 s, and the body's centre line is 53.64% across the box
+  var heard = {}, presses = 0, timer = 0, saidAt = 0, SHOW = null, night = null, net = null, ctx = null;
+  function pose(p) { kb.setAttribute('data-pose', p); }
+  function load(late) { Array.prototype.forEach.call(fig.querySelectorAll('img'), function (im) { if (!im.getAttribute('src') && im.hasAttribute('data-late') === late) im.src = im.getAttribute('data-src'); }); }
+  function here() { // the last chapter whose top has come above the lower part of the screen
+    var at = 'top';
+    ['about', 'experience', 'projects', 'builds', 'skills', 'contact'].forEach(function (id) { var el = document.getElementById(id); if (el && el.getBoundingClientRect().top < innerHeight * 0.6) at = id; });
+    return at;
+  }
+  function fact() { // a fact not heard yet: from this chapter first, then from the others in page order
+    var order = [here()].concat(Object.keys(FACTS));
+    for (var i = 0; i < order.length; i++) { var list = FACTS[order[i]] || []; for (var j = 0; j < list.length; j++) if (!heard[list[j]]) { heard[list[j]] = 1; return list[j]; } }
+    heard = {}; return fact(); // every fact has been heard: start again
+  }
+  function tell(text) {
+    bubble.hidden = false; pose('delighted'); say.textContent = ''; saidAt = window.scrollY;
+    requestAnimationFrame(function () { say.textContent = text; }); // set once the bubble is on screen, so a screen reader announces it
+    clearTimeout(timer); timer = setTimeout(hush, 6000 + 60 * text.length); // it does not sit on the page for good: time to read it twice, then it goes
+  }
+  function hush() { clearTimeout(timer); if (bubble.hidden) return; bubble.hidden = true; if (!SHOW) pose('hero'); }
+
+  // ----- The walk -----
+  function astar(G, s, g, guided) { // G.at[i] = [x, z] on the floor, G.to[i] = [[j, cost], ...]. With guided false it is Dijkstra, run once per walk to check the answer.
+    var n = G.at.length, cost = [], from = [], done = [], open = [s], order = [], i, j;
+    for (i = 0; i < n; i++) cost[i] = Infinity;
+    cost[s] = 0;
+    function left(i) { return guided ? Math.hypot(G.at[i][0] - G.at[g][0], G.at[i][1] - G.at[g][1]) : 0; } // straight-line distance never overestimates: every road costs at least its own length
+    while (open.length) {
+      var b = 0; for (i = 1; i < open.length; i++) if (cost[open[i]] + left(open[i]) < cost[open[b]] + left(open[b])) b = i;
+      var cur = open.splice(b, 1)[0]; if (done[cur]) continue;
+      done[cur] = 1; order.push(cur);
+      if (cur === g) { var path = [g]; while (path[0] !== s) path.unshift(from[path[0]]); return { path: path, order: order, cost: cost[g] }; }
+      for (j = 0; j < G.to[cur].length; j++) { var e = G.to[cur][j]; if (cost[cur] + e[1] < cost[e[0]]) { cost[e[0]] = cost[cur] + e[1]; from[e[0]] = cur; open.push(e[0]); } }
+    }
+    return null;
+  }
+  function floor(seed) { // a road network on a floor seen from above and behind, like the film's: Kia-bot's feet are a node in the front row, the goal is three nodes toward the middle and one row in.
+    // Nodes are 0.36 of its height apart, so the cheapest path is about one and a half heights long: five or six seconds at the pace of its own steps.
+    var r = fig.getBoundingClientRect(), w = innerWidth, h = innerHeight, big = w >= 1420 ? 1.8 : 2, H = r.height * big, u = H * 0.36, D = 2.6 * H, ROWS = 12;
+    var feet = r.left + r.width * WALK.mid, hx = clamp(feet, 8 + H * (r.width / r.height) * WALK.mid, w - 8 - H * (r.width / r.height) * (1 - WALK.mid)), yF = r.bottom, // it starts a little in from its corner, so that at its walking size all of it is on screen
+        yH = yF - Math.min(0.5 * h, 2.6 * H), cx = w / 2, dir = hx < cx ? 1 : -1, rnd = rng(seed);
+    var c0 = Math.floor((-1.4 * w - (hx - cx)) / u), c1 = Math.ceil((1.4 * w - (hx - cx)) / u), G = { at: [], to: [], edges: [], px: [] }, c, q, i;
+    function id(c, q) { return (c - c0) * ROWS + q; }
+    for (c = c0; c <= c1; c++) for (q = 0; q < ROWS; q++) {
+      var home = c === 0 && q === 0, x = hx - cx + c * u + (home ? 0 : (rnd() - 0.5) * 0.56 * u), z = q * u + (home ? 0 : (q ? rnd() - 0.5 : rnd() * 0.5) * 0.44 * u), k = D / (D + z);
+      G.at.push([x, z]); G.to.push([]); G.px.push([cx + x * k, yH + (yF - yH) * k, k]);
+    }
+    function road(a, b) { var len = Math.hypot(G.at[a][0] - G.at[b][0], G.at[a][1] - G.at[b][1]) * (1 + 1.4 * rnd()); G.to[a].push([b, len]); G.to[b].push([a, len]); G.edges.push([a, b]); } // a road costs its length times 1 to 2.4: the cheapest path is not always the shortest
+    for (c = c0; c <= c1; c++) for (q = 0; q < ROWS; q++) {
+      if (c < c1 && rnd() > 0.14) road(id(c, q), id(c + 1, q));
+      if (q < ROWS - 1 && rnd() > 0.14) road(id(c, q), id(c, q + 1));
+      if (c < c1 && rnd() < 0.3) { var q2 = q + (rnd() < 0.5 ? 1 : -1); if (q2 >= 0 && q2 < ROWS) road(id(c, q), id(c + 1, q2)); }
+    }
+    var s = id(0, 0), g = id(3 * dir, 1), A = astar(G, s, g, true); if (!A || A.path.length < 4) return null;
+    var check = astar(G, s, g, false); console.assert(Math.abs(A.cost - check.cost) < 1e-6, 'Kia-bot: A* and Dijkstra disagree'); // the same cheapest cost both ways, or the search is wrong
+    var far = 0; for (i = 0; i < G.at.length; i++) far = Math.max(far, Math.hypot(G.at[i][0] - G.at[s][0], G.at[i][1]));
+    var legs = [0]; for (i = 1; i < A.path.length; i++) legs.push(legs[i - 1] + Math.hypot(G.at[A.path[i]][0] - G.at[A.path[i - 1]][0], G.at[A.path[i]][1] - G.at[A.path[i - 1]][1]));
+    if (legs[legs.length - 1] > 2.2 * H) return null; // a path that would take it over nine seconds to walk: try another network
+    kb.setAttribute('data-walk', 'A* ' + A.cost.toFixed(3) + ', Dijkstra ' + check.cost.toFixed(3) + ', opened ' + A.order.length + ' of ' + check.order.length + ', path ' + A.path.length + ', ' + (legs[legs.length - 1] / H).toFixed(2) + ' heights');
+    return { G: G, A: A, s: s, far: far, legs: legs, big: big, home: feet, yF: yF, yH: yH, cx: cx, D: D, w: w, h: h, speed: WALK.stride * H / WALK.cycle, base: null, kFar: D / (D + (ROWS - 1) * u) };
+  }
+  function play() {
+    var F = null, seed = Date.now() & 0xffff, tries = 0;
+    while (!F && tries++ < 6) F = floor(seed + tries);
+    if (!F) return false;
+    hush();
+    if (!night) {
+      night = document.createElement('div'); night.className = 'kb-night'; net = document.createElement('canvas'); net.className = 'kb-net'; net.setAttribute('aria-hidden', 'true');
+      kb.parentNode.insertBefore(night, kb); kb.parentNode.insertBefore(net, kb); ctx = net.getContext('2d'); night.offsetWidth; // placed before it fades in
+    }
+    var dpr = Math.min(window.devicePixelRatio || 1, 2); net.width = Math.round(F.w * dpr); net.height = Math.round(F.h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fig.style.setProperty('--kb-cycle', WALK.cycle + 's');
+    F.t0 = performance.now(); F.y = window.scrollY; F.search = clamp(F.A.order.length * 0.16, 1.2, 2.2); F.tPath = 1.8 + F.search + 0.15; F.tWalk = F.tPath + 0.9; F.tJoy = F.tWalk + F.legs[F.legs.length - 1] / F.speed; F.tEnd = F.tJoy + 1.5;
+    SHOW = F; night.classList.add('on'); net.classList.add('on'); pose('lost'); requestAnimationFrame(tick);
+    return true;
+  }
+  function stop() { // the night lifts, and Kia-bot fades where it stands and comes back at home
+    if (!SHOW) return;
+    SHOW = null; night.classList.remove('on'); net.classList.remove('on'); kb.classList.add('gone');
+    setTimeout(function () { if (SHOW) return; fig.style.transform = ''; fig.classList.remove('left'); pose(bubble.hidden ? 'hero' : 'delighted'); kb.classList.remove('gone'); }, 220);
+  }
+  function tick(now) {
+    var S = SHOW; if (!S) return;
+    var t = (now - S.t0) / 1000, G = S.G, P = G.px, i, a, b, k, al;
+    if (t >= S.tEnd) { stop(); return; }
+    requestAnimationFrame(tick);
+    ctx.clearRect(0, 0, S.w, S.h); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    var reveal = (t - 0.4) / 1.0, found = Math.floor(S.A.order.length * clamp((t - 1.8) / S.search, 0, 1)), lit = clamp((t - S.tPath) / 0.7, 0, 1), joy = clamp((t - S.tJoy) / 0.5, 0, 1);
+    if (S.base) ctx.drawImage(S.base, 0, 0, S.w, S.h); // once every road has appeared they are kept as one picture, not drawn again each frame
+    else {
+      for (i = 0; i < G.edges.length; i++) { // the roads appear outward from where it stands; far ones are thinner and fainter, like the film's haze
+        a = G.edges[i][0]; b = G.edges[i][1]; k = (P[a][2] + P[b][2]) / 2;
+        if ((P[a][0] < -40 && P[b][0] < -40) || (P[a][0] > S.w + 40 && P[b][0] > S.w + 40)) continue;
+        al = clamp((reveal - Math.hypot((G.at[a][0] + G.at[b][0]) / 2 - G.at[S.s][0], (G.at[a][1] + G.at[b][1]) / 2) / S.far) * 4, 0, 1) * (0.06 + 0.5 * k * k) * clamp((k - S.kFar) / (0.72 - S.kFar), 0, 1); if (al <= 0.004) continue; // the last rows fade out, so the floor has no hard far edge
+        ctx.strokeStyle = 'rgba(' + DIM + ',' + al.toFixed(3) + ')'; ctx.lineWidth = Math.max(0.6, 1.6 * k); ctx.beginPath(); ctx.moveTo(P[a][0], P[a][1]); ctx.lineTo(P[b][0], P[b][1]); ctx.stroke();
+      }
+      if (reveal > 1.3) { S.base = document.createElement('canvas'); S.base.width = net.width; S.base.height = net.height; S.base.getContext('2d').drawImage(net, 0, 0); }
+    }
+    for (i = 0; i < found; i++) { // every node the search has opened so far, in the order it opened them; the newest one rings
+      a = S.A.order[i]; k = P[a][2]; var fresh = i === found - 1 && lit === 0 ? 1 : 0;
+      ctx.fillStyle = 'rgba(' + PAGE.accent + ',' + (0.55 + 0.4 * fresh) + ')'; ctx.beginPath(); ctx.arc(P[a][0], P[a][1], (3.2 + 2.4 * fresh) * k, 0, 6.2832); ctx.fill();
+    }
+    if (lit > 0) { // the cheapest path, drawn from its feet to the goal
+      var upto = lit * S.legs[S.legs.length - 1], pts = [P[S.A.path[0]]];
+      for (i = 1; i < S.A.path.length && S.legs[i - 1] < upto; i++) {
+        var f = clamp((upto - S.legs[i - 1]) / (S.legs[i] - S.legs[i - 1]), 0, 1), p0 = P[S.A.path[i - 1]], p1 = P[S.A.path[i]];
+        pts.push([p0[0] + (p1[0] - p0[0]) * f, p0[1] + (p1[1] - p0[1]) * f, p0[2] + (p1[2] - p0[2]) * f]);
+      }
+      [[7, 'rgba(' + PAGE.accent + ',' + (0.3 + 0.25 * Math.sin(joy * 3.1416)).toFixed(3) + ')'], [3.4, 'rgba(' + PAGE.accent + ',0.95)'], [1.1, 'rgba(' + PAGE.white + ',0.9)']].forEach(function (pass) {
+        ctx.strokeStyle = pass[1];
+        for (var j = 1; j < pts.length; j++) { ctx.lineWidth = pass[0] * (pts[j - 1][2] + pts[j][2]) / 2; ctx.beginPath(); ctx.moveTo(pts[j - 1][0], pts[j - 1][1]); ctx.lineTo(pts[j][0], pts[j][1]); ctx.stroke(); }
+      });
+    }
+    // Kia-bot: grows as the night falls, looks lost, watches the search, walks the path at the pace of its own steps, and is delighted at the end
+    var grow = clamp(t / 0.6, 0, 1); grow = grow * grow * (3 - 2 * grow);
+    var at = [S.home + (P[S.s][0] - S.home) * grow, S.yF], size = 1 + (S.big - 1) * grow, want = t < 1.8 ? 'lost' : t < S.tWalk ? 'curious' : t < S.tJoy ? 'walk' : 'delighted';
+    if (t >= S.tWalk) {
+      var d = Math.min((t - S.tWalk) * S.speed, S.legs[S.legs.length - 1]); i = 1; while (i < S.legs.length - 1 && S.legs[i] < d) i++;
+      var n0 = G.at[S.A.path[i - 1]], n1 = G.at[S.A.path[i]], g = clamp((d - S.legs[i - 1]) / (S.legs[i] - S.legs[i - 1]), 0, 1), x = n0[0] + (n1[0] - n0[0]) * g, z = n0[1] + (n1[1] - n0[1]) * g;
+      k = S.D / (S.D + z); at = [S.cx + x * k, S.yH + (S.yF - S.yH) * k, k]; size = S.big * k;
+      if (want === 'walk') fig.classList.toggle('left', P[S.A.path[i]][0] < P[S.A.path[i - 1]][0]);
+    }
+    if (kb.getAttribute('data-pose') !== want) pose(want);
+    fig.style.transform = 'translate(' + (at[0] - S.home).toFixed(1) + 'px,' + (at[1] - S.yF).toFixed(1) + 'px) scale(' + size.toFixed(3) + ')';
+  }
+
+  fig.addEventListener('click', function () {
+    if (SHOW) { stop(); return; }
+    if (!REDUCE) load(true); // the walk's pictures are asked for at the first press, so they are there by the fourth
+    presses++;
+    if (presses % 10 === 4 && !REDUCE && walkPic.naturalWidth && play()) return; // the walk: often enough to be found, not so often that it gets in the way of the facts. With reduced motion on there is none: it tells the next fact instead
+    tell(fact());
+  });
+  window.addEventListener('scroll', function () { if (!bubble.hidden && Math.abs(window.scrollY - saidAt) > innerHeight / 3) hush(); if (SHOW && Math.abs(window.scrollY - SHOW.y) > 8) stop(); }, { passive: true }); // scrolling on closes the fact and ends the walk
+  window.addEventListener('resize', stop);
+  document.addEventListener('pointerdown', function (e) { if (!kb.contains(e.target)) { hush(); stop(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { hush(); stop(); } });
+  if ('IntersectionObserver' in window) { // out of the way while a film's pinned picture or the giant words reach the strip of screen it stands on (the bottom tenth).
+    // The pinned stages are watched, not their sections: a film's section overlaps the start of the next chapter, where the film has already dissolved.
+    var busy = 0, seen = new WeakMap();
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { var was = !!seen.get(e.target); if (was !== e.isIntersecting) { seen.set(e.target, e.isIntersecting); busy += e.isIntersecting ? 1 : -1; } });
+      kb.classList.toggle('away', busy > 0); if (busy > 0) { hush(); stop(); }
+    }, { rootMargin: '-90% 0px 0px 0px' });
+    Array.prototype.forEach.call(document.querySelectorAll('.fly-stage, .thru.live .thru-stage'), function (el) { io.observe(el); });
+  }
+  function arrive() { load(false); kb.hidden = false; } // its pictures are asked for here, so a browser with scripts off never downloads them
+  if (document.readyState === 'complete') arrive(); else window.addEventListener('load', arrive); // after everything else: it never competes with the first paint
 })();
 </script>
 <script type="module">
