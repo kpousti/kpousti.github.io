@@ -3,6 +3,27 @@
 Branch: `nap-build` (built on top of `redesign/map-hero-test`). Last shipped to `main` and kiapousti.com on 2026-11-22 (`189cbdb`: films that play by themselves, together with `db0bb5c`: a film asks once more for a picture the server refuses), on your "once all good ship it please"; the live page was checked byte for byte against the tested one, the five films and the opening film answer, `CNAME` is intact, and the self-playing checks were run again on the live site itself at both sizes. Also live: the Contact line "Email is the fastest way to reach me." is a mail link. Shipped after that, on 2026-12-03 on your "Ship it": the 3D lag fix (`f016f34`, next section); the live page was checked byte for byte against the committed one, the films and the 3D model file answer, and `CNAME` is intact. Shipped after that, on 2026-12-06 on your "ship it and ill take a look" (`0cfadf3`): the first film flowing straight into "graphs", Hardwood as the only look, and Kia-bot with its facts and its walk (the three sections below); the live page was checked byte for byte against the committed one, the films, the 3D model file and Kia-bot's pictures answer, the film file and the concept pictures are not on the site, and `CNAME` is intact.
 If the preview stops loading, run `python3 -m http.server 8765` in this folder.
 
+## After your first look at the live site (2026-12-06, later). Committed, to ship on your "Ship it now"
+
+Three things you asked for after seeing it live, all in `index.html`.
+
+**1. The name on the home screen sits flat.** You asked "why is the spacing so off". The name still had an old effect: it leaned toward the mouse pointer, and each letter rested at its own depth. Measured on the live page: the name started 10 px left of the text column, the letters were 127 to 132 px tall, and the gaps between them ran from 9 px of overlap to 12 px apart; with the pointer low on the screen (where Kia-bot now stands) the lean made it worse. Now the letters still fly in, then rest flat: the name starts exactly on the column, every letter is the same height, and the pointer does nothing to it. Removed: the lean, the per-letter depth, and a letter lifting when the pointer was on it. Seen flat and in line in a real browser window. My test engine's screenshots do not draw 3D effects, which is why earlier checks never showed this.
+
+**2. Kia-bot only tells facts about the chapter it stands in.** You wrote: "i want to make sure the robot only shows facts for the part he is next to". Before, it went on to other chapters' facts once a chapter's own were used up; now it goes round that chapter's facts again. Facts per chapter: home 2, About 2, Projects 4, Side builds 2, Skills 1, Contact 1. Experience has none of its own, so there it still tells About's two: the one place the rule does not hold yet.
+- I drafted four new facts so that Experience had its own and Skills and Contact had two each. Asked on 2026-12-06 you answered "Change some", without saying which, so **none of the four is on the page**. The drafts, for your changes:
+  - Experience: "Kia automates manual business processes with Power Apps, which saves the team hours of work each week."
+  - Experience: "Kia studied Mathematics and Computer Science at UC San Diego, with a minor in Sociology."
+  - Skills: "Stoer–Wagner finds a graph's smallest cut without computing a single flow. Kia wrote it in C++ for TheAlgorithms, with assertion-based tests."
+  - Contact: "Kia helped design and integrate the speed controller for an electric skateboard, to raise its top speed and efficiency."
+
+**3. The walk has the film's sound.** You wrote: "i liked the audio from the visual can we add that to when he moves around for the path". The film's sound was made from sine waves only, so the page makes the same sounds itself, in time with each walk: a thin uneasy tone while it is lost, a thump as the search starts, one plucked note for each node the search opens (climbing, in the order they open), a held fifth when the goal is found, the path's nodes plucked as a major chord, the warm chord under the walk, and three notes when it arrives (those three are new; the film has no arrival). There is no sound file: nothing is added to the page's weight.
+- Loudness, measured by playing one walk into memory: the loudest moment is about a third of full scale, roughly a third as loud as the film's own track. No clipping; silent by the end. One number sets it (`mix.gain.value` in `score`).
+- It starts only from the press that starts the walk, ends with the walk (a quick fade), and ends if the tab is put away. No walk means no sound, so none with reduced motion.
+- Not heard by anyone yet: I cannot listen. On an iPhone with the ring switch on silent, this kind of sound is muted by iOS.
+- There is no mute button. Any press, scroll or Escape stops the walk and its sound.
+
+**Tested** (Safari's engine): `kiabot-check.js` (each chapter tells only its own facts; the sound is neither silent nor clipping), `look-check.js`, the standing film checks.
+
 ## Hardwood is the only look (2026-12-06). Shipped with `0cfadf3` (its own commit is `8a45e0b`)
 
 You wrote: "i also meant hardwood for the theme not gargae so can u change that".
