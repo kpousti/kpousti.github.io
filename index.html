@@ -2609,6 +2609,8 @@ window.addEventListener('scroll', function () { if (!IOS_LIVE) return; var r = I
       'On the home screen, A* plans each route live, in your browser.'],
     about: ["Kia's routing engine searches about 1.2 million road nodes joined by about 2.5 million edges.",
       'A* was first published in 1968, to help a robot called Shakey find its way. Robots and routes go way back.'],
+    experience: ['Kia automates manual business processes with Power Apps, which saves the team hours of work each week.',
+      'Kia studied Mathematics and Computer Science at UC San Diego, with a minor in Sociology.'],
     projects: ['Route Engine drops the points a map does not need, which makes its routes about 89% smaller to send.',
       'Dijkstra said he designed his shortest-path algorithm in about twenty minutes, at a café, with no pencil or paper.',
       "Tarjan's algorithm finds every strongly connected component in one pass. Kia's version is PR #2973 in TheAlgorithms/C++.",
@@ -2623,9 +2625,9 @@ window.addEventListener('scroll', function () { if (!IOS_LIVE) return; var r = I
   var turn = {}, presses = 0, timer = 0, saidAt = 0, SHOW = null, night = null, net = null, ctx = null, AC = null, bus = null;
   function pose(p) { kb.setAttribute('data-pose', p); }
   function load(late) { Array.prototype.forEach.call(fig.querySelectorAll('img'), function (im) { if (!im.getAttribute('src') && im.hasAttribute('data-late') === late) im.src = im.getAttribute('data-src'); }); }
-  function here() { // the last chapter with facts of its own whose top has come above the lower part of the screen. Experience has none yet (its drafts wait for Kia's wording), so there it still tells About's.
+  function here() { // the last chapter whose top has come above the lower part of the screen
     var at = 'top';
-    ['about', 'projects', 'builds', 'skills', 'contact'].forEach(function (id) { var el = document.getElementById(id); if (el && el.getBoundingClientRect().top < innerHeight * 0.6) at = id; });
+    ['about', 'experience', 'projects', 'builds', 'skills', 'contact'].forEach(function (id) { var el = document.getElementById(id); if (el && el.getBoundingClientRect().top < innerHeight * 0.6) at = id; });
     return at;
   }
   function fact() { // only the facts of the chapter it stands in, in order, then round again (Kia, 2026-12-06: "only shows facts for the part he is next to")
