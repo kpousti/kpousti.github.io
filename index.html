@@ -19,6 +19,9 @@
 <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/ibm-plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="preload" href="textures/studio.jpg" as="image" crossorigin>
+<link rel="preload" href="textures/wear-wide.jpg" as="image" crossorigin media="(min-width: 1000px)">
+<link rel="preload" href="textures/wear.jpg" as="image" crossorigin media="(max-width: 999px)">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Kia Pousti","url":"https://kiapousti.com","jobTitle":"Developer","worksFor":{"@type":"Organization","name":"Solar Turbines"},"alumniOf":{"@type":"CollegeOrUniversity","name":"University of California, San Diego"},"sameAs":["https://github.com/kpousti","https://www.linkedin.com/in/kiapousti"]}</script>
 <style>
 /* Fonts are served from this site: no third-party request, and the two files the first screen needs are preloaded. */
@@ -70,34 +73,21 @@ p, li { text-wrap: pretty; }
 
 a { color: inherit; text-decoration: none; }
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
+[tabindex="-1"]:focus { outline: none; } /* a section that a link has moved the focus to: it is not a control, so it gets no ring */
 ::selection { background: var(--accent); color: var(--on-accent); }
 
-/* The backdrop: sunset over the ocean, since this is San Diego and the page's one accent is sunset amber. The sky is a real photograph (Poly Haven "The Sky Is On Fire", free to use),
-   graded in Blender (blender/build_sky.py). The sea under it is drawn live by a small script ("The backdrop", below): real swell, reflecting that sky. As you scroll, the view pans slowly
-   along the horizon and night comes on. Layers move with transform and opacity only. Without scripts, without WebGL or with reduced motion the picture's own still sea shows instead. */
-.sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: #0e151e; }
-.sky i { --h: max(80vw, 106vh); position: absolute; height: var(--h); width: calc(var(--h) * 2); left: calc(70vw - 1.36 * var(--h)); top: calc(66vh - 0.66 * var(--h)); background: url(textures/sky.jpg) center / 100% 100% no-repeat; will-change: transform; }
-@media (min-width: 1000px) { .sky i { background-image: url(textures/sky-wide.jpg); } } /* wide screens get the sharper file */
-.sky canvas { position: absolute; left: 0; top: 66vh; width: 100%; height: 34vh; opacity: 0; transition: opacity 1.4s; } /* the live sea, from the horizon down; it fades in over the still one once it is running */
-.sky canvas.on { opacity: 1; }
-@media (max-width: 900px) { .sky::after { content: ""; position: absolute; inset: 0; background: rgba(14, 21, 30, 0.3); } } /* phones: the words run across the sun, so the whole sky sits a little darker */
-.sky u { position: absolute; inset: 0; background: #060a13; opacity: 0.5; will-change: opacity; } /* night: comes on as you go down the page. Without scripts it stays at dusk, so body text always has a dark sky behind it */
-.sky b { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14, 21, 30, 0.62) 0%, rgba(14, 21, 30, 0.42) 40%, rgba(14, 21, 30, 0.2) 63%, rgba(14, 21, 30, 0.26) 70%, rgba(14, 21, 30, 0.55) 100%), linear-gradient(90deg, rgba(14, 21, 30, 0.6) 0%, rgba(14, 21, 30, 0.42) 30%, rgba(14, 21, 30, 0) 62%), radial-gradient(120% 95% at 62% 58%, rgba(6, 10, 19, 0) 58%, rgba(6, 10, 19, 0.42) 100%); } /* the veil that keeps words readable: darkest up top and down low, and on the left, where the opening's words are; lightest at the horizon on the right, where the model is */
-@media (max-width: 999px) { /* narrow screens: words run the full width, so the horizon and its glow sit lower, under the opening's paragraph, and the veil is heavier */
-  .sky i { top: calc(76vh - 0.66 * var(--h)); } .sky canvas { top: 76vh; height: 24vh; }
-  .sky b { background: linear-gradient(180deg, rgba(14, 21, 30, 0.64) 0%, rgba(14, 21, 30, 0.58) 55%, rgba(14, 21, 30, 0.46) 70%, rgba(14, 21, 30, 0.36) 76%, rgba(14, 21, 30, 0.62) 82%, rgba(14, 21, 30, 0.62) 100%); }
-}
 /* ---------- Top bar: a flat strip ruled off from the sheet; a short amber line sits under the current tab ---------- */
 .bar {
   position: fixed; top: 0; left: 0; z-index: 10; width: 100%; height: 56px;
-  display: flex; align-items: stretch; gap: 24px; padding: 0 max(24px, calc((100vw - 1240px) / 2));
-  background: rgba(var(--ink-rgb), 0.86); border-bottom: 1px solid var(--line);
+  display: flex; align-items: stretch; gap: 24px; padding: 0 max(24px, calc((100vw - 1080px) / 2)); /* the same column as the chapters, so the name in the bar, the name on the home screen and every heading share one left edge */
+  background: var(--ink); border-bottom: 1px solid var(--line); /* solid: a see-through bar let the page's words show behind the tabs */
 }
-.mark { display: flex; align-items: center; font-family: var(--font-display); font-weight: 600; font-size: 1.08rem; color: var(--bright); white-space: nowrap; }
+.mark { display: flex; align-items: center; font-family: var(--font-display); font-weight: 600; font-size: 1.12rem; color: var(--bright); white-space: nowrap; }
 .tabs { position: relative; display: flex; gap: 4px; margin: 0 auto; overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
 .tabs a { display: flex; align-items: center; padding: 0 12px; font-size: 14px; color: var(--text-dim); white-space: nowrap; }
 .tabs a:hover, .tabs a.active { color: var(--bright); }
+.tabs a:focus-visible { outline-offset: -3px; } /* inside the tab: the strip clips anything drawn outside it */
 /* The line under the active tab. JS sets --x, --w and --o on .tabs. */
 .tab-ink {
   position: absolute; left: 0; bottom: 0; height: 2px; width: 1px; transform-origin: 0 50%; transform: translateX(var(--x, 0px)) scaleX(var(--w, 0)); opacity: var(--o, 0); /* one pixel wide, stretched to the tab's width: only transform and opacity are animated on this page */
@@ -125,7 +115,7 @@ h2 {
 }
 .sub { font-size: 1.12rem; color: var(--text-dim); margin: 16px 0 0; max-width: 56ch; }
 .sub a { color: var(--accent); border-bottom: 1px solid currentColor; }
-h3 { font-family: var(--font-display); font-weight: 500; font-size: 1.14rem; line-height: 1.3; color: var(--bright); margin: 0; text-wrap: balance; }
+h3 { font-family: var(--font-display); font-weight: 500; font-size: 1.12rem; line-height: 1.3; color: var(--bright); margin: 0; text-wrap: balance; }
 
 /* Hero */
 .hero {
@@ -150,7 +140,7 @@ h1 {
 .hero-role em { font-style: normal; color: var(--accent); }
 .hero-pitch { max-width: 52ch; color: var(--text-dim); font-size: 1.08rem; margin: 16px 0 0; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-.btn { padding: 12px 22px; border-radius: 999px; border: 1px solid var(--line); color: var(--bright); font-weight: 500; }
+.btn { padding: 12px 22px; border-radius: 8px; border: 1px solid var(--line); color: var(--bright); font-weight: 500; }
 .btn:hover { border-color: var(--accent); color: var(--accent); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .btn.primary:hover { background: var(--bright); border-color: var(--bright); color: var(--on-accent); }
@@ -169,13 +159,13 @@ h1 {
 /* Quick answers: plain disclosure rows, open and close without script. */
 .faq { border-bottom: 1px solid var(--line); }
 .faq details { border-top: 1px solid var(--line); }
-.faq summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 2px; cursor: pointer; list-style: none; font-family: var(--font-display); font-weight: 600; font-size: 1.14rem; color: var(--bright); }
+.faq summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 2px; cursor: pointer; list-style: none; font-family: var(--font-display); font-weight: 600; font-size: 1.12rem; color: var(--bright); }
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary::after { content: ""; flex: none; width: 9px; height: 9px; border-right: 1.5px solid var(--text-dim); border-bottom: 1.5px solid var(--text-dim); transform: rotate(45deg); transition: transform 0.2s; }
 .faq details[open] summary::after { transform: rotate(-135deg); }
 .faq p { margin: 0 2px 22px; max-width: 62ch; color: var(--text); }
 .faq a { color: var(--accent); border-bottom: 1px solid currentColor; }
-.cue { margin-top: 56px; display: inline-flex; flex-direction: column; gap: 8px; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.02em; color: var(--text-dim); }
+.cue { margin-top: 56px; display: inline-flex; flex-direction: column; gap: 8px; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--text-dim); }
 .cue::after { content: ""; width: 1px; height: 32px; background: var(--line); }
 
 /* The route map: the page dims, downtown stands alone, and each section is a label on its landmark. Built by the script; see "The route engine as navigation". */
@@ -183,6 +173,7 @@ h1 {
 .bar-map:hover { border-color: var(--accent); color: var(--accent); }
 .bar-map:focus-visible, .navmap button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (max-width: 900px) { .bar-map { padding: 8px; } .bar-map span { display: none; } }
+@media (max-width: 820px) { .bar-cta { display: none; } } /* below this the six tabs and the button do not fit side by side, and "Contact" was cut to "Co" */
 .navveil, .navmap { position: fixed; inset: 0; opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s; }
 .navveil { z-index: 30; background: rgba(var(--ink-rgb), 0.94); }
 .navmap { z-index: 32; pointer-events: none; }
@@ -193,7 +184,7 @@ body.nav #map { z-index: 31; }
 .navmap button:hover { border-color: var(--accent); }
 .navmap button[aria-current]::before { background: var(--accent); }
 .navmap button[aria-current] { border-color: var(--accent); }
-.navmap .navclose { left: auto; right: max(24px, calc((100vw - 1240px) / 2)); top: 76px; padding: 8px 14px; }
+.navmap .navclose { left: auto; right: max(24px, calc((100vw - 1080px) / 2)); top: 76px; padding: 8px 14px; }
 .navmap .navclose::before { display: none; }
 @media (max-width: 900px) { .navmap .navread { top: auto; bottom: 14vh; } }
 .navread { position: absolute; left: 0; right: 0; top: 84px; margin: 0; text-align: center; font: 12.5px var(--font-mono, monospace); color: var(--text-dim); }
@@ -203,7 +194,7 @@ body.nav #map { z-index: 31; }
 /* Part numbers: every row of a list is numbered, the way a parts list is. */
 .stats, .wins, .skill-grid, .contact-cards, .beyond { counter-reset: part; }
 .stats li, .wins li, .skill-grid li, .contact-cards li, .beyond li { counter-increment: part; }
-.stats li::before, .wins li::before, .skill-grid li::before, .contact-cards a::before { content: counter(part, decimal-leading-zero); font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.stats li::before, .wins li::before, .skill-grid li::before, .contact-cards a::before { content: counter(part, decimal-leading-zero); font-family: var(--font-mono); font-size: 12.5px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
 
 /* About */
 .about { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 56px; align-items: start; }
@@ -213,7 +204,7 @@ body.nav #map { z-index: 31; }
 .stats { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
 .stats li { padding: 16px 0; display: grid; grid-template-columns: 28px minmax(0, 4fr) minmax(0, 5fr); gap: 16px; align-items: baseline; }
 .stats .num { font-family: var(--font-display); font-weight: 600; font-stretch: 90%; font-size: clamp(1.5rem, 2.4vw, 1.85rem); line-height: 1.1; color: var(--bright); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.stats .what { font-size: 0.9rem; color: var(--text-dim); line-height: 1.45; }
+.stats .what { font-size: 0.94rem; color: var(--text-dim); line-height: 1.45; }
 /* Experience */
 .xp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .xp .job { padding: 0; overflow: hidden; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); border-bottom: 1px solid var(--line); }
@@ -222,19 +213,19 @@ body.nav #map { z-index: 31; }
 .job .screen { border-bottom: 0; border-left: 1px solid var(--line); display: flex; flex-direction: column; }
 .job .screen canvas { flex: 1; height: 100%; min-height: 270px; }
 .wins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; }
-.wins li { padding: 12px 0 0; font-size: 0.92rem; }
+.wins li { padding: 12px 0 0; font-size: 0.94rem; }
 .wins li::before { display: block; margin-bottom: 12px; }
 
-.wins b { display: block; font-family: var(--font-mono); font-weight: 400; font-size: 12px; letter-spacing: 0.02em; color: var(--text-dim); margin-bottom: 8px; }
+.wins b { display: block; font-family: var(--font-mono); font-weight: 400; font-size: 12.5px; letter-spacing: 0.02em; color: var(--text-dim); margin-bottom: 8px; }
 .wins strong { display: block; font-family: var(--font-display); font-weight: 500; font-size: 1.12rem; line-height: 1.25; color: var(--bright); margin-bottom: 6px; }
 .xp article { padding: 24px 0 0; }
-.when { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.02em; color: var(--text-dim); margin: 0 0 8px; }
+.when { font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--text-dim); margin: 0 0 8px; }
 .org { color: var(--text-dim); font-size: 0.94rem; margin: 4px 0 0; }
-.xp p.body { margin: 14px 0 0; font-size: 0.95rem; }
+.xp p.body { margin: 14px 0 0; font-size: 0.94rem; }
 .points { margin: 14px 0 0; padding: 0 0 0 18px; font-size: 0.94rem; display: flex; flex-direction: column; gap: 7px; }
 .points li::marker { color: var(--accent); }
 .chips { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 16px 0 0; padding: 0; list-style: none; }
-.chips li { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); }
+.chips li { font-family: var(--font-mono); font-size: 12.5px; color: var(--text-dim); }
 .chips li:not(:last-child)::after { content: "·"; margin: 0 8px; }
 
 /* Project cards with a live demo screen */
@@ -242,7 +233,7 @@ body.nav #map { z-index: 31; }
 .builds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .build { grid-column: span 1; }
 .build.wide { grid-column: span 2; }
-.feature, .build { position: relative; border: 1px solid var(--line); border-radius: 22px; background: rgb(var(--panel)); overflow: hidden; }
+.feature, .build { position: relative; border: 1px solid var(--line); border-radius: 4px; background: rgb(var(--panel)); overflow: hidden; }
 
 .screen { position: relative; border-bottom: 1px solid var(--line); background: var(--screen); }
 .screen canvas { display: block; width: 100%; height: 200px; }
@@ -314,19 +305,19 @@ h3 .ios-ico { display: inline-block; width: 22px; height: 22px; border-radius: 6
 .ios button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
 .screen-bar {
   display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--line);
-  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.02em; color: var(--text-dim);
+  font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.02em; color: var(--text-dim);
 }
 .screen-bar span:last-child { text-align: right; }
 .screen-bar b { color: var(--accent); font-weight: 500; }
-.live::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 7px; vertical-align: 1px; animation: blink 1.6s ease-in-out infinite; }
+span.live::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 7px; vertical-align: 1px; animation: blink 1.6s ease-in-out infinite; }
 @keyframes blink { 50% { opacity: 0.25; } }
 .feature-body { position: relative; padding: 20px 24px 24px; }
 .feature-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
-.feature-head a { padding: 8px 0; margin: -8px 0; font-family: var(--font-mono); font-size: 12px; color: var(--accent); border-bottom: 1px solid transparent; white-space: nowrap; }
+.feature-head a { padding: 8px 0; margin: -8px 0; font-family: var(--font-mono); font-size: 12.5px; color: var(--accent); border-bottom: 1px solid transparent; white-space: nowrap; }
 .feature-head a:hover { border-color: var(--accent); }
 .feature-body p { margin: 8px 0 0; font-size: 0.94rem; }
 
-.build h3 { font-size: 1.14rem; }
+.build h3 { font-size: 1.12rem; }
 .status { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.02em; color: var(--text-dim); }
 .chat { padding: 14px 20px 16px; min-height: 120px; display: flex; flex-direction: column; gap: 8px; font-size: 0.92rem; line-height: 1.45; border-bottom: 1px solid var(--line); background: var(--screen); }
 .chat p { margin: 0; }
@@ -347,7 +338,7 @@ h3 .ios-ico { display: inline-block; width: 22px; height: 22px; border-radius: 6
 .pin.live .pin-stage { position: sticky; top: calc(var(--bar-h) + 10px); height: calc(100vh - var(--bar-h) - 20px); height: calc(100svh - var(--bar-h) - 20px); }
 .pin-title { font-family: var(--font-display); font-weight: 600; font-stretch: 92%; font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.08; letter-spacing: -0.02em; color: var(--bright); margin: 0 0 26px; text-wrap: balance; }
 .pin-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 18px; }
-.pin-step { padding-left: 16px; border-left: 2px solid var(--line); font-size: 0.95rem; color: var(--text); opacity: 0.38; transition: opacity var(--t-med); }
+.pin-step { padding-left: 16px; border-left: 2px solid var(--line); font-size: 0.94rem; color: var(--text); opacity: 0.38; transition: opacity var(--t-med); }
 .pin-step b { display: block; font-family: var(--font-mono); font-weight: 500; font-size: 11.5px; letter-spacing: 0.02em; color: var(--text-dim); margin-bottom: 4px; }
 .pin-step.on { opacity: 1; border-color: var(--accent); }
 .pin-step.on b { color: var(--accent); }
@@ -374,16 +365,16 @@ h3 .ios-ico { display: inline-block; width: 22px; height: 22px; border-radius: 6
 .beyond .wide { grid-column: span 2; }
 .beyond li { padding: 0 0 8px; border-top: 0; }
 
-.mini { display: block; width: 100%; height: 124px; margin: 0 0 16px; background: var(--screen); border: 1px solid var(--line); border-radius: 16px; object-fit: cover; }
+.mini { display: block; width: 100%; height: 124px; margin: 0 0 16px; background: var(--screen); border: 1px solid var(--line); border-radius: 4px; object-fit: cover; }
 .beyond li:not(.wide) img.mini { height: auto; aspect-ratio: 2 / 1; } /* the rendered pictures are 2:1: show all of them at every width */
 .beyond li { font-size: 0.94rem; text-align: left; }
 .beyond i { color: var(--bright); }
-.beyond b { display: block; text-align: left; font-family: var(--font-display); font-weight: 500; font-size: 1.15rem; color: var(--bright); margin-bottom: 6px; }
+.beyond b { display: block; text-align: left; font-family: var(--font-display); font-weight: 500; font-size: 1.12rem; color: var(--bright); margin-bottom: 6px; }
 .contact-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; }
 .contact-cards a { display: block; padding: 12px 0 0; }
 .contact-cards a::before { display: block; margin-bottom: 12px; }
-.contact-cards a:hover { border-color: var(--accent); }
-.contact-cards span { display: block; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.02em; color: var(--text-dim); margin-bottom: 8px; }
+.contact-cards a:hover strong { color: var(--accent); }
+.contact-cards span { display: block; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--text-dim); margin-bottom: 8px; }
 .contact-cards strong { font-weight: 500; color: var(--bright); overflow-wrap: anywhere; }
 footer { padding: 0 24px 96px; text-align: left; max-width: 1128px; margin: 0 auto; font-size: 13px; color: var(--text-dim); position: relative; z-index: 1; }
 
@@ -428,9 +419,9 @@ footer { padding: 0 24px 96px; text-align: left; max-width: 1128px; margin: 0 au
 .thru.live .thru-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .thru.live .thru-line { position: absolute; inset: 0; padding: 0 24px 28vh; opacity: 0; transform: translateY(18px); transition: opacity 140ms linear, transform 0s linear 140ms; } /* the word that leaves goes quickly and without moving... */
 .thru.live .thru-line.on { opacity: 1; transform: none; transition: opacity var(--t-med) var(--ease-out) 150ms, transform var(--t-med) var(--ease-out) 150ms; } /* ...and the word that arrives rises a moment later, so the two are never on screen together */
-.thru-line small { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.02em; color: var(--accent); }
+.thru-line small { font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--accent); }
 .thru-line b { font-family: var(--font-display); font-weight: 600; font-stretch: 86%; font-size: clamp(5rem, 27vw, 27rem); line-height: 0.86; letter-spacing: -0.04em; color: var(--bright); white-space: nowrap; }
-.thru-line span { max-width: 44ch; color: var(--text-dim); font-size: 1.08rem; }
+.thru-line span { max-width: 44ch; color: var(--text-dim); font-size: 1.12rem; }
 /* Chapter curtains: a title card over the top of each chapter, cut into strips that slide off at different speeds as you scroll. JS moves them; without JS or with reduced motion they are never added. */
 .chapter { position: relative; overflow-x: clip; }
 .curtain { position: absolute; left: 0; right: 0; top: 0; height: 100vh; z-index: 3; overflow: hidden; pointer-events: none; display: flex; }
@@ -439,10 +430,10 @@ footer { padding: 0 24px 96px; text-align: left; max-width: 1128px; margin: 0 au
 .curtain > div:last-child { border-right: 0; }
 .curtain.cine { display: none; } /* a chapter that a film leads into: the film is its title card */
 .curtain p, .reel-card p { position: absolute; top: 0; height: 100vh; margin: 0; padding-top: max(7vh, 72px); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 18px; } /* the title sits high on the card, so it is in view as the card rises */
-.curtain small, .reel-card small { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.02em; color: var(--accent); }
+.curtain small, .reel-card small { font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--accent); }
 .curtain b, .reel-card b { font-family: var(--font-display); font-weight: 600; font-stretch: 86%; font-size: clamp(3.2rem, 11vw, 9rem); line-height: 1; letter-spacing: -0.03em; color: var(--bright); white-space: nowrap; }
 .top-link { display: block; width: max-content; margin: 0 0 8px -12px; padding: 8px 12px; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.02em; color: var(--accent); }
-.colophon { display: block; margin-top: 10px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.02em; }
+.colophon { display: block; margin-top: 10px; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.02em; }
 
 /* ---------- Smaller screens ---------- */
 @media (max-width: 900px) {
@@ -464,12 +455,12 @@ footer { padding: 0 24px 96px; text-align: left; max-width: 1128px; margin: 0 au
   .skill-grid { grid-template-columns: minmax(0, 1fr); }
   .about { gap: 32px; }
   .chapter { padding: 96px 20px; }
+  .bar { padding: 0 20px; } .hero { padding-left: 20px; padding-right: 20px; } /* the same 20px edge as the chapters */
 }
 @media (max-width: 700px) {
-  .bar { padding: 0 0 0 16px; gap: 8px; height: 48px; }
+  .bar { padding: 0 0 0 20px; gap: 8px; height: 48px; }
   .tabs a { font-size: 13px; padding: 0 10px; }
-  .bar-cta { display: none; }
-  .tabs { margin: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent); } /* tabs fade out at the edges instead of running into the name */
+  .tabs { margin: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 40px), transparent); } /* tabs fade out at the edges instead of running into the name; the longer fade on the right says there are more that way */
   .stats li { grid-template-columns: 28px minmax(0, 1fr); }
   .stats .what { grid-column: 2; }
   .skill-grid li { grid-template-columns: 28px 104px minmax(0, 1fr); gap: 12px; }
@@ -489,6 +480,10 @@ footer { padding: 0 24px 96px; text-align: left; max-width: 1128px; margin: 0 au
 html.intro .hero > :not(h1) { animation-delay: 1.1s; }
 /* The hero model: a small city tile, built in canvas, with A* planning a route across it. */
 #map { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+/* The home screen opens on Kia-bot, not on the board (Kia, 2026-12-06): while the script's class is on, the board waits unseen; it fades in as Kia-bot folds into its ball. */
+html.kb-first #map { opacity: 0 !important; } /* the board's own script sets its opacity every frame: this outranks it */
+html.kb-meet #map { transition: opacity 600ms; } /* only for the moment the board appears: at any other time a transition here would drag behind the script's own fades */
+html.kb-first .hud { visibility: hidden; }
 /* The name, split into letters by script: they fly in from depth and then rest flat, on the same line as the text under them. (Until 2026-12-06 the name leaned with the pointer and each letter rested at its own depth, which pulled the letters apart unevenly and out of line with the column.) Without script or with reduced motion it is plain text. */
 .hero h1.split { transform: perspective(900px); transform-style: preserve-3d; }
 .nw { display: block; white-space: nowrap; transform-style: preserve-3d; }
@@ -499,7 +494,7 @@ html.intro .hero > :not(h1) { animation-delay: 1.1s; }
 @media (max-width: 999px) { .hero { padding-bottom: calc(40px + 104vw); } .hero .cue { display: none; } }
 /* Wide screens: words on the left, the model on the right. */
 @media (min-width: 1000px) {
-  .hero { padding-left: max(48px, calc((100vw - 1240px) / 2)); }
+  .hero { padding-left: max(24px, calc((100vw - 1080px) / 2)); }
   .hero h1 { font-size: clamp(3.7rem, 9vw, 8.6rem); }
 }
 
@@ -507,7 +502,7 @@ html.intro .hero > :not(h1) { animation-delay: 1.1s; }
 .screen, .chat, .pin-screen, .mini { --text: var(--s-text); --text-dim: var(--s-dim); --bright: var(--s-bright); --line: var(--s-line); --accent: var(--s-accent); color: var(--s-text); }
 
 /* Projects on wide screens: cards on the right, and a framed stage on the left where each card's scene plays in the open. */
-.wrap.wide { max-width: 1240px; }
+.wrap.wide { max-width: min(1240px, max(1080px, calc(100vw - 96px))); } /* a wider band than the column on purpose (a card beside a big name), but never closer than 48px to the edge of the window */
 .stage { display: none; }
 @media (min-width: 1000px) {
   .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 500px); gap: 36px; align-items: start; }
@@ -533,8 +528,8 @@ html.intro .hero > :not(h1) { animation-delay: 1.1s; }
 #builds .sname b { font-size: clamp(2.4rem, 4.4vw, 4.3rem); }
 .ios-stage { display: flex; align-items: center; gap: 6px; padding: 0 0 0 18px; }
 .ios-feats { flex: 1; min-width: 0; margin: 0; padding: 0; list-style: none; }
-.ios-feat { display: block; width: 100%; text-align: left; padding: 14px 14px 14px 16px; border: 0; border-left: 2px solid var(--line); background: none; color: var(--text-dim); font: inherit; font-size: 0.9rem; line-height: 1.45; cursor: pointer; }
-.ios-feat b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 1.02rem; color: var(--text); margin-bottom: 3px; }
+.ios-feat { display: block; width: 100%; text-align: left; padding: 14px 14px 14px 16px; border: 0; border-left: 2px solid var(--line); background: none; color: var(--text-dim); font: inherit; font-size: 0.94rem; line-height: 1.45; cursor: pointer; }
+.ios-feat b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 1rem; color: var(--text); margin-bottom: 3px; }
 .ios-feat[aria-pressed="true"] { border-left-color: var(--accent); background: rgba(var(--edge), 0.05); color: var(--text); }
 .ios-feat[aria-pressed="true"] b { color: var(--bright); }
 .ios-feat:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
@@ -545,7 +540,7 @@ html.intro .hero > :not(h1) { animation-delay: 1.1s; }
 .sname { position: absolute; top: 13vh; width: calc(100% - 540px); pointer-events: none; will-change: transform, opacity; }
 .scene[data-side="left"] .sname { right: 0; text-align: right; }
 .scene[data-side="right"] .sname { left: 0; }
-.sname small { display: block; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.02em; color: var(--accent); margin-bottom: 18px; }
+.sname small { display: block; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--accent); margin-bottom: 18px; }
 .sname b { display: block; font-family: var(--font-display); font-weight: 600; font-stretch: 86%; font-size: clamp(3rem, 6.4vw, 6.2rem); line-height: 0.95; letter-spacing: -0.03em; color: var(--bright); text-wrap: balance; }
 .sname span { display: block; margin-top: 20px; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--text-dim); }
 @media (max-width: 900px) {
@@ -564,12 +559,25 @@ html.intro .hero > :not(h1) { animation-delay: 1.1s; }
 .kb.gone .kb-fig { opacity: 0; transition: opacity 180ms; }
 .kb-fig:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
 .kb-fig img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 180ms; animation: kb-bob 3.4s var(--ease-in-out) infinite; } /* the poses share one box, so the feet stay put when they swap; the pictures bob, the button stays still */
-.kb[data-pose="hero"] .kb-hero, .kb[data-pose="delighted"] .kb-delighted, .kb[data-pose="curious"] .kb-curious, .kb[data-pose="lost"] .kb-lost, .kb[data-pose="walk"] .kb-walk { opacity: 1; }
+.kb[data-pose="hero"] .kb-hero, .kb[data-pose="delighted"] .kb-delighted, .kb[data-pose="curious"] .kb-curious, .kb[data-pose="lost"] .kb-lost, .kb[data-pose="walk"] .kb-walk, .kb[data-pose="tuck"] .kb-tuck { opacity: 1; }
 @media (hover: hover) { .kb[data-pose="hero"] .kb-fig:hover .kb-hero { opacity: 0; } .kb[data-pose="hero"] .kb-fig:hover .kb-curious { opacity: 1; } }
 @keyframes kb-bob { 50% { transform: translateY(-3px); } }
-.kb-walk { position: absolute; inset: 0; overflow: hidden; opacity: 0; } /* the walk: twelve pictures side by side in one file, stepped past this window */
+.kb-walk, .kb-tuck { position: absolute; inset: 0; overflow: hidden; opacity: 0; } /* the walk: twelve pictures side by side in one file, stepped past this window. The tuck (folding into a ball): ten, stepped by the script */
 .kb-fig.left .kb-walk { transform: scaleX(-1); transform-origin: 53.64% 50%; } /* walking left: the same pictures, mirrored about the body's centre line */
-.kb-walk img { inset: 0 auto auto 0; width: 1200%; opacity: 1; transition: none; animation: none; }
+.kb-walk img, .kb-tuck img { inset: 0 auto auto 0; width: 1200%; opacity: 1; transition: none; animation: none; }
+.kb-tuck img { width: 1000%; }
+.kb-fig .kb-tuck { transition: opacity 0s 180ms; } /* unrolled, it stays for the 180 ms the resting picture takes to come up under it: its first picture is that same picture, so nothing flickers */
+.kb[data-pose="tuck"] .kb-tuck { transition: none; }
+/* Kia-bot large, where the board will be: the home screen's first picture. Put there by the script; gone once it has folded into its ball. */
+.kb-big { position: absolute; z-index: 2; left: 72vw; top: 50vh; height: min(56vh, 480px); aspect-ratio: 232 / 360; transform: translate(-50%, -50%); pointer-events: none; transition: opacity 300ms; animation: none; } /* animation none: the home screen's own entrance (rise) would slide it in from where its corner is before it is centred */
+.kb-big.out { opacity: 0; }
+.kb-big > img { position: absolute; inset: 0; width: 100%; height: 100%; animation: kb-bob 3.4s var(--ease-in-out) infinite; }
+.kb-big.fold > img { opacity: 0; }
+.kb-big.fold .kb-tuck { opacity: 1; }
+.kb-big .kb-tuck img { position: absolute; height: 100%; }
+@media (min-width: 1000px) and (max-width: 1199px) { .kb-big { left: 78vw; height: min(44vh, 340px); } } /* a narrow computer window: smaller and further right, to stay at least 40 px clear of the headline */
+.kb-ball { position: fixed; left: 0; top: 0; z-index: 5; overflow: hidden; border-radius: 50%; pointer-events: none; } /* Kia-bot as a ball, moved by the script: the tuck's last picture, cut to the ball */
+.kb-ball img { position: absolute; max-width: none; }
 .kb[data-pose="walk"] .kb-walk img { animation: kb-step var(--kb-cycle, 0.4s) steps(12) infinite; }
 @keyframes kb-step { to { transform: translateX(-100%); } }
 .kb-night, .kb-net { position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity 600ms; }
@@ -578,17 +586,18 @@ html.intro .hero > :not(h1) { animation-delay: 1.1s; }
 .kb-night.on, .kb-net.on { opacity: 1; }
 .kb-bubble { position: absolute; right: 0; bottom: calc(100% + 10px); width: min(240px, calc(100vw - 20px)); padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: rgb(var(--panel)); color: var(--text); font-size: 15px; line-height: 1.5; animation: kb-in 180ms var(--ease-out); }
 @keyframes kb-in { from { opacity: 0; transform: translateY(6px); } }
-.kb-bubble b { display: block; margin-bottom: 6px; font-family: var(--font-mono); font-size: 12px; font-weight: 400; letter-spacing: 0.02em; color: var(--accent); }
+.kb-bubble b { display: block; margin-bottom: 6px; font-family: var(--font-mono); font-size: 12.5px; font-weight: 400; letter-spacing: 0.02em; color: var(--accent); }
 .kb-bubble p { margin: 0; }
 @media (min-width: 1420px) { /* the left margin is wide enough to hold it clear of the text and of the 3D models */
   .kb { right: auto; left: 18px; bottom: 16px; }
   .kb-fig { width: 64px; height: 100px; }
   .kb-bubble { right: auto; left: 0; width: 300px; }
 }
+@media (max-width: 700px) { .kb { right: 4px; } .kb-fig { width: 38px; height: 60px; } } /* phones: the right edge is part of the text column, so it stands smaller and nearer the edge and covers less of a line */
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  * { transition: none !important; animation: none !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 </style>
 <script>
@@ -604,6 +613,20 @@ html.intro .hero > :not(h1) { animation-delay: 1.1s; }
   window.KP_INTRO = play;
   if (play) document.documentElement.className += ' intro';
 })();
+// The home screen's two models are asked for now, with the page, and picked up by the 3D code when it runs (a preload link would do, but Safari then fetches each file twice).
+try { window.KP_PRE = { galton: fetch('./models/galton.bin'), city: fetch('./models/city.bin') }; } catch (e) {}
+// A reload or the Back button comes back to the same place. The page puts itself back, once every section has its full length (the browser does it earlier, on a shorter page, and lands a screen or two away).
+window.KP_BACK = 0;
+try {
+  var kpNav = performance.getEntriesByType('navigation')[0];
+  window.KP_BACK = kpNav && /reload|back_forward/.test(kpNav.type) ? +sessionStorage.getItem('kp-y') || 0 : 0;
+  history.scrollRestoration = 'manual';
+  window.addEventListener('pagehide', function () { try { sessionStorage.setItem('kp-y', Math.round(window.scrollY)); } catch (e) {} });
+  if (window.KP_BACK) {
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search); // or the browser would go to the chapter named in the address instead
+    document.addEventListener('DOMContentLoaded', function () { window.scrollTo({ top: window.KP_BACK, behavior: 'instant' }); }); // after every script has run
+  }
+} catch (e) {}
 </script>
 </head>
 <body>
@@ -1011,30 +1034,23 @@ html.intro .hero > :not(h1) { animation-delay: 1.1s; }
     <img class="kb-curious" data-src="kiabot/curious.webp" width="232" height="360" alt="" decoding="async">
     <img class="kb-lost" data-src="kiabot/lost.webp" data-late width="232" height="360" alt="" decoding="async">
     <span class="kb-walk"><img data-src="kiabot/walk.webp" data-late alt="" decoding="async"></span>
+    <span class="kb-tuck"><img alt="" decoding="async"></span>
   </button>
   <div class="kb-bubble" id="kb-bubble" hidden>
     <b>Kia-bot</b>
     <p id="kb-say" role="status"></p>
   </div>
 </div>
+<div class="kb-ball" id="kb-ball" aria-hidden="true" hidden><img alt=""></div>
 
 <script>
 // ---------- Shared helpers ----------
-// ---------- Themes: every color on the page and in the animations comes from one of these ----------
+// Each part of the page below runs inside safe(): a fault in one part is reported and the parts after it still run (before, one error stopped everything after it in this script).
+function safe(part) { try { part(); } catch (e) { if (window.console) console.error(e); } }
+// ---------- The page's colours: Hardwood, the one look since 2026-12-06 (Kia's choice; the colour picker, the four other looks and the ocean backdrop of the first of them are gone). Every colour on the page and in the animations comes from here; the same values are in :root in the stylesheet, for the page without scripts. ----------
 var THEMES = {
-  night:   { name: 'Pacific Dusk',  scheme: 'dark',  ink: '#0e151e', inkRgb: '14,21,30',   panel: '19,27,38',   screen: SCREEN, panelc: PANELC, line: '#293442', text: '#c6cad4', dim: '#a3a9b8', bright: '#eef0f5', accent: '#f2b56b', accentRgb: '242,181,107', onAccent: '#0e151e', edge: '255,255,255', grain: 0.04,
-             demo: { glow: '98,152,255', white: '238,243,250', dim: '132,146,168', palette: ['98,152,255', '242,181,107', '126,214,190', '201,160,255', '238,243,250'] } },
-  // Hardwood (the entry 'volt' below) is the page's one look since 2026-12-06: Kia's choice; he had asked for Garage the day before and meant Hardwood. The picker is gone. The other four, and the ocean backdrop that belonged to Pacific Dusk, are no longer reachable.
-  studio:  { name: 'Garage',       scheme: 'dark',  ink: '#0b0c0e', inkRgb: '11,12,14',   panel: '20,21,24',   screen: '#070809', panelc: '#141518', line: '#2a2c31', text: '#cfd2d8', dim: '#959aa4', bright: '#f4f5f7', accent: '#ff5a3c', accentRgb: '255,90,60',   onAccent: '#0b0c0e', edge: '255,255,255', grain: 0.03,
-             demo: { glow: '160,170,185', white: '244,245,247', dim: '134,138,146', palette: ['160,170,185', '255,90,60', '110,200,210', '240,190,90', '244,245,247'] } },
-  gallery: { name: 'Dawn Patrol',  scheme: 'light', ink: '#f3f7fd', inkRgb: '243,247,253', panel: '255,255,255', screen: '#0d1422', panelc: '#17202f', line: '#d5deeb', text: '#33415a', dim: '#66758f', bright: '#0f1a2e', accent: '#1f6bff', accentRgb: '31,107,255',  onAccent: '#ffffff', edge: '0,0,0',       grain: 0.02,
-             demo: { glow: '150,175,215', accent: '96,160,255', white: '240,245,252', dim: '150,160,178', palette: ['150,175,215', '96,160,255', '110,210,200', '255,190,110', '240,245,252'] },
-             page: { glow: '60,100,170', accent: '31,107,255', white: '15,26,46', palette: ['60,100,170', '31,107,255', '20,130,110', '220,120,30', '15,26,46'] },
-             s: { text: '#d0d8e6', dim: '#9aa6ba', bright: '#f3f7fd', line: '#28344a', accent: '#60a0ff' } },
   volt:    { name: 'Hardwood',     scheme: 'dark',  ink: '#130d09', inkRgb: '19,13,9',    panel: '30,21,15',   screen: '#0c0806', panelc: '#1b130d', line: '#3a2a1e', text: '#d8cbbd', dim: '#a59383', bright: '#f8efe4', accent: '#f0792b', accentRgb: '240,121,43',  onAccent: '#130d09', edge: '255,255,255', grain: 0.045,
              demo: { glow: '190,165,140', white: '248,239,228', dim: '150,134,118', palette: ['190,165,140', '240,121,43', '120,200,170', '230,200,120', '248,239,228'] } },
-  aurora:  { name: 'Ticker',       scheme: 'dark',  ink: '#050d0a', inkRgb: '5,13,10',    panel: '12,24,19',   screen: '#030806', panelc: '#0b1712', line: '#1d3329', text: '#c2d3ca', dim: '#8aa095', bright: '#effaf4', accent: '#3ddc84', accentRgb: '61,220,132',  onAccent: '#04110a', edge: '255,255,255', grain: 0.04,
-             demo: { glow: '130,170,150', white: '239,250,244', dim: '124,146,136', palette: ['130,170,150', '61,220,132', '240,180,90', '120,180,255', '239,250,244'] } }
 };
 // Colors the project screens draw with, and the colors the page-wide scenes draw with. applyTheme fills both.
 var GLOW, AMBER, WHITE, DIM, PALETTE, SCREEN, PANELC, PAGE = {}, THEME_KEY = 'volt';
@@ -1045,13 +1061,11 @@ function applyTheme(key) {
     '--accent': t.accent, '--accent-rgb': t.accentRgb, '--on-accent': t.onAccent, '--edge': t.edge, '--grain': t.grain,
     '--s-text': s.text, '--s-dim': s.dim, '--s-bright': s.bright, '--s-line': s.line, '--s-accent': s.accent };
   for (var k in vars) st.setProperty(k, vars[k]);
-  var sk = document.querySelector('.sky'); if (sk) sk.hidden = THEME_KEY !== 'night'; // the ocean sky belongs to Pacific Dusk only; the other themes keep their own flat page colour
   st.colorScheme = t.scheme;
   GLOW = t.demo.glow; AMBER = t.demo.accent || t.accentRgb; WHITE = t.demo.white; DIM = t.demo.dim; PALETTE = t.demo.palette; SCREEN = t.screen; PANELC = t.panelc;
   var pg = t.page || { glow: t.demo.glow, accent: t.accentRgb, white: t.demo.white, palette: t.demo.palette };
   PAGE.glow = pg.glow; PAGE.accent = pg.accent; PAGE.white = pg.white; PAGE.palette = pg.palette;
   var meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', t.ink);
-  try { window.dispatchEvent(new Event('themechange')); } catch (e) {}
 }
 applyTheme('volt');
 var REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1060,7 +1074,7 @@ function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 // ---------- ?fps in the address: a readout for chasing lag on a real device (it is not shown otherwise). Four lines: how often the page draws; late frames and the worst gap; the film's beat; the window.
 // Tap it for every part of the page with its own count of late frames. It counts every frame the page draws, in a loop of its own. A frame is late when the gap before it is over one and a half
 // screen refreshes; the refresh is measured here (the middle of the last sixty gaps), never assumed, and Safari's clock only reads in whole milliseconds, so 17 is not late where 16.7 is the refresh. ----------
-(function () {
+safe(function () {
   if (!/[?&]fps\b/.test(location.search)) return;
   var box = document.body.appendChild(document.createElement('div')), gaps = [], T = 1000 / 60, last = 0, n = 0, t0 = 0, rate = 0, low = 0, late = 0, all = 0, worst = 0, worstIn = '', parts = {}, order = [], marks = [], markAt = -1e9, list = false;
   var pic = -1, shown = -1, shownAt = 0, frameNo = 0, pics = [], film = 'film: none played yet', draw0 = CanvasRenderingContext2D.prototype.drawImage;
@@ -1103,7 +1117,7 @@ function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
       show();
     }
   })(0);
-})();
+});
 function rgba(c, a) { return 'rgba(' + c + ',' + a + ')'; }
 // Seeded random generator, so every visit draws the same graphs.
 function rng(seed) {
@@ -1170,13 +1184,13 @@ var BT = { cost: 0.0007 }; // what one change of position costs in the backtest 
 
 // ---------- Pointer: the 3D model leans toward it, and the route re-plans to the corner nearest it ----------
 var pointer = { x: -1, y: -1, active: false };
-(function () {
+safe(function () {
   window.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch') return; pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true; }, { passive: true });
   if (window.console) console.log('%cKia Pousti%c  Designed and built by hand. kiapousti.com', 'font-weight:700;color:#f2b56b', 'color:#93a1b8');
-})();
+});
 
 // ---------- In-page links: glide to the section, re-aiming each frame so nothing can throw it off ----------
-(function () {
+safe(function () {
   var run = 0;
   function aim(el) { // where the page must be scrolled for this element to sit just under the tab bar
     var barH = document.querySelector('.bar').getBoundingClientRect().bottom + 8, doc = document.documentElement;
@@ -1195,7 +1209,8 @@ var pointer = { x: -1, y: -1, active: false };
     }
     requestAnimationFrame(step);
   }
-  window.KP_AIM = aim;
+  function land(el) { el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); } // keyboard focus goes to the section with the visitor, so the next Tab starts there and not back in the bar (the skip link skipped nothing before)
+  window.KP_AIM = aim; window.KP_LAND = land;
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#"]');
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -1203,11 +1218,12 @@ var pointer = { x: -1, y: -1, active: false };
     if (!el) return;
     e.preventDefault();
     if (!(window.KP_TRIP && window.KP_TRIP(el))) glide(el); // a far section: the route engine plans the trip and drives there (see "The route engine as navigation")
+    land(el); // (during a trip the page is set aside for the map, so this does nothing and the map hands the focus over on arrival)
     try { history.replaceState(null, '', a.getAttribute('href')); } catch (err) {}
   });
   // Scrolling by hand cancels the glide.
   ['wheel', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function () { run++; }, { passive: true }); });
-})();
+});
 
 // A film plays through by itself. Once a film has taken over most of the screen and the visitor's scrolling comes to rest, the page carries on the way they were going, at the film's own pace:
 // the first film (the fly-through after the home screen) down to the first giant word, or back up to the home screen; a section film down to where a tab click would land its chapter, or back up above the film.
@@ -1218,7 +1234,7 @@ var pointer = { x: -1, y: -1, active: false };
 // Inside a film's own stretch (while its stage is pinned and its pictures play) the film sets the pace, counted in screen refreshes and not in milliseconds: the first film shows each picture for a whole number of
 // refreshes (30 pictures a second), a section film moves on a whole number of pictures each refresh (120 a second), so the beat is even. Before that it changed picture on an uneven beat (two refreshes, two, one; or two pictures, two, one)
 // at a perfect frame rate. The refresh rate is measured, never assumed to be 60. The film says which picture it is on (KP_PLAY) and the page follows it; KP_PLAY goes the moment the visitor scrolls, touches, clicks or presses a key.
-(function () {
+safe(function () {
   if (REDUCE) return;
   var lastY = window.scrollY, dir = 1, movedAt = 0, inputAt = -1e9, touching = false, carry = 0; // inputAt starts long ago: a page opened or reloaded inside a film must not move by itself
   function input() { inputAt = performance.now(); carry = 0; window.KP_PLAY = null; }
@@ -1269,104 +1285,10 @@ var pointer = { x: -1, y: -1, active: false };
     }
     if (to !== null) go(Math.round(to), el);
   })(0);
-})();
-
-// Something to find: for the three quarters of an hour either side of the real sunset in San Diego today, wherever you are reading from, the veil over the sky lifts and the backdrop glows.
-// Sunset is worked out from the date with the standard solar-position approximation (NOAA's), for 32.72 N, 117.16 W. It returns minutes after midnight UTC.
-window.KP_SUNSET = function (d) {
-  var N = Math.floor((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5), g = 2 * Math.PI / 365 * (N - 1), R = Math.PI / 180;
-  var eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
-  var dec = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
-  var ha = Math.acos(Math.cos(90.833 * R) / (Math.cos(32.7157 * R) * Math.cos(dec)) - Math.tan(32.7157 * R) * Math.tan(dec)) / R;
-  return 720 - 4 * (-117.1611 - ha) - eq;
-};
-var gold = (function () { var d = new Date(), off = ((d.getUTCHours() * 60 + d.getUTCMinutes() - window.KP_SUNSET(d)) % 1440 + 2160) % 1440 - 720; return { k: Math.max(0, 1 - Math.abs(off) / 45), done: 0 }; })();
-
-// ---------- The backdrop: a real photographed sunset sky, and a live sea under it ----------
-// The sea is one small full-width strip from the horizon down, drawn by a single shader about thirty times a second. For every pixel it finds the spot on the water that pixel looks at,
-// adds up eight trains of swell there (long ones and short ones, each travelling its own way), tilts the surface by their slopes and reflects the sky photograph off it,
-// more strongly at a glancing angle than looking down, the way real water does. Far waves that are smaller than a pixel are left out, so the horizon stays calm instead of shimmering.
-// It stops when the tab is hidden, when another theme hides the sky and while the route map is open. No WebGL, reduced motion or no scripts: the still sea in the picture stays.
-(function () {
-  var sky = document.querySelector('.sky'), img = sky && sky.querySelector('i'), cv = sky && sky.querySelector('canvas'), night = sky && sky.querySelector('u'), veil = sky && sky.querySelector('b');
-  if (!sky || !img || !cv) return;
-  if (veil && gold.k > 0) veil.style.opacity = (1 - 0.55 * gold.k).toFixed(2); // around the real sunset the veil lifts (see KP_SUNSET)
-  var day = 0, dusk = 0, pan = 0, geo = null, gl = null, U = {}, live = false, last = 0, t0 = performance.now(), lastPan = '', lastNight = '';
-  function measure() {
-    var first = document.querySelector('main > .chapter'); // the first chapter of reading: by then it is dusk
-    geo = { w: img.offsetWidth, left: img.offsetLeft, cw: cv.offsetWidth, ch: cv.offsetHeight, vw: window.innerWidth, read: first ? first.getBoundingClientRect().top + window.scrollY : 0 };
-    if (!gl) return;
-    var k = geo.vw < 1000 ? 0.75 : 1; // drawn at three quarters size on phones, and at one pixel per CSS pixel on computers: water is soft, it does not need more
-    cv.width = Math.max(2, Math.round(geo.cw * k)); cv.height = Math.max(2, Math.round(geo.ch * k));
-    gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(U.res, cv.width, cv.height); gl.uniform1f(U.ppr, geo.w * k / 2.2689);
-  }
-  function scrolled() { var doc = document.documentElement, span = doc.scrollHeight - window.innerHeight; day = span > 0 ? clamp(window.scrollY / span, 0, 1) : 0;
-    var u = clamp((window.scrollY - geo.read + 1.4 * window.innerHeight) / window.innerHeight, 0, 1); dusk = 0.56 * u * u * (3 - 2 * u) + 0.2 * day; // golden hour for the opening and the fly-through, where there is little to read; dusk from the first chapter on, so body text always has a dark sky behind it; deep dusk by Contact
-    if (!live) place(0); }
-  function place(t) { // down the page the view pans along the horizon and night comes on; the clouds also drift, very slowly
-    pan = REDUCE ? 0 : -0.2 * day * geo.vw + (live ? 0.012 * geo.w * Math.sin(t * 0.00005) : 0); // reduced motion: the light still changes down the page, but nothing moves
-    var a = 'translate3d(' + pan.toFixed(2) + 'px,0,0)', b = dusk.toFixed(3);
-    if (a !== lastPan) img.style.transform = lastPan = a;
-    if (b !== lastNight && night) night.style.opacity = lastNight = b;
-  }
-  function frame(now) {
-    requestAnimationFrame(frame);
-    if (now - last < 30 || sky.hidden || window.KP_COVER || document.body.classList.contains('nav')) return; // about thirty frames a second is plenty for water; none while a section film covers it
-    last = now; var t = now - t0; place(t);
-    gl.uniform1f(U.t, t * 0.001); gl.uniform1f(U.x0, (-geo.left - pan - geo.w / 2) / geo.w * 2.2689); gl.uniform1f(U.night, dusk);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-  }
-  measure(); scrolled();
-  window.addEventListener('scroll', scrolled, { passive: true });
-  window.addEventListener('resize', function () { measure(); scrolled(); });
-  // The picture the page chose (small on phones, sharper on wide screens) is also what the water reflects.
-  var url = (getComputedStyle(img).backgroundImage.match(/url\(["']?([^"')]+)/) || [])[1], pic = new Image();
-  if (!url || REDUCE) return;
-  pic.onload = function () {
-    try { gl = cv.getContext('webgl', { alpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' }); } catch (e) { gl = null; }
-    if (!gl) return;
-    var FS = [
-      '#ifdef GL_FRAGMENT_PRECISION_HIGH', 'precision highp float;', '#else', 'precision mediump float;', '#endif',
-      'uniform sampler2D sky; uniform vec2 res; uniform float ppr, x0, t, night;', // ppr: pixels per radian of view; x0: the compass direction at the strip's left edge, from the middle of the picture
-      'const float AZ = 2.2689, HZ = 0.66, VS = 1.13446;', // the picture spans 130 degrees across and 65 down, with the horizon 66% of the way down
-      'vec3 skyAt(float az, float el) { return texture2D(sky, vec2(0.5 + az / AZ, HZ - clamp(el, 0.003, 0.72) / VS)).rgb; }',
-      'vec2 g; vec2 P; float fp;',
-      'void wave(vec2 d, float len, float slope, float w) { float a = clamp(len / (fp * 7.0) - 0.4, 0.0, 1.0); g += d * (slope * a * cos(dot(P, d) * 6.2832 / len + t * w)); }', // a: waves smaller than a pixel fade out
-      'void main() {',
-      '  float y = res.y - gl_FragCoord.y, el = -(y + 0.5) / ppr, az = x0 + gl_FragCoord.x / ppr;',
-      '  vec3 v = vec3(sin(az) * cos(el), sin(el), cos(az) * cos(el));',
-      '  float d = -1.0 / v.y; P = v.xz * d; fp = d * d / ppr; g = vec2(0.0);', // the eye is one unit above the water
-      '  P += 0.7 * vec2(sin(P.y * 0.23 + t * 0.05), cos(P.x * 0.19 - t * 0.04));', // bend the trains a little, so they never line up into a pattern
-      '  wave(vec2(0.2, 0.98), 9.0, 0.05, 0.45); wave(vec2(-0.5, 0.866), 5.5, 0.05, 0.57); wave(vec2(0.707, 0.707), 3.1, 0.045, 0.76); wave(vec2(-0.25, 0.968), 1.9, 0.05, 0.96);',
-      '  wave(vec2(0.916, -0.4), 1.1, 0.04, 1.26); wave(vec2(-0.8, 0.6), 0.62, 0.036, 1.68); wave(vec2(0.35, 0.937), 0.37, 0.03, 2.2); wave(vec2(-0.1, 0.995), 0.21, 0.024, 2.9);',
-      '  vec3 n = normalize(vec3(-g.x, 1.0, -g.y)), r = reflect(v, n); r.y = abs(r.y);',
-      '  vec3 rf = skyAt(atan(r.x, r.z), asin(min(r.y, 1.0)));',
-      '  float lum = dot(rf, vec3(0.2126, 0.7152, 0.0722)); rf *= 0.85 + 2.0 * lum * lum * clamp((rf.r - rf.b) * 2.5, 0.0, 1.0) * (1.0 - night);', // the brightest sky was far brighter than a photo can hold: give that back, so the glow lays a path on the water
-      '  float F = 0.03 + 0.97 * pow(1.0 - max(dot(-v, n), 0.0), 5.0);', // Fresnel: water mirrors at a glancing angle and goes dark looking down into it
-      '  vec3 col = mix(vec3(0.010, 0.026, 0.045) + 0.05 * skyAt(az, 0.45), rf, F);',
-      '  col = mix(col, skyAt(az, 0.004), 0.75 * exp(-y / (res.y * 0.012)));', // sea haze: right at the horizon the water takes the colour of the sky above it
-      '  float al = smoothstep(0.0, 1.5, y); gl_FragColor = vec4(col * al, al);',
-      '}'].join('\n');
-    function sh(type, src) { var o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return gl.getShaderParameter(o, gl.COMPILE_STATUS) ? o : null; }
-    var vs = sh(gl.VERTEX_SHADER, 'attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }'), fs = sh(gl.FRAGMENT_SHADER, FS), pr = gl.createProgram();
-    if (!vs || !fs) { gl = null; return; }
-    gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
-    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { gl = null; return; }
-    gl.useProgram(pr);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); // one triangle that covers the strip
-    var loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, pic);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    ['res', 'ppr', 'x0', 't', 'night'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
-    cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); cv.classList.remove('on'); gl = null; live = false; }); // the still sea shows again
-    live = true; measure(); requestAnimationFrame(frame); cv.classList.add('on');
-    window.KP_SEA = { still: function (w, h, at) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); gl.uniform2f(U.res, w, h); gl.uniform1f(U.ppr, w / 2.2689); gl.uniform1f(U.t, at); gl.uniform1f(U.x0, -1.13446); gl.uniform1f(U.night, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); return cv.toDataURL('image/png'); } }; // one frame of the whole sea, for the picture's still version (blender/build_sky.py)
-  };
-  pic.src = url;
-})();
+});
 
 // ---------- Tab bar: sliding highlight and page progress ----------
-(function () {
+safe(function () {
   var tabs = document.querySelector('.tabs'), prog = document.querySelector('.progress');
   var links = Array.prototype.slice.call(tabs.querySelectorAll('a'));
   // Pair each tab with the section it points to.
@@ -1397,10 +1319,10 @@ var gold = (function () { var d = new Date(), off = ((d.getUTCHours() * 60 + d.g
   window.addEventListener('resize', update);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(update); // tab widths change once fonts load
   update();
-})();
+});
 
 // ---------- Project demo screens ----------
-(function () {
+safe(function () {
   var FONT = '11px "IBM Plex Mono", ui-monospace, monospace';
   function text(ctx, str, x, y, color, align) {
     ctx.font = FONT; ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle';
@@ -2149,10 +2071,10 @@ var gold = (function () { var d = new Date(), off = ((d.getUTCHours() * 60 + d.g
   window.addEventListener('resize', function () { items.forEach(size); if (REDUCE) frame(0); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (REDUCE) frame(0); });
   requestAnimationFrame(frame);
-})();
+});
 
 // ---------- Pinned story: one Route Engine request, scrubbed by the scroll ----------
-(function () {
+safe(function () {
   var pin = document.querySelector('.pin');
   if (!pin) return;
   var canvas = pin.querySelector('canvas'), ctx = canvas.getContext && canvas.getContext('2d');
@@ -2324,10 +2246,10 @@ var gold = (function () { var d = new Date(), off = ((d.getUTCHours() * 60 + d.g
   if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }, { rootMargin: '100px' }).observe(pin);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { lastStep = -1; });
   requestAnimationFrame(frame);
-})();
+});
 
 // ---------- Scroll-in animation: cards rise, headlines reveal word by word, numbers count up ----------
-(function () {
+safe(function () {
   if (REDUCE || !('IntersectionObserver' in window)) return;
   // Wrap each headline word in a mask so it can slide up from behind its own line.
   document.querySelectorAll('.head h2').forEach(function (h2) {
@@ -2380,10 +2302,10 @@ var gold = (function () { var d = new Date(), off = ((d.getUTCHours() * 60 + d.g
     if (!head) el.style.transitionDelay = (k * 80) + 'ms';
     el.classList.add('pre'); (head ? headIo : io).observe(el);
   });
-})();
+});
 
 // ---------- Scene titles: each project's name set large beside its card, drifting with the scroll and glitching in at centre ----------
-(function () {
+safe(function () {
   var marks = [];
   ['projects', 'builds'].forEach(function (id) {
     var scenes = document.querySelectorAll('#' + id + ' .scene'), label = id === 'projects' ? 'Project' : 'Build';
@@ -2416,10 +2338,10 @@ var gold = (function () { var d = new Date(), off = ((d.getUTCHours() * 60 + d.g
   window.addEventListener('scroll', queue, { passive: true });
   window.addEventListener('resize', queue);
   update();
-})();
+});
 
 // ---------- Pinned scene: the giant word swaps halfway through ----------
-(function () {
+safe(function () {
   var thru = document.getElementById('thru'), lines = thru && thru.querySelectorAll('.thru-line'), cur = 0;
   if (!thru || REDUCE) return;
   thru.classList.add('live');
@@ -2430,10 +2352,10 @@ var gold = (function () { var d = new Date(), off = ((d.getUTCHours() * 60 + d.g
     if (want === cur) return;
     lines[cur].classList.remove('on'); cur = want; lines[cur].classList.add('on');
   }, { passive: true });
-})();
+});
 
 // ---------- Chapter curtains: a title card cut into strips; scrolling slides each strip off at its own speed ----------
-(function () {
+safe(function () {
   if (REDUCE) return;
   var curtains = [];
   document.querySelectorAll('main > .chapter').forEach(function (ch, k) {
@@ -2465,10 +2387,10 @@ var gold = (function () { var d = new Date(), off = ((d.getUTCHours() * 60 + d.g
   window.addEventListener('scroll', queue, { passive: true });
   window.addEventListener('resize', queue);
   update();
-})();
+});
 
 // ---------- Hero: a line under the name that changes every week ----------
-(function () {
+safe(function () {
   var el = document.getElementById('hook');
   if (!el) return;
   var hooks = [
@@ -2487,14 +2409,14 @@ var gold = (function () { var d = new Date(), off = ((d.getUTCHours() * 60 + d.g
   ];
   var week = Math.floor(Date.now() / (7 * 24 * 3600 * 1000)); // whole weeks since 1970, so the line turns over every seven days
   el.innerHTML = hooks[week % hooks.length];
-})();
+});
 
 var IOS_LIVE = null; // the one phone demo whose own screen scrolls, if any (see its styles)
 window.addEventListener('scroll', function () { if (!IOS_LIVE) return; var r = IOS_LIVE.getBoundingClientRect(); if (r.bottom < 0 || r.top > window.innerHeight) { IOS_LIVE.classList.remove('live'); IOS_LIVE = null; } }, { passive: true });
 // ---------- Side builds as small working iPhone apps: a status bar, the app's name and logo, three tabs and real controls, built round each build's live canvas. Everything shown is sample data. ----------
-(function () {
+safe(function () {
   function sw(on, locked) { return '<button class="ios-sw" role="switch" aria-checked="' + (on ? 'true' : 'false') + '"' + (locked ? ' disabled' : '') + '></button>'; }
-  function row(a, sub, right, av) { return '<div class="ios-row">' + (av ? '<i class="ios-av">' + av + '</i>' : '') + '<span class="ios-grow">' + a + (sub ? '<small class="ios-sub">' + sub + '</small>' : '') + '</span>' + (right || '') + '</div>'; }
+  function row(a, sub, right, av) { return '<div class="ios-row">' + (av ? '<i class="ios-av">' + av + '</i>' : '') + '<span class="ios-grow">' + a + (sub ? '<small class="ios-sub">' + sub + '</small>' : '') + '</span>' + (right || '').replace('class="ios-sw"', 'class="ios-sw" aria-label="' + a + '"') + '</div>'; } // a switch is named after its row
   function sec(t) { return '<p class="ios-sec">' + t + '</p>'; }
   function card(h, pad) { return '<div class="ios-card' + (pad ? ' pad' : '') + '">' + h + '</div>'; }
   function chip(t, warm) { return '<span class="ios-chip' + (warm ? ' warm' : '') + '">' + t + '</span>'; }
@@ -2581,10 +2503,10 @@ window.addEventListener('scroll', function () { if (!IOS_LIVE) return; var r = I
       else if (b.hasAttribute('data-mic')) { var on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.classList.toggle('on', on); wrap.querySelector('[data-mic-label]').textContent = on ? 'Listening… (sample)' : 'Tap to talk'; }
     });
   });
-})();
+});
 
 // ---------- The name: every letter is a part. They arrive from depth one after another, then rest flat. ----------
-(function () {
+safe(function () {
   var h1 = document.querySelector('.hero h1');
   if (!h1 || REDUCE || !h1.firstChild) return;
   var text = h1.textContent;
@@ -2597,11 +2519,11 @@ window.addEventListener('scroll', function () { if (!IOS_LIVE) return; var r = I
   h1.classList.add('split');
   var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
   ready.then(function () { requestAnimationFrame(function () { requestAnimationFrame(function () { h1.classList.add('in'); }); }); });
-})();
+});
 // ---------- Kia-bot in the corner. A press tells a fact about the chapter on screen, and only about that chapter. The fourth press, and every tenth after it, plays its short film's story on the page:
 // night falls, a road network is drawn as a floor over the lower part of the screen, a real A* search runs on it from where Kia-bot stands, the cheapest path lights up, and it walks it.
 // Each fact is either words already on this page or a public fact (sources in NOTES.md). ----------
-(function () {
+safe(function () {
   var kb = document.getElementById('kb'); if (!kb) return;
   var fig = document.getElementById('kb-fig'), bubble = document.getElementById('kb-bubble'), say = document.getElementById('kb-say'), walkPic = fig.querySelector('.kb-walk img');
   var FACTS = {
@@ -2624,7 +2546,7 @@ window.addEventListener('scroll', function () { if (!IOS_LIVE) return; var r = I
   // a cycle lasts 0.4 s, and the body's centre line is 53.64% across the box
   var turn = {}, presses = 0, timer = 0, saidAt = 0, SHOW = null, night = null, net = null, ctx = null, AC = null, bus = null;
   function pose(p) { kb.setAttribute('data-pose', p); }
-  function load(late) { Array.prototype.forEach.call(fig.querySelectorAll('img'), function (im) { if (!im.getAttribute('src') && im.hasAttribute('data-late') === late) im.src = im.getAttribute('data-src'); }); }
+  function load(late) { Array.prototype.forEach.call(fig.querySelectorAll('img[data-src]'), function (im) { if (!im.getAttribute('src') && im.hasAttribute('data-late') === late) im.src = im.getAttribute('data-src'); }); }
   function here() { // the last chapter whose top has come above the lower part of the screen
     var at = 'top';
     ['about', 'experience', 'projects', 'builds', 'skills', 'contact'].forEach(function (id) { var el = document.getElementById(id); if (el && el.getBoundingClientRect().top < innerHeight * 0.6) at = id; });
@@ -2781,30 +2703,89 @@ window.addEventListener('scroll', function () { if (!IOS_LIVE) return; var r = I
     fig.style.transform = 'translate(' + (at[0] - S.home).toFixed(1) + 'px,' + (at[1] - S.yF).toFixed(1) + 'px) scale(' + size.toFixed(3) + ')';
   }
 
+  // ----- Act 1: Kia-bot is one ball of the Galton board's run. Once per page load, when the board is simply running in view and the page has been still for a moment:
+  // it folds into a ball in its corner, rolls along the bottom edge (clear of the text), hops into the hopper onto a ball that is about to leave, rides that ball down to its bin
+  // (kbBoard, in the board's own script, only says where that ball is: the run is not touched), and unrolls back in its corner. Under six seconds; any scroll, press or key ends it. -----
+  var ACT = null, acted = false, still = 0, moved = 0, ball = document.getElementById('kb-ball'), ballPic = ball.firstChild, tuckPic = fig.querySelector('.kb-tuck img');
+  // The home screen opens on Kia-bot (Kia, 2026-12-06: "start with the kia-bot, then it turns into a ball, and from there it goes down the galton board"):
+  // it stands large where the board will be and the board waits unseen. When it is in view and the page is still, it folds, the board fades in, and the act goes on as below, ending with the small one unrolling in its corner.
+  var first = null;
+  if (!REDUCE && window.scrollY < 40 && !(window.KP_BACK >= 40) && window.innerWidth >= 1000) { // computers only (Kia's choice, 2026-12-06): on a phone the model is under the first screen, so the page opened on words alone and no Kia-bot. There the board shows as before and Kia-bot stands in its corner from the start
+    first = document.createElement('div'); first.className = 'kb-big out'; first.setAttribute('aria-hidden', 'true'); first.born = 0; // out: unseen until its picture has loaded, then it fades in
+    first.innerHTML = '<img src="kiabot/big.webp" alt="" decoding="async" onload="this.parentNode.classList.remove(\'out\')"><span class="kb-tuck"><img src="kiabot/tuck.webp" alt="" decoding="async"></span>';
+    document.querySelector('.hero').appendChild(first); document.documentElement.classList.add('kb-first');
+  }
+  function unveil() { var h = document.documentElement; if (!h.classList.contains('kb-first')) return; h.classList.add('kb-meet'); h.classList.remove('kb-first'); setTimeout(function () { h.classList.remove('kb-meet'); }, 700); } // the board fades in
+  function home() { // the opening is over or given up: the board shows, the large Kia-bot goes, the small one stands in its corner
+    unveil();
+    if (first) { var f = first; first = null; f.classList.add('out'); setTimeout(function () { f.remove(); }, 400); }
+    if (document.readyState === 'complete') kb.hidden = false;
+  }
+  function fold(n) { tuckPic.style.transform = 'translateX(' + (-10 * n) + '%)'; if (first) first.lastChild.firstChild.style.transform = tuckPic.style.transform; }
+  function endAct() { if (!ACT) return; ACT = null; ball.hidden = true; fold(0); pose('hero'); home(); }
+  function act(now) {
+    var A = ACT; if (!A) return;
+    var e = now - A.t0, w = window.kbBoard.where(A.i), x, y, s = 1, f, s1 = clamp(7.9 * w.r, 12, 22) / A.d; // in the board it is 0.8 of the gap between two pegs across
+    if (!w.live) { endAct(); return; }
+    requestAnimationFrame(act);
+    if (A.back) { f = (now - A.back) / 450; if (f >= 1) endAct(); else fold(9 - Math.floor(f * 10)); return; } // unrolling, at home
+    if (e < 450) { fold(Math.floor(e / 45)); return; } // folding
+    if (ball.hidden) { ball.hidden = false; pose('ball'); if (first) { first.remove(); first = null; } } // from here it is the ball: there is only ever one Kia-bot
+    if (e < 450 + A.roll) { f = (e - 450) / A.roll; f = f * f * (3 - 2 * f); x = A.x + (A.xr - A.x) * f; y = A.y; } // rolling along the bottom
+    else if (e < 1100 + A.roll) { f = (e - 450 - A.roll) / 650; x = A.xr + (w.x - A.xr) * f; y = A.y + (w.y - A.y) * f - (60 + 0.25 * Math.abs(w.y - A.y)) * Math.sin(Math.PI * f); s = 1 + (s1 - 1) * f * f; } // the hop into the hopper
+    else { x = w.x; y = w.y; s = s1; if (w.rest && now - (A.rest = A.rest || now) > 400) { A.back = now; ball.hidden = true; pose('tuck'); fold(9); kb.hidden = false; return; } } // riding its ball down, a moment in the bin, then home
+    A.turn += (x - A.px) / (Math.PI * A.d * s) * 360; A.px = x; // it turns as far as it travels sideways
+    ball.style.transform = 'translate(' + (x - A.d / 2).toFixed(1) + 'px,' + (y - A.d / 2).toFixed(1) + 'px) rotate(' + A.turn.toFixed(0) + 'deg) scale(' + s.toFixed(3) + ')';
+  }
+  function tryAct() {
+    var B = window.kbBoard, wide = innerWidth >= 1000, roll = wide && !first ? 800 : 0, now = performance.now(); // from its corner on a computer the board is across the screen: it rolls there first. Otherwise one hop
+    if (first) { // the opening: wait until it has been seen for a moment; give up if it is scrolled past, or if nothing can start within nine seconds of it being in view
+      var fr = first.getBoundingClientRect(), seen = fr.bottom > 80 && fr.top < innerHeight - 80; if (seen && !first.born) first.born = now;
+      if (fr.bottom < 0 || (first.born && now - first.born > 9000)) { home(); return; }
+      clearTimeout(still); still = setTimeout(tryAct, 400);
+      if (!seen || now - first.born < 1500 || now - moved < 900 || !first.firstChild.naturalWidth) return;
+    }
+    if (acted || ACT || SHOW || REDUCE || !B || !bubble.hidden || (!first && kb.hidden) || kb.classList.contains('away') || document.hidden) return;
+    var pk = B.pick(1250 + roll), w = pk && B.where(pk.i); if (!w || w.y < 70 || w.y + 190 * w.r > innerHeight - 10 || w.x < 20 || w.x > innerWidth - 20) return; // the hopper and the bins must both be on screen
+    if (!tuckPic.getAttribute('src')) { tuckPic.onload = tryAct; tuckPic.src = ballPic.src = 'kiabot/tuck.webp'; return; } // its pictures are asked for the first time the act could play
+    if (!tuckPic.naturalWidth) return;
+    acted = true; clearTimeout(still);
+    var r = (first || fig).getBoundingClientRect(), d = 0.393 * r.height, k = d / 141.5, x0 = r.left + r.width * WALK.mid, y0 = r.bottom - 0.2214 * r.height; // the ball in the tuck's last picture: 141.5 px across in a 232 x 360 box, centred 79.7 px above the box's foot
+    ball.style.width = ball.style.height = d + 'px'; ballPic.style.width = 2320 * k + 'px'; ballPic.style.left = -(2088 + 124.4 - 70.75) * k + 'px'; ballPic.style.top = -(360 - 79.7 - 70.75) * k + 'px';
+    var hud = document.querySelector('.hud').getBoundingClientRect(), mid = hud.left + hud.width / 2; // the readout is centred under the board
+    ACT = { i: pk.i, t0: now, x: x0, y: y0, xr: roll ? mid - 255 * (mid > x0 ? 1 : -1) : x0, roll: roll, d: d, px: x0, turn: 0, sy: window.scrollY }; // from its corner it rolls to a spot between the text and the board, so its hop crosses neither the text nor the readout
+    if (first) { first.classList.add('fold'); unveil(); } else pose('tuck'); // the board fades in as the large one folds
+    fold(0); requestAnimationFrame(act);
+  }
+
   fig.addEventListener('click', function () {
+    if (ACT) { endAct(); return; }
     if (SHOW) { stop(); return; }
     if (!REDUCE) load(true); // the walk's pictures are asked for at the first press, so they are there by the fourth
     presses++;
     if (presses % 10 === 4 && !REDUCE && walkPic.naturalWidth && play()) return; // the walk: often enough to be found, not so often that it gets in the way of the facts. With reduced motion on there is none: it tells the next fact instead
     tell(fact());
   });
-  window.addEventListener('scroll', function () { if (!bubble.hidden && Math.abs(window.scrollY - saidAt) > innerHeight / 3) hush(); if (SHOW && Math.abs(window.scrollY - SHOW.y) > 8) stop(); }, { passive: true }); // scrolling on closes the fact and ends the walk
-  window.addEventListener('resize', stop);
-  document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); }); // a tab put away: the walk and its sound end
-  document.addEventListener('pointerdown', function (e) { if (!kb.contains(e.target)) { hush(); stop(); } });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { hush(); stop(); } });
+  window.addEventListener('scroll', function () { if (!bubble.hidden && Math.abs(window.scrollY - saidAt) > innerHeight / 3) hush(); if (SHOW && Math.abs(window.scrollY - SHOW.y) > 8) stop(); if (ACT && Math.abs(window.scrollY - ACT.sy) > 8) endAct(); moved = performance.now(); if (!first) { clearTimeout(still); still = setTimeout(tryAct, 1200); } }, { passive: true }); // scrolling on closes the fact and ends the walk or the ball act; once the page is still again, the act may play
+  window.addEventListener('resize', function () { stop(); endAct(); if (first && innerWidth < 1000) home(); }); // a window made narrow while the large Kia-bot is up: the opening is for wide windows only
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { stop(); endAct(); } }); // a tab put away: the walk and its sound end
+  document.addEventListener('pointerdown', function (e) { if (!kb.contains(e.target)) { hush(); stop(); endAct(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { hush(); stop(); endAct(); home(); } });
   if ('IntersectionObserver' in window) { // out of the way while a film's pinned picture or the giant words reach the strip of screen it stands on (the bottom tenth).
-    // The pinned stages are watched, not their sections: a film's section overlaps the start of the next chapter, where the film has already dissolved.
+    // The pinned stages are watched, not their sections. A section film's stage is watched against the bottom fiftieth of the screen, not the bottom tenth: its section overlaps the start of the next chapter,
+    // where the film has already dissolved, and with the tenth Kia-bot was still out of the way where a tab or the Map sets the visitor down (the stage then ends about a twentieth above the bottom of the screen).
     var busy = 0, seen = new WeakMap();
-    var io = new IntersectionObserver(function (es) {
+    var gone = function (es) {
       es.forEach(function (e) { var was = !!seen.get(e.target); if (was !== e.isIntersecting) { seen.set(e.target, e.isIntersecting); busy += e.isIntersecting ? 1 : -1; } });
-      kb.classList.toggle('away', busy > 0); if (busy > 0) { hush(); stop(); }
-    }, { rootMargin: '-90% 0px 0px 0px' });
-    Array.prototype.forEach.call(document.querySelectorAll('.fly-stage, .thru.live .thru-stage'), function (el) { io.observe(el); });
+      kb.classList.toggle('away', busy > 0); if (busy > 0) { hush(); stop(); endAct(); home(); }
+    };
+    var io = new IntersectionObserver(gone, { rootMargin: '-90% 0px -28px 0px' }), io2 = new IntersectionObserver(gone, { rootMargin: '-98% 0px 0px 0px' });
+    Array.prototype.forEach.call(document.querySelectorAll('#fly .fly-stage, .thru.live .thru-stage'), function (el) { io.observe(el); }); // (28px off the bottom: these two stages sit 28px higher since the stray dot above them went; without it Kia-bot left the home screen after 12px of scroll, where the opening film's stage begins)
+    Array.prototype.forEach.call(document.querySelectorAll('.reel .fly-stage'), function (el) { io2.observe(el); });
   }
-  function arrive() { load(false); kb.hidden = false; } // its pictures are asked for here, so a browser with scripts off never downloads them
+  function arrive() { load(false); if (!first) kb.hidden = false; still = setTimeout(tryAct, first ? 400 : 3000); } // while the large Kia-bot of the opening is there, the corner stays empty // its pictures are asked for here, so a browser with scripts off never downloads them
   if (document.readyState === 'complete') arrive(); else window.addEventListener('load', arrive); // after everything else: it never competes with the first paint
-})();
+});
 </script>
 <script type="module">
 // ---------- Hero map in real 3D (three.js 0.160.0, served from this site): a city tile lit like a product shot; A* plans a real route across its streets ----------
@@ -2969,7 +2950,7 @@ import * as THREE from './vendor/three.module.min.js';
       .replace('#include <begin_vertex>', 'vec3 transformed = mix(position, aTo, aMix); vLp = transformed;');
     wearFrag(shader);
   }
-  fetch('./models/galton.bin').then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
+  (window.KP_PRE ? window.KP_PRE.galton : fetch('./models/galton.bin')).then(function (r) { if (!r.ok) throw new Error(r.status + ' ' + r.url); return r.arrayBuffer(); }).then(function (buf) {
     var h = readModel(buf), T = h.T, R = h.R, q, k, a, count = h.meshes.map(function () { return 0; }), used = count.slice();
     h.mat3.forEach(function (m) { m.onBeforeCompile = reshape; });
     h.mats.forEach(function (mm, q2) { if (mm.name === 'glass') { glassM = h.mat3[q2]; glassM.transparent = true; glassM.color.set(0x8fa6c4); glassM.opacity = 0.018; glassM.depthWrite = false; glassM.roughness = 0.04; glassM.metalness = 0; } }); // the board's front pane
@@ -3018,7 +2999,7 @@ import * as THREE from './vendor/three.module.min.js';
       w.forEach(function (P) { mx += P.p.x / w.length; my += P.p.y / w.length; }); w.forEach(function (P) { P.ax = mx; P.ay = my; });
     });
     partsAt = performance.now() - t0; lastKey = ''; if (REDUCE) frame(0);
-  }).catch(function () {}); // no model: the page reads fine without it
+  }).catch(function (e) { console.warn('model not loaded:', e); }); // no model: the page reads fine without it
   var nA = new THREE.Vector3(), nB = new THREE.Vector3(), cT = new THREE.Color(), ROD = new THREE.Color(0x7f8fb0), BALL = new THREE.Color(0xdfe6f2), BLUE = new THREE.Color(0x3f86ff).multiplyScalar(1.7);
   var QUIET = new THREE.Color(0x2b3346), DIM = new THREE.Color(0.22, 0.24, 0.3); // streets and rivets in the city: there, but not competing with the route
   var HUB_R = 0.034; // the node fitting's radius while the network floats
@@ -3056,7 +3037,7 @@ import * as THREE from './vendor/three.module.min.js';
 
   // The kit for "graphs" and "routes" (blender/build_city.py -> city.blend): San Diego's landmarks, ten ordinary building types and a park, the bay with its boats and palms, the space-frame fittings of the network, the base plate and the route marker.
   var kit = null, sites = [], town = new THREE.Group(), fit = new THREE.Group(), pin = null; town.visible = fit.visible = false; city.add(town, fit);
-  fetch('./models/city.bin').then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
+  (window.KP_PRE ? window.KP_PRE.city : fetch('./models/city.bin')).then(function (r) { if (!r.ok) throw new Error(r.status + ' ' + r.url); return r.arrayBuffer(); }).then(function (buf) {
     var h = readModel(buf), by = {}, need = {}, at = {}, rings = 0;
     h.meshes.forEach(function (me, k) { by[me.name.slice(4)] = { g: h.geo[k], m: h.mat3[me.mat] }; });
     // The city is downtown San Diego, laid out the way it stands: the bay along the near edge of the plate, the landmarks in their places, ordinary buildings on every other lot.
@@ -3084,7 +3065,7 @@ import * as THREE from './vendor/three.module.min.js';
     slab.geometry.dispose(); slab.geometry = by.plate.g; slab.material = by.plate.m; slabY = 0; // the plate replaces the plain base
     pin = new THREE.Mesh(by.pin.g, by.pin.m); pin.scale.setScalar(0.042); pin.visible = false; trip.add(pin);
     lastKey = ''; if (REDUCE) frame(0);
-  }).catch(function () {}); // no kit: the city falls back to plain blocks
+  }).catch(function (e) { console.warn('model not loaded:', e); }); // no kit: the city falls back to plain blocks
   function raise(wc) { // wc: how much of a city it is; the buildings rise from their lots at different moments
     town.visible = !!kit && wc > 0.001;
     if (!town.visible || wc === kit.wc) return;
@@ -3470,8 +3451,9 @@ import * as THREE from './vendor/three.module.min.js';
   }
   function galton(now, dt, see, peak2, inFly) { // see: 0 gone, 1 fully there; peak2: how close the fly-through camera is; inFly: 0 in the opening, 1 once the fly-through has the screen
     gRig.visible = see > 0.002 && parts.length > 0;
-    if (!gRig.visible) { if (gShown !== '') { gShown = ''; gHud.style.opacity = 0; } return; }
+    if (!gRig.visible) { gLive = false; if (gShown !== '') { gShown = ''; gHud.style.opacity = 0; } return; }
     var back = now - gRew, rew = back < 1900, i, landed = 0;
+    gLive = see > 0.98 && inFly < 0.02 && !rew; // the board as the home screen shows it: whole, still, its balls simply falling
     if (!REDUCE && !rew) { gT += Math.min(dt, 60); if (gT > GNB * GREL + GFALL + 9000) gAgain(now); }
     gRig.position.set(0, BY, 0); gRig.quaternion.copy(qTurn).multiply(qTilt); gRig.scale.setScalar(K); gIn.position.z = 0.7 * boom; // the same placing as the board's own parts, and lifted with its pegs in the exploded view
     var bs = see * (1 - 0.22 * smooth(peak2 * 1.4)); // close in, the steel balls give a little way to the light of their paths
@@ -3494,10 +3476,25 @@ import * as THREE from './vendor/three.module.min.js';
       gHud.innerHTML = '<span>European call · S 100 · K 100 · σ 20% · r 5% · 1 yr</span><span><b>Monte Carlo</b> ' + landed + ' paths ' + (mc ? '<i>' + mc + '</i>' : '') + '</span><span' + (indRow < 0 ? ' class="lit"' : '') + '><b>Tree</b> ' + GN + ' steps <i>' + TREE.toFixed(2) + '</i> · <b>Black–Scholes</b> <i>' + BSP.toFixed(2) + '</i></span>';
     }
     tmpV.set(0, BY - 1.24 * K, 0).project(camera);
-    var side = smooth((inFly - 0.3) / 0.4), hx = mix((tmpV.x + 1) / 2 * W, W > 900 ? W * 0.83 : W / 2, side), hy = W > 900 ? mix((1 - tmpV.y) / 2 * H + gOff, H * 0.44, side) : side < 0.5 ? (1 - tmpV.y) / 2 * H + gOff : 76; // under the board in the opening; in the fly-through, where the board fills the middle, beside it (above it on phones)
+    var side = smooth((inFly - 0.3) / 0.4), hx = mix((tmpV.x + 1) / 2 * W, W > 900 ? W * 0.83 : W / 2, side), hy = W > 900 ? mix((1 - tmpV.y) / 2 * H + gOff + gDrop, H * 0.44, side) : side < 0.5 ? (1 - tmpV.y) / 2 * H + gOff + gDrop : 76; // under the board in the opening; in the fly-through, where the board fills the middle, beside it (above it on phones)
     gHud.style.transform = 'translate3d(' + hx.toFixed(1) + 'px,' + hy.toFixed(1) + 'px,0) translateX(-50%)';
     gHud.style.opacity = (see * (1 - smooth(peak2 * 3) * (indRow < 0 ? 0 : 1)) * (W > 900 ? 1 : Math.abs(2 * side - 1))).toFixed(2);
   }
+
+  // ----- Kia-bot's ball. The page's Kia-bot script lays its ball picture over one ball of the run; this tells it which ball leaves the hopper a given time from now, and where a ball is on screen.
+  // It only reads: every bounce of the run was decided in gPrep, and nothing here changes a ball, the count or the price. -----
+  var gLive = false, gDrop = 0, kbP = new THREE.Vector3(), kbQ = new THREE.Vector3(); // gDrop: the readout sits a little lower under the closing board, whose base is turned toward the reader and reaches further down
+  window.kbBoard = {
+    pick: function (lead) { // the ball released about `lead` ms from now and exactly how long until then, or null when the board is not simply running on the home screen
+      if (REDUCE || !gLive) return null;
+      var i = Math.ceil((gT + lead) / GREL); return i >= 0 && i < GNB ? { i: i, wait: i * GREL - gT, fall: GFALL } : null;
+    },
+    where: function (i) { // ball i now: its centre and radius on screen in CSS pixels, whether it has come to rest, and whether the board is still as pick() found it
+      gPos(i, gT - i * GREL, kbP); gIn.updateWorldMatrix(true, false); kbP.applyMatrix4(gIn.matrixWorld);
+      kbQ.set(0, 1, 0).applyQuaternion(camera.quaternion).multiplyScalar(GRB * K).add(kbP); kbP.project(camera); kbQ.project(camera);
+      return { x: (kbP.x + 1) / 2 * W, y: (1 - kbP.y) / 2 * H + gOff, r: Math.abs(kbQ.y - kbP.y) / 2 * H, rest: gT - i * GREL >= GFALL, live: gLive }; // gOff: on narrow screens the board's canvas is laid on the page and scrolls with it
+    }
+  };
 
   var ASM = [ // the model's name in the file; the stops it belongs to (a chapter's id, or a project's number in page order); camera height; size; its motion; lit: it faces the camera, so it gets the front light
     { name: 'fold', at: ['experience'], elev: 0.42, fit: 1.0, tick: tickFold, fold: true },
@@ -3514,7 +3511,7 @@ import * as THREE from './vendor/three.module.min.js';
     { name: 'tools', draw: dsStack, at: ['skills'], elev: 0.3, fit: 1.05, lit: true },
     { name: 'tk', draw: dsBeacon, at: ['contact'], elev: 0.3, fit: 1.35 }
   ];
-  fetch('./models/fold.bin').then(function (r) { return r.arrayBuffer(); }).then(function (buf) { // the one scene still built of parts: the Experience chapter's pop-up plant. Every other scene is drawn in light and needs no file
+  fetch('./models/fold.bin').then(function (r) { if (!r.ok) throw new Error(r.status + ' ' + r.url); return r.arrayBuffer(); }).then(function (buf) { // the one scene still built of parts: the Experience chapter's pop-up plant. Every other scene is drawn in light and needs no file
     var h = readModel(buf), T = h.T;
     h.mat3.forEach(function (m) { m.onBeforeCompile = worn; }); // the same scanned-metal wear as the turbine: uneven shine, scuffs and fine relief on every part
     ASM.forEach(function (A) {
@@ -3539,7 +3536,7 @@ import * as THREE from './vendor/three.module.min.js';
       sts.forEach(function (st) { st.asm = A; st.f = f; }); // its own shape number: the plain blocks stand down there
     });
     lastKey = ''; if (REDUCE) frame(0);
-  }).catch(function () {}); // no file: those scenes keep their plain blocks
+  }).catch(function (e) { console.warn('model not loaded:', e); }); // no file: those scenes keep their plain blocks
   var HIT = { x: 0, y: 0, s: 0, asm: null, turb: false, t: 0 }, poke = -1e9, pokeAsm = null, setWave = -1e9, keyed = -1e9, held = false; // what a click on the model does (see "Things to find")
   function dsOut() { // hand the filled point and line buffers to the renderer, in ink on the light colour option
     var lt = THEMES[THEME_KEY].scheme === 'light' ? 1 : 0; if (lt !== uLight.value) { uLight.value = lt; dMat.blendDst = lMat.blendDst = lt ? THREE.OneMinusSrcAlphaFactor : THREE.OneFactor; dMat.needsUpdate = lMat.needsUpdate = true; }
@@ -3746,12 +3743,16 @@ import * as THREE from './vendor/three.module.min.js';
   var CHAPTER_FORM = { about: 0, experience: 15, projects: 0, builds: 3, skills: 14, contact: 5 }, SCENE_FORM = [0, 6, 7, 8, 3, 5, 9, 10, 11, 12, 13]; // 0 is the San Diego model: About, the Projects opener and Route Engine share it
   // Per shape: the camera height that shows it best, and which shapes stand still (the rest keep moving, so they keep drawing).
   var ELEV = [0.78, 0.45, 0.85, 0.7, 0, 0.45, 0.3, 0.8, 0.95, 0.22, 0.5, 0.42, 0.25, 0.26, 0.26, 0.28], STILL = [0, 2, 3], UPRIGHT = [6, 9, 10, 11, 12, 13, 14, 15], FIT = [1, 1, 0.8, 0.95, 1, 1, 1, 0.8, 0.92, 1, 1, 0.88, 1, 1, 1, 1.4]; // FIT: flat, wide shapes are drawn a little smaller so they stay on screen
+  // How far a shape really reaches from the point it is placed at, in units of its size: measured from the canvas itself over a full cycle of each shape's motion (2026-12-06), with a little to spare.
+  // REACH, by chapter, for its title block: left, right, up, down. RISE, by project (counted from 0), how far up, where that is more than the usual 1.08: Agent City's huts and Market Debrief's ring.
+  // (By chapter and project, not by shape number: a shape gets a new number when its model has loaded.)
+  var CITYR = [1.78, 1.76, 0.98, 1.58], REACH = { about: CITYR, projects: CITYR, experience: [1.56, 1.8, 1.72, 1.1], builds: [1.05, 1.02, 1.16, 0.4], skills: [0.92, 0.92, 1.56, 0], contact: [1.02, 1.02, 0.98, 0.18] }, RISE = { 4: 1.24, 9: 1.86 };
   var stops = [], sceneNo = 0, pl0 = {}, pl1 = {}, lagNow = 0;
   document.querySelectorAll(REDUCE ? 'main > .chapter, main .scene' : 'main > .chapter, main .scene, main .pin, main .finale').forEach(function (el) { // in page order
-    if (el.classList.contains('chapter')) stops.push({ el: el, chapter: true, f: CHAPTER_FORM[el.id] || 0, top: 0, head: el.querySelector('.head') });
+    if (el.classList.contains('chapter')) stops.push({ el: el, chapter: true, f: CHAPTER_FORM[el.id] || 0, top: 0, head: el.querySelector('.head'), reach: REACH[el.id] || REACH.builds });
     else if (el.classList.contains('pin')) stops.push({ el: el, chapter: false, story: true, f: 0, top: 0, box: el.querySelector('.pin-screen') }); // the pinned story: the city, inside the story's frame
     else if (el.classList.contains('finale')) { el.classList.add('live'); stops.push({ el: el, chapter: false, fin: true, f: 1, top: 0 }); } // the ending: the turbine again
-    else stops.push({ el: el, chapter: false, scene: true, f: SCENE_FORM[sceneNo++] || 0, side: el.getAttribute('data-side'), top: 0, name: el.querySelector('.sname') });
+    else stops.push({ el: el, chapter: false, scene: true, rise: RISE[sceneNo] || 1.08, f: SCENE_FORM[sceneNo++] || 0, side: el.getAttribute('data-side'), top: 0, name: el.querySelector('.sname') });
   });
   function place(st, o) { // where the model rests at a stop, how strongly it shows, and (k) whether that spot moves with the page
     o.k = 0;
@@ -3759,8 +3760,12 @@ import * as THREE from './vendor/three.module.min.js';
     else if (!st) { o.x = W / 2; o.y = H * 0.66; o.s = Math.min(W * 0.3, H * 0.25); o.a = 0.9; }
     else if (st.story) { var sb = st.box.getBoundingClientRect(), sp2 = st.el.getBoundingClientRect(); o.x = sb.left + sb.width / 2; o.y = sb.top + lagNow + sb.height * 0.54; o.s = Math.min(sb.width * 0.25, sb.height * 0.33); o.a = 1; o.k = sp2.top <= 90 && sp2.bottom >= H - 12 ? 0 : 1; } // inside the story's frame: held still while the story is pinned, carried by the page on the way in and out
     else if (st.fin) { var fb = st.el.getBoundingClientRect(); o.x = W / 2; o.s = Math.min(W * (W > 900 ? 0.3 : 0.44), fb.height * 0.42); o.y = fb.top + lagNow + fb.height * 0.56 + 0.3 * o.s; o.a = 1; o.k = 1; } // the ending: centred in its own open space
-    else if (st.chapter) { o.x = W > 900 ? W * 0.73 : W / 2; o.y = st.head.getBoundingClientRect().bottom + lagNow - H * (W > 900 ? 0.24 : 0.25); o.s = W > 900 ? Math.min(W * 0.3, H * 0.21) : Math.min(W * 0.27, H * 0.2); o.a = 0.9; o.k = 1; if (W <= 900) o.y = Math.max(o.y, st.head.lastElementChild.getBoundingClientRect().bottom + lagNow + o.s * 1.25); } // in the open space of the chapter's title block (phones: always under the last line of the headline text), moving with the page: it is never behind the rows of text
-    else if (W > 900) { var nr = st.name ? st.name.getBoundingClientRect() : null; o.x = nr ? nr.left + nr.width / 2 : W * (st.side === 'left' ? 0.69 : 0.31); o.s = Math.min(W * 0.19, H * 0.29, nr ? nr.width * 0.62 : 1e9); o.y = Math.max(H * 0.74, st.name ? st.name.getBoundingClientRect().bottom + lagNow + o.s : 0); o.a = 0.95; } // beside the card, under the project's name: it drops with the name when the name is low on the screen, so it never sits on the words
+    else if (st.chapter) { var hb = st.head.getBoundingClientRect(), E = st.reach; o.x = W > 900 ? W * 0.73 : W / 2; o.y = hb.bottom + lagNow - H * (W > 900 ? 0.24 : 0.25); o.s = W > 900 ? Math.min(W * 0.3, H * 0.21) : Math.min(W * 0.27, H * 0.2); o.a = 0.9; o.k = 1;
+      if (W <= 900) o.y = Math.max(o.y, st.head.lastElementChild.getBoundingClientRect().bottom + lagNow + o.s * 1.25);
+      else { var fit = FIT[st.f] || 1, bl = hb.left + 590, br = hb.right - 6, bt = hb.top + lagNow + 52, bb = hb.bottom + lagNow - 8, es; // fit: some shapes are drawn larger or smaller than their size (FIT)
+        o.s = Math.min(o.s, (br - bl) / ((E[0] + E[1]) * fit), (bb - bt) / ((E[2] + E[3]) * fit)); es = o.s * fit; o.x = clamp(o.x, bl + E[0] * es, br - E[1] * es); o.y = clamp(o.y, bt + E[2] * es, bb - E[3] * es); }
+    } // in the open space of the chapter's title block, moving with the page: right of the headline and its paragraph (never wider than 560px), under the row with the sheet number, inside the column and above the rows of text. REACH says how far each shape really reaches from its centre, so the whole shape fits (phones: always under the last line of the headline text)
+    else if (W > 900) { var nr = st.name ? st.name.getBoundingClientRect() : null; o.x = nr ? nr.left + nr.width / 2 : W * (st.side === 'left' ? 0.69 : 0.31); o.s = Math.min(W * 0.19, H * 0.29, nr ? nr.width * 0.62 : 1e9); o.y = Math.max(H * 0.74, st.name ? st.name.getBoundingClientRect().bottom + lagNow + o.s * st.rise + 12 : 0); o.a = 0.95; } // beside the card, under the project's name: it drops with the name when the name is low on the screen, so it never sits on the words (RISE: the shapes that stand taller than their size)
     else { o.x = W / 2; o.y = (st.name ? st.name.getBoundingClientRect().bottom : st.top) + lagNow + W * 0.27; o.s = W * 0.3; o.a = 0.95; o.k = 1; } // phones: in the gap left under the project's name, moving with the page
   }
   var RING = [[-0.55, -0.35, 0.34, 0.25], [0.5, -0.45, 0.28, 0.456], [0.05, 0.1, 0.2, 0.603], [-0.5, 0.5, 0.24, 0.779], [0.55, 0.45, 0.3, 1]]; // Tarjan's five cycles: x, z, radius, share of the blocks so far
@@ -3920,11 +3925,12 @@ import * as THREE from './vendor/three.module.min.js';
   FILM.j = Math.round(0.83 * (FILM.n - 1)); // the wide shot with the whole triangle of pegs (picture 100 of 120, 67 of 80): the film ends here and dissolves into "graphs" instead of pulling back to the small board
   if (FLY && FILM.cv && CINE) {
     flyEl.classList.add('filmed'); FILM.ctx = FILM.cv.getContext('2d'); if (PHONE) { FILM.cv.width = 720; FILM.cv.height = 1280; }
+    try { if (/reload|back_forward/.test(performance.getEntriesByType('navigation')[0].type)) { FILM.cut = true; flyEl.classList.add('cut'); } } catch (e) {} // a reload or the Back button: the page takes its settled length at once (see film, below), so the browser puts the visitor back in the same place; the pictures are in its cache
     var filmNext = 0, filmGet = function (again) { // eight at a time, in order (the live site answers a batch in about a third of a second whatever its size, so the film is in after about 4 s on a first visit, where four at a time took about 10); again: a picture the server refused, asked for a second time (the live site answers about one request in 800 with a 503)
       if (again === undefined && filmNext >= FILM.n) return; var i = again === undefined ? filmNext++ : again, im = new Image(); im.decoding = 'async';
-      im.onload = function () { FILM.img[i] = im; if (++FILM.got === FILM.n) { FILM.loaded = true; filmWarm(0); } filmGet(); }; im.onerror = function () { if (again === undefined) filmGet(i); else filmNext = FILM.n; }; // still missing after a second try: no film, the live fly-through stays
+      im.onload = function () { FILM.img[i] = im; if (++FILM.got === FILM.n) { FILM.loaded = true; filmWarm(0); } filmGet(); }; im.onerror = function () { if (again === undefined) filmGet(i); else { filmNext = FILM.n; if (FILM.cut && !FILM.ok) { var t0 = thru.getBoundingClientRect().top; FILM.cut = false; flyEl.classList.remove('cut'); if (t0 < 0) window.scrollBy(0, thru.getBoundingClientRect().top - t0); } } }; // still missing after a second try: no film, the live fly-through stays (and a length taken early, above, is given back without moving what is on screen)
       im.src = FILM.dir + ('000' + (i + 1)).slice(-4) + '.webp';
-    }, filmStart = function () { setTimeout(function () { for (var q = 0; q < 8; q++) filmGet(); }, 1200); };
+    }, filmStart = function () { var go = function () { if (document.hidden) return; document.removeEventListener('visibilitychange', go); setTimeout(function () { for (var q = 0; q < 8; q++) filmGet(); }, 1200); }; document.addEventListener('visibilitychange', go); go(); }; // a tab opened in the background waits until it is looked at before it asks for the film (7 MB on a computer)
     if (document.readyState === 'complete') filmStart(); else window.addEventListener('load', filmStart);
   }
   // ----- An even beat for a film playing itself. The page's glide asks here as it starts: where this film's own stretch of the page lies, how many pictures it has, and how many it moves on at each screen refresh.
@@ -3985,7 +3991,8 @@ import * as THREE from './vendor/three.module.min.js';
     if (tf !== FILM.tf) FILM.cv.style.transform = FILM.tf = tf;
   }
   // ----- Section films ("reels"). Before a chapter, a film made in advance plays by scroll: <section class="reel" data-film="name"> draws film/<name>/d/0001.webp ... on computers and film/<name>/p/ on phones.
-  // A reel takes room only once the page knows its first picture is there (asked once, at load, headers only) and only while it is still below the screen, so nothing on screen ever jumps.
+  // A reel takes its room at once, as the opening film does, so the page has its full length before the browser puts a reloading or returning visitor back where they were
+  // (waiting for an answer first left the films above such a visitor out, and the page came back in the wrong place). Its first picture is still asked for once (headers only): if it is missing, the room is given back.
   // Its pictures load when the visitor comes within two screens of it, eight at a time and coarse first (see reelOrder), and are let go again four screens away. The film comes up with the page, fading in;
   // it plays over the first 70% of its travel; the chapter's name comes up over its last picture and goes again; and over the last quarter that picture dissolves into the chapter behind it
   // while the stage is still pinned (see "How a film arrives and how it lets go"). Nothing fades to empty. No reels with reduced motion, data saving or a slow connection. -----
@@ -4004,11 +4011,13 @@ import * as THREE from './vendor/three.module.min.js';
     var c = el.querySelector('canvas'), name = el.getAttribute('data-film'), R = { el: el, cv: c, ctx: c.getContext('2d'), n: +el.getAttribute(PHONE ? 'data-frames-p' : 'data-frames') || (PHONE ? 80 : 120), dir: './film/' + name + (PHONE ? '/p/' : '/d/'), img: [], next: 0, on: false, at: -1, a: 0, tf: '', ca: 0, out: OUT[name] || OUT.lamp, dim: name === 'lamp' };
     var ch = el.nextElementSibling, cur = ch && ch.querySelector('.curtain'); if (!cur) return; // a film hands over to the chapter after it: no chapter, no film
     if (PHONE) { c.width = 720; c.height = 1280; }
-    fetch(R.dir + '0001.webp', { method: 'HEAD' }).then(function (r) {
-      if (!r.ok || el.getBoundingClientRect().top <= window.innerHeight) return;
-      R.card = document.createElement('div'); R.card.className = 'reel-card'; R.card.innerHTML = '<p>' + cur.querySelector('p').innerHTML + '</p>'; c.parentNode.appendChild(R.card); // the chapter's name, over the film's last picture
-      cur.classList.add('cine'); ch.cine = el; el.classList.add('live'); REELS.push(R);
-    }).catch(function () {});
+    R.card = document.createElement('div'); R.card.className = 'reel-card'; R.card.innerHTML = '<p>' + cur.querySelector('p').innerHTML + '</p>'; c.parentNode.appendChild(R.card); // the chapter's name, over the film's last picture
+    cur.classList.add('cine'); ch.cine = el; el.classList.add('live'); REELS.push(R);
+    fetch(R.dir + '0001.webp', { method: 'HEAD' }).then(function (r) { if (!r.ok) throw 0; }).catch(function () { // no film after all: its room is given back, and where that is above the visitor the page moves by the same amount, so nothing on screen jumps
+      var h = document.documentElement.scrollHeight, above = el.getBoundingClientRect().bottom <= 0;
+      el.classList.remove('live'); cur.classList.remove('cine'); ch.cine = null; R.card.remove(); REELS.splice(REELS.indexOf(R), 1);
+      if (above) window.scrollBy({ top: document.documentElement.scrollHeight - h, behavior: 'instant' });
+    });
   });
   function reelOrder(n) { // the first and the last picture, then every eighth, every fourth, every second, then the rest
     for (var o = [0, n - 1], s = 8, i; s >= 1; s >>= 1) for (i = s; i < n - 1; i += s) if (s === 8 || i % (s * 2)) o.push(i);
@@ -4120,7 +4129,6 @@ import * as THREE from './vendor/three.module.min.js';
     // The fly-through between the opening and "How I think": fe is how far it has arrived, fl how far through it, and peak is 0 at both ends and 1 in the middle, where the camera is closest.
     var fr = FLY ? flyEl.getBoundingClientRect() : null, fe = FLY ? smooth((H - fr.top - lag) / H) : 0, fl = FLY ? clamp(-(fr.top + lag) / Math.max(1, fr.height - H), 0, 1) : 0, peak = Math.pow(Math.sin(Math.PI * smooth(fl)), 2);
     boom = 0.42 * peak; var filmO = film(fl, r.top, r.bottom, FLY ? fr.height - H : 0), filmR = reels(lag), filmA = Math.max(filmO, filmR); // how much of the screen a film has: the opening one, or a section's
-    window.KP_COVER = filmR >= 0.999; // a section film has the whole screen: the sea behind it rests too (see the backdrop)
     LITE = !REDUCE && now - scAt < 250 && filmA <= 0; // see draw3d
     // Poses blended by scroll: beside the hero words, crossing the giant word in the pinned scene, then centred behind each chapter.
     var en = smooth((H - r.top) / H), q = smooth(-r.top / Math.max(1, r.height - H)), out = clamp((H - r.bottom) / H, 0, 1), d = smooth(out);
@@ -4163,6 +4171,7 @@ import * as THREE from './vendor/three.module.min.js';
     var sA = srcOf(prev), sB = srcOf(cur), mo = !REDUCE && !NAV.on && !!sA && !!sB && sA !== sB && m > 0.001 && m < 0.999; // part way between two scenes that can both be drawn in points: one becomes the other
     var pour = mo && sB === BOARD, jump = pour ? 0.25 : 0.5;
     if (mo && !cross && pl0.k === 1 && pl1.k === 1) { mp = m < jump ? 0 : 1; fade = smooth(Math.abs(m - jump) * 10); }
+    if (prev && prev.story && cur.scene && !NAV.on) { mp = m < 0.5 ? 0 : 1; fade = smooth(Math.abs(m - 0.5) * 6); } // out of the story's frame the city does not travel down through the first project's name (the frame is right above it): it goes out in the frame and comes up under the name
     if (pour) { tb = smooth((m - 0.25) / 0.36); gT = GNB * GREL + GFALL + 1; } // the ending: the board is back together before the points come down through it, and its own run is held finished so the steel balls can stand in where the points land // phones, where each scene rides the page under its own name: the first half of the change plays where the old scene was, the second where the new one will be
     var alpha = mix(1, mix(pl0.a, pl1.a, m) * fade, d), plainCard = cross && !cur.el.cine; // plainCard: a chapter with a title card of its own (no film leads into it)
     if (plainCard) alpha *= cbNow < 0.42 ? 1 - smooth((cbNow - 0.16) / 0.22) : smooth((cbNow - 0.42) / 0.14); // there the model goes out, behind the card, before the card's title comes by, and comes back in front of the card after it
@@ -4181,6 +4190,7 @@ import * as THREE from './vendor/three.module.min.js';
     var S = mix(mix(heroS, sceneS, smooth(en * 1.5)), mix(pl0.s, pl1.s, mp) * mix(FIT[fA], FIT[fB], m), d) * (1 + 0.3 * nudge);
     var CX = mix(mix(mix(wide ? W * 0.72 : W / 2, W / 2, fe), mix(W * 0.74, W * 0.26, q), en), mix(pl0.x, pl1.x, mp), d);
     var CY = mix(mix(mix(wide ? H * 0.5 - sS * 0.55 : heroBottom - W * 0.56, H * 0.5 + 0.1 * heroS, fe), wide ? H * 0.82 : H * 0.72, en), mix(pl0.y, pl1.y, mp), d);
+    if (wide && cur && cur.scene && cur.name && mp === 1) CY = Math.max(CY, cur.name.getBoundingClientRect().bottom + lag + S * cur.rise + 12); // at a project the model is under the project's name at whatever size it is drawn just then (it swells a little on the way in)
     // Phones: where the model moves with the page, the canvas is laid on the page itself, so the phone's own scrolling carries it and it cannot trail behind the text. Where it holds still on screen, or during a dive, the canvas is fixed to the screen as before.
     var ride = !REDUCE && mix(mix(wide ? 0 : 1, 0, Math.max(en, fe)), mix(pl0.k, pl1.k, mp), d) > 0.5, rT = ride ? Math.round(clamp(CY + sc - H / 2, 0, document.body.offsetHeight - H)) : 0;
     if (ride !== riding) { riding = ride; cv.style.position = ride ? 'absolute' : 'fixed'; }
@@ -4240,7 +4250,7 @@ import * as THREE from './vendor/three.module.min.js';
       markFor = shown + ':' + plannedAt; mark++;
       for (var xi = 0; xi < shown; xi++) { explored[xi].mark = mark; seenNode[explored[xi].a] = seenNode[explored[xi].b] = mark; }
     }
-    gOff = ride ? rT - sc : 0; galton(now, dt, (pour ? smooth((m - 0.95) / 0.04) : tb > 0 ? smooth((tb - 0.8) / 0.2) : cur ? 0 : melt > 0 ? 1 - melt : 1 - smooth(en * 4)) * smooth((t - partsAt - 900) / 600) * (NAV.on ? 0 : 1), peak, tb > 0 ? 0 : fe);
+    gOff = ride ? rT - sc : 0; gDrop = cur && cur.fin ? 22 : 0; galton(now, dt, (pour ? smooth((m - 0.95) / 0.04) : tb > 0 ? smooth((tb - 0.8) / 0.2) : cur ? 0 : melt > 0 ? 1 - melt : 1 - smooth(en * 4)) * smooth((t - partsAt - 900) / 600) * (NAV.on ? 0 : 1), peak, tb > 0 ? 0 : fe);
     if (melt > 0) gRig.visible = false; // the readout fades with the film; the board's steel balls are not drawn over the network
     if (tb > 0) fly(0, 1, t, 1, 1 - tb); else if (folding) fly(1, 0, t, wc, 0); else fly(cur ? 1 : en, cur ? 0 : lift, t, cur ? (wc > 0.001 ? 1 : 0) : 1, cur ? 1 - wc : 0);
     fittings(cur ? 1 : en, cur ? 0 : lift, cur ? wc : 1); raise(wc); // the turbine's parts stay on as the city's streets, and leave when the city does
@@ -4298,7 +4308,7 @@ import * as THREE from './vendor/three.module.min.js';
       used[best] = 1; navNode[id] = best;
     }
     var veil = document.createElement('div'); veil.className = 'navveil'; veil.addEventListener('click', function () { navClose(true); });
-    navEl = document.createElement('div'); navEl.className = 'navmap'; navEl.setAttribute('role', 'dialog'); navEl.setAttribute('aria-label', 'Route map');
+    navEl = document.createElement('div'); navEl.className = 'navmap'; navEl.setAttribute('role', 'dialog'); navEl.setAttribute('aria-modal', 'true'); navEl.setAttribute('aria-label', 'Route map');
     navRead = document.createElement('p'); navRead.className = 'navread'; navRead.setAttribute('aria-live', 'polite'); navEl.appendChild(navRead);
     for (id in LAND) (function (id) {
       var b = document.createElement('button'), a = document.querySelector('.tabs a[href="#' + id + '"]'); b.type = 'button'; b.textContent = a ? a.textContent : id;
@@ -4308,13 +4318,14 @@ import * as THREE from './vendor/three.module.min.js';
     document.body.appendChild(veil); document.body.appendChild(navEl);
     return true;
   }
+  function navAside(on) { Array.prototype.forEach.call(document.body.children, function (c) { if (c !== navEl && c !== navEl.previousElementSibling) c.inert = on; }); } // everything but the map and its veil: Tab used to wander onto the bar and the page hidden behind it
   function navOpen(dest) {
     if (REDUCE || NAV.on || !pin || !window.KP_AIM || (!navEl && !navBuild())) return false;
     var at = navHere(); navFrom = document.activeElement;
     NAV.on = true; NAV.k = 0; NAV.dest = null; NAV.arrive = 0; NAV.at = at;
     start = at ? navNode[at] : HOME; goal = -1; route = []; explored = []; plannedAt = performance.now(); navRead.textContent = '';
     for (var id in navBtn) { if (id === at) navBtn[id].setAttribute('aria-current', 'true'); else navBtn[id].removeAttribute('aria-current'); }
-    document.body.classList.add('nav');
+    document.body.classList.add('nav'); navAside(true);
     if (dest) navGo(dest); else (navBtn[at] || navBtn.about).focus({ preventScroll: true });
     return true;
   }
@@ -4327,13 +4338,13 @@ import * as THREE from './vendor/three.module.min.js';
   function navClose(go) { // go: arrive at the chosen section (if one was chosen); otherwise stay where the page was
     if (!NAV.on) return;
     var el = go && NAV.dest && document.getElementById(NAV.dest);
-    NAV.on = false; NAV.dest = null; document.body.classList.remove('nav');
+    NAV.on = false; NAV.dest = null; document.body.classList.remove('nav'); navAside(false);
     start = HOME; goal = -1; plan(HOMEGOAL, performance.now()); sS = -1; lastKey = '';
-    if (el) { window.scrollTo(0, window.KP_AIM(el)); setTimeout(function () { window.scrollTo(0, window.KP_AIM(el)); }, 120); try { history.replaceState(null, '', '#' + el.id); } catch (err) {} }
+    if (el) { window.scrollTo(0, window.KP_AIM(el)); setTimeout(function () { window.scrollTo(0, window.KP_AIM(el)); }, 120); try { history.replaceState(null, '', '#' + el.id); } catch (err) {} window.KP_LAND(el); }
     else if (navFrom && navFrom.focus) navFrom.focus({ preventScroll: true });
   }
   function navFrame(now, shown, draw) { // labels stay pinned to their landmarks; the readout counts the real search; arriving closes the map
-    for (var id in navBtn) { node3(navNode[id], 0, tmpV); tmpV.y += 0.12; tmpV.project(camera); navBtn[id].style.transform = 'translate3d(' + ((tmpV.x + 1) / 2 * W).toFixed(1) + 'px,' + ((1 - tmpV.y) / 2 * H).toFixed(1) + 'px,0) translate(-50%,-100%)'; }
+    for (var id in navBtn) { node3(navNode[id], 0, tmpV); tmpV.y += 0.12; tmpV.project(camera); var bw = navBtn[id].w || (navBtn[id].w = navBtn[id].offsetWidth / 2); navBtn[id].style.transform = 'translate3d(' + clamp((tmpV.x + 1) / 2 * W, bw + 8, W - bw - 8).toFixed(1) + 'px,' + ((1 - tmpV.y) / 2 * H).toFixed(1) + 'px,0) translate(-50%,-100%)'; }
     var txt = route.length > 1 ? (DIJ ? 'Dijkstra · ' : 'A* · ') + 'explored ' + shown + ' · path ' + (route.length - 1) + ' steps' : '';
     if (navRead.textContent !== txt) navRead.textContent = txt;
     if (NAV.dest && draw >= 1) { if (!NAV.arrive) NAV.arrive = now; else if (now - NAV.arrive > 260) navClose(true); }

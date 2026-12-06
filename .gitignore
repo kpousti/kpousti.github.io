@@ -8,3 +8,11 @@ blender/__pycache__/
 film/src/
 film/draft-*/
 film/*/draft-*/
+
+# Working files: kept on this Mac, not published with the site (everything tracked here is served at kiapousti.com).
+NOTES.md
+blender/
+models/scenes.bin
+models/turbine.bin
+textures/sky.jpg
+textures/sky-wide.jpg
