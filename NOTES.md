@@ -1,9 +1,9 @@
 # Preview: http://localhost:8765
 
-Branch: `nap-build` (built on top of `redesign/map-hero-test`). Last shipped to `main` and kiapousti.com on 2026-11-22 (`189cbdb`: films that play by themselves, together with `db0bb5c`: a film asks once more for a picture the server refuses), on your "once all good ship it please"; the live page was checked byte for byte against the tested one, the five films and the opening film answer, `CNAME` is intact, and the self-playing checks were run again on the live site itself at both sizes. Also live: the Contact line "Email is the fastest way to reach me." is a mail link. Shipped after that, on 2026-12-03 on your "Ship it": the 3D lag fix (`f016f34`, next section); the live page was checked byte for byte against the committed one, the films and the 3D model file answer, and `CNAME` is intact. Shipped after that, on 2026-12-06 on your "ship it and ill take a look" (`0cfadf3`): the first film flowing straight into "graphs", Hardwood as the only look, and Kia-bot with its facts and its walk (the three sections below); the live page was checked byte for byte against the committed one, the films, the 3D model file and Kia-bot's pictures answer, the film file and the concept pictures are not on the site, and `CNAME` is intact.
+Branch: `nap-build` (built on top of `redesign/map-hero-test`). Last shipped to `main` and kiapousti.com on 2026-11-22 (`189cbdb`: films that play by themselves, together with `db0bb5c`: a film asks once more for a picture the server refuses), on your "once all good ship it please"; the live page was checked byte for byte against the tested one, the five films and the opening film answer, `CNAME` is intact, and the self-playing checks were run again on the live site itself at both sizes. Also live: the Contact line "Email is the fastest way to reach me." is a mail link. Shipped after that, on 2026-12-03 on your "Ship it": the 3D lag fix (`f016f34`, next section); the live page was checked byte for byte against the committed one, the films and the 3D model file answer, and `CNAME` is intact. Shipped after that, on 2026-12-06 on your "ship it and ill take a look" (`0cfadf3`): the first film flowing straight into "graphs", Hardwood as the only look, and Kia-bot with its facts and its walk (the three sections below); the live page was checked byte for byte against the committed one, the films, the 3D model file and Kia-bot's pictures answer, the film file and the concept pictures are not on the site, and `CNAME` is intact. Shipped after that, the same day on your "Ship it now" (`7c637e5`): the name on the home screen sits flat, Kia-bot keeps to the facts of the chapter it stands in, and the walk has the film's sound (next section).
 If the preview stops loading, run `python3 -m http.server 8765` in this folder.
 
-## After your first look at the live site (2026-12-06, later). Committed, to ship on your "Ship it now"
+## After your first look at the live site (2026-12-06, later). Shipped as `7c637e5`
 
 Three things you asked for after seeing it live, all in `index.html`.
 
@@ -23,6 +23,8 @@ Three things you asked for after seeing it live, all in `index.html`.
 - There is no mute button. Any press, scroll or Escape stops the walk and its sound.
 
 **Tested** (Safari's engine): `kiabot-check.js` (each chapter tells only its own facts; the sound is neither silent nor clipping), `look-check.js`, the standing film checks.
+
+**After shipping** (2026-12-06, on your "Ship it now"): the live page is byte for byte the committed one; `kiabot-check.js` passes against https://kiapousti.com/ itself; measured there, the name starts on the text column (100 px and 100 px), every letter is 127 px tall and no gap is uneven.
 
 ## Hardwood is the only look (2026-12-06). Shipped with `0cfadf3` (its own commit is `8a45e0b`)
 
