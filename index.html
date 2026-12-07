@@ -4,25 +4,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kia Pousti Portfolio</title>
-<meta name="description" content="Kia Pousti: software engineer working in C++, Python and applied AI. Live A*, Dijkstra and Tarjan demos.">
+<title>Kia Pousti: developer, routing engines and applied AI</title>
+<meta name="description" content="Kia Pousti: developer working in C++, Python and applied AI. Live A*, Dijkstra and Tarjan demos.">
 <meta name="theme-color" content="#130d09">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://kiapousti.com/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kiapousti.com/">
-<meta property="og:title" content="Kia Pousti: software engineer">
+<meta property="og:title" content="Kia Pousti: developer">
 <meta property="og:description" content="Fast graph systems and practical AI. Live A*, Dijkstra and Tarjan demos.">
 <meta property="og:image" content="https://kiapousti.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The home screen of kiapousti.com: the name Kia Pousti beside a Galton board that prices an option.">
+<meta property="og:site_name" content="Kia Pousti">
+<meta name="twitter:image" content="https://kiapousti.com/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a1220'/%3E%3Cpath d='M7 24 L12 15 L19 18 L25 8' fill='none' stroke='%23f2b56b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='7' cy='24' r='2.6' fill='%23f2b56b'/%3E%3Ccircle cx='25' cy='8' r='2.6' fill='none' stroke='%23f2b56b' stroke-width='1.8'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23130d09'/%3E%3Cpath d='M7 24 L12 15 L19 18 L25 8' fill='none' stroke='%23f0792b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='7' cy='24' r='2.6' fill='%23f0792b'/%3E%3Ccircle cx='25' cy='8' r='2.6' fill='none' stroke='%23f0792b' stroke-width='1.8'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/ibm-plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="preload" href="textures/studio.jpg" as="image" crossorigin>
 <link rel="preload" href="textures/wear-wide.jpg" as="image" crossorigin media="(min-width: 1000px)">
 <link rel="preload" href="textures/wear.jpg" as="image" crossorigin media="(max-width: 999px)">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Kia Pousti","url":"https://kiapousti.com","jobTitle":"Developer","worksFor":{"@type":"Organization","name":"Solar Turbines"},"alumniOf":{"@type":"CollegeOrUniversity","name":"University of California, San Diego"},"sameAs":["https://github.com/kpousti","https://www.linkedin.com/in/kiapousti"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Kia Pousti","url":"https://kiapousti.com/","jobTitle":"Developer","worksFor":{"@type":"Organization","name":"Solar Turbines"},"alumniOf":{"@type":"CollegeOrUniversity","name":"University of California, San Diego"},"sameAs":["https://github.com/kpousti","https://www.linkedin.com/in/kiapousti"]}</script>
 <style>
 /* Fonts are served from this site: no third-party request, and the two files the first screen needs are preloaded. */
 @font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage-grotesque.woff2") format("woff2"); font-weight: 200 800; font-stretch: 75% 100%; font-style: normal; font-display: swap; }
@@ -170,10 +175,15 @@ h1 {
 
 /* The route map: the page dims, downtown stands alone, and each section is a label on its landmark. Built by the script; see "The route engine as navigation". */
 .bar-map { align-self: center; display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: none; color: var(--text-dim); font: 500 13px var(--font-body, inherit); cursor: pointer; }
-.bar-map:hover { border-color: var(--accent); color: var(--accent); }
+.bar-map:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.bar-map:disabled { opacity: 0.45; cursor: default; }
 .bar-map:focus-visible, .navmap button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (max-width: 900px) { .bar-map { padding: 8px; } .bar-map span { display: none; } }
-@media (max-width: 820px) { .bar-cta { display: none; } } /* below this the six tabs and the button do not fit side by side, and "Contact" was cut to "Co" */
+/* Pause: holds everything that moves by itself (the board, the demos, the models' own motion, Kia-bot) for a visitor who needs the page still and has not set reduced motion. It sits 8px from the Map button. */
+.bar-pause { padding: 8px; margin-left: -16px; } .bar-pause .i-play, .bar-pause[aria-pressed="true"] .i-pause { display: none; } .bar-pause[aria-pressed="true"] .i-play { display: inline; } .bar-pause[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+html.paused *, html.paused *::before, html.paused *::after { animation-play-state: paused !important; }
+@media (max-width: 960px) { .bar-cta { display: none; } } /* below this the six tabs, the two buttons and "Get in touch" do not fit side by side, and "Contact" was cut to "Co" */
+@media (max-width: 820px) { .bar { gap: 16px; } .tabs a { padding: 0 9px; } .bar-pause { margin-left: -8px; } }
 .navveil, .navmap { position: fixed; inset: 0; opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s; }
 .navveil { z-index: 30; background: rgba(var(--ink-rgb), 0.94); }
 .navmap { z-index: 32; pointer-events: none; }
@@ -307,6 +317,7 @@ h3 .ios-ico { display: inline-block; width: 22px; height: 22px; border-radius: 6
   display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--line);
   font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.02em; color: var(--text-dim);
 }
+.screen-bar span:first-child { white-space: nowrap; } .screen-bar span + span { text-align: right; } /* the demo's name stays on one line; a long note wraps under itself, at the right */
 .screen-bar span:last-child { text-align: right; }
 .screen-bar b { color: var(--accent); font-weight: 500; }
 span.live::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 7px; vertical-align: 1px; animation: blink 1.6s ease-in-out infinite; }
@@ -338,8 +349,8 @@ span.live::before { content: ""; display: inline-block; width: 6px; height: 6px;
 .pin.live .pin-stage { position: sticky; top: calc(var(--bar-h) + 10px); height: calc(100vh - var(--bar-h) - 20px); height: calc(100svh - var(--bar-h) - 20px); }
 .pin-title { font-family: var(--font-display); font-weight: 600; font-stretch: 92%; font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.08; letter-spacing: -0.02em; color: var(--bright); margin: 0 0 26px; text-wrap: balance; }
 .pin-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 18px; }
-.pin-step { padding-left: 16px; border-left: 2px solid var(--line); font-size: 0.94rem; color: var(--text); opacity: 0.38; transition: opacity var(--t-med); }
-.pin-step b { display: block; font-family: var(--font-mono); font-weight: 500; font-size: 11.5px; letter-spacing: 0.02em; color: var(--text-dim); margin-bottom: 4px; }
+.pin-step { padding-left: 16px; border-left: 2px solid var(--line); font-size: 0.94rem; color: var(--text); opacity: 0.6; transition: opacity var(--t-med); } /* 0.6: a step that is not the current one still reads at about 4.9:1 (0.38 gave 2.65:1) */
+.pin-step b { display: block; font-family: var(--font-mono); font-weight: 500; font-size: 11.5px; letter-spacing: 0.02em; color: var(--text); margin-bottom: 4px; }
 .pin-step.on { opacity: 1; border-color: var(--accent); }
 .pin-step.on b { color: var(--accent); }
 .pin:not(.live) .pin-step { opacity: 1; }
@@ -458,7 +469,7 @@ footer { padding: 0 24px 96px; text-align: left; max-width: 1128px; margin: 0 au
   .bar { padding: 0 20px; } .hero { padding-left: 20px; padding-right: 20px; } /* the same 20px edge as the chapters */
 }
 @media (max-width: 700px) {
-  .bar { padding: 0 0 0 20px; gap: 8px; height: 48px; }
+  .bar { padding: 0 8px 0 20px; gap: 8px; height: 48px; } .bar-pause { margin-left: 0; }
   .tabs a { font-size: 13px; padding: 0 10px; }
   .tabs { margin: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 40px), transparent); } /* tabs fade out at the edges instead of running into the name; the longer fade on the right says there are more that way */
   .stats li { grid-template-columns: 28px minmax(0, 1fr); }
@@ -645,6 +656,7 @@ try {
     <a href="#contact">Contact</a>
   </nav>
   <button type="button" class="bar-map" aria-label="Route map" style="visibility:hidden"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 15s5-4.6 5-8.6A5 5 0 0 0 3 6.400c0 4 5 8.600 5 8.600z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="6.400" r="1.700" fill="currentColor"/></svg><span>Map</span></button>
+  <button type="button" class="bar-map bar-pause" aria-label="Pause motion" title="Pause motion" aria-pressed="false" style="visibility:hidden"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="i-pause" d="M5 3v10M11 3v10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="i-play" d="M5 3l8 5-8 5z" fill="currentColor"/></svg></button>
   <a class="bar-cta" href="#contact">Get in touch</a>
 </header>
 <div class="progress" aria-hidden="true"></div>
@@ -782,7 +794,7 @@ try {
         <div class="scene" data-shape="roads" data-side="left">
         <article class="feature" data-scene="graph" data-reveal>
           <div class="screen">
-            <div class="screen-bar"><span class="live"><b>A*</b> shortest path</span><span>move your cursor over the map</span></div>
+            <div class="screen-bar"><span class="live"><b>A*</b> shortest path</span><span class="has-mouse">move your cursor over the map</span></div>
             <canvas role="img" data-demo="astar" aria-label="Animated A* search finding a route around obstacles"></canvas>
           </div>
           <div class="feature-body">
@@ -1285,6 +1297,17 @@ safe(function () {
     }
     if (to !== null) go(Math.round(to), el);
   })(0);
+});
+
+// ---------- Pause: one button that holds everything that moves by itself. window.KP_PAUSED is read by the demos, the 3D scene and Kia-bot; a 'kp-pause' event tells them when it changes. ----------
+safe(function () {
+  var b = document.querySelector('.bar-pause'); if (!b || REDUCE) return; // with reduced motion nothing moves by itself, so there is nothing to pause and the button stays hidden
+  b.style.visibility = '';
+  b.addEventListener('click', function () {
+    var on = !window.KP_PAUSED; window.KP_PAUSED = on; b.setAttribute('aria-pressed', on ? 'true' : 'false'); document.documentElement.classList.toggle('paused', on);
+    var m = document.querySelector('.bar-map'); if (m && m !== b) m.disabled = on; // the route map is motion too: it is off while paused, and a tab then glides to its chapter
+    try { window.dispatchEvent(new Event('kp-pause')); } catch (e) {}
+  });
 });
 
 // ---------- Tab bar: sliding highlight and page progress ----------
@@ -2055,8 +2078,10 @@ safe(function () {
     item.ctx.clearRect(0, 0, item.w, item.h);
     item.def.draw(item.ctx, item.w, item.h, t, item.s);
   }
+  var held = 0, off = 0; // Pause: the clock the demos draw by stands still (held) and carries on from there afterwards (off)
   function frame(t) {
-    for (var i = 0; i < items.length; i++) if (items[i].visible) paint(items[i], t);
+    if (window.KP_PAUSED) { if (!held) held = t; } else if (held) { off += t - held; held = 0; }
+    for (var i = 0; i < items.length; i++) if (items[i].visible) paint(items[i], (held || t) - off);
     if (!REDUCE) requestAnimationFrame(frame);
   }
   items.forEach(size);
@@ -2558,7 +2583,7 @@ safe(function () {
   function tell(text) {
     bubble.hidden = false; pose('delighted'); say.textContent = ''; saidAt = window.scrollY;
     requestAnimationFrame(function () { say.textContent = text; }); // set once the bubble is on screen, so a screen reader announces it
-    clearTimeout(timer); timer = setTimeout(hush, 6000 + 60 * text.length); // it does not sit on the page for good: time to read it twice, then it goes
+    clearTimeout(timer); // it stays until the visitor moves on: Escape, a scroll, a press elsewhere or the next press. (It used to close itself after a reading time; a slow reader, or one using a screen reader or magnifier, lost it.)
   }
   function hush() { clearTimeout(timer); if (bubble.hidden) return; bubble.hidden = true; if (!SHOW) pose('hero'); }
 
@@ -2722,7 +2747,25 @@ safe(function () {
     if (document.readyState === 'complete') kb.hidden = false;
   }
   function fold(n) { tuckPic.style.transform = 'translateX(' + (-10 * n) + '%)'; if (first) first.lastChild.firstChild.style.transform = tuckPic.style.transform; }
-  function endAct() { if (!ACT) return; ACT = null; ball.hidden = true; fold(0); pose('hero'); home(); }
+  function endAct() { endOut(); if (!ACT) return; ACT = null; ball.hidden = true; fold(0); pose('hero'); home(); }
+  // ----- Two acts out in the page (2026-12-06): Kia-bot walks the route that A* has just found in About's city (window.kbCity), and surfs the swell in Surf Alert (window.kbSurf). The 3D scene draws it there.
+  // Each plays once a visit, by itself, when its scene is on screen and the page has been still for a moment. The corner is empty while it is out, so there is one Kia-bot at all times; a scroll, a press,
+  // Escape, Pause, a resize or a film brings it straight home (every place that ends the ball's ride ends these too). None with reduced motion. -----
+  var OUT = null, outT = 0, outDone = {};
+  function tryOut() {
+    clearTimeout(outT);
+    if (OUT || ACT || SHOW || REDUCE || window.KP_PAUSED || first || kb.hidden || kb.classList.contains('away') || !bubble.hidden || document.hidden) return;
+    if (performance.now() - moved < 1000) { outT = setTimeout(tryOut, 500); return; }
+    ['kbCity', 'kbSurf'].some(function (name) {
+      var A = window[name]; if (outDone[name] || !A || !A.here()) return false;
+      if (!A.ready()) { outT = setTimeout(tryOut, 250); return true; } // its scene is on screen but the moment is not there yet (its pictures are still coming, or the swell's next crest is): ask again shortly
+      outDone[name] = 1; OUT = { A: A, sy: window.scrollY }; kb.classList.add('gone');
+      A.go(function () { if (OUT && OUT.A === A) { OUT = null; kb.classList.remove('gone'); } });
+      return true;
+    });
+  }
+  function endOut() { clearTimeout(outT); if (!OUT) return; OUT.A.stop(); OUT = null; kb.classList.remove('gone'); }
+  kb.kbOut = function () { return OUT ? 1 : 0; }; // for the checks
   function act(now) {
     var A = ACT; if (!A) return;
     var e = now - A.t0, w = window.kbBoard.where(A.i), x, y, s = 1, f, s1 = clamp(7.9 * w.r, 12, 22) / A.d; // in the board it is 0.8 of the gap between two pegs across
@@ -2759,15 +2802,17 @@ safe(function () {
   }
 
   fig.addEventListener('click', function () {
+    if (OUT) { endOut(); return; } // out in the page: a press brings it home
     if (ACT) { endAct(); return; }
     if (SHOW) { stop(); return; }
     if (!REDUCE) load(true); // the walk's pictures are asked for at the first press, so they are there by the fourth
     presses++;
-    if (presses % 10 === 4 && !REDUCE && walkPic.naturalWidth && play()) return; // the walk: often enough to be found, not so often that it gets in the way of the facts. With reduced motion on there is none: it tells the next fact instead
+    if (presses % 10 === 4 && !REDUCE && !window.KP_PAUSED && walkPic.naturalWidth && play()) return; // the walk: often enough to be found, not so often that it gets in the way of the facts. With reduced motion on there is none: it tells the next fact instead
     tell(fact());
   });
-  window.addEventListener('scroll', function () { if (!bubble.hidden && Math.abs(window.scrollY - saidAt) > innerHeight / 3) hush(); if (SHOW && Math.abs(window.scrollY - SHOW.y) > 8) stop(); if (ACT && Math.abs(window.scrollY - ACT.sy) > 8) endAct(); moved = performance.now(); if (!first) { clearTimeout(still); still = setTimeout(tryAct, 1200); } }, { passive: true }); // scrolling on closes the fact and ends the walk or the ball act; once the page is still again, the act may play
-  window.addEventListener('resize', function () { stop(); endAct(); if (first && innerWidth < 1000) home(); }); // a window made narrow while the large Kia-bot is up: the opening is for wide windows only
+  window.addEventListener('scroll', function () { if (!bubble.hidden && Math.abs(window.scrollY - saidAt) > innerHeight / 3) hush(); if (SHOW && Math.abs(window.scrollY - SHOW.y) > 8) stop(); if (ACT && Math.abs(window.scrollY - ACT.sy) > 8) endAct(); if (OUT && Math.abs(window.scrollY - OUT.sy) > 8) endOut(); moved = performance.now(); if (!first) { clearTimeout(still); still = setTimeout(tryAct, 1200); } clearTimeout(outT); outT = setTimeout(tryOut, 1300); }, { passive: true }); // scrolling on closes the fact and ends the walk or the ball act; once the page is still again, the act may play
+  window.addEventListener('resize', function () { stop(); endAct(); if (first && innerWidth < 1000) home(); });
+  window.addEventListener('kp-pause', function () { if (window.KP_PAUSED) { stop(); endAct(); home(); } else { clearTimeout(outT); outT = setTimeout(tryOut, 1200); } }); // Pause: the walk or the ball's ride ends, and the opening is given up // a window made narrow while the large Kia-bot is up: the opening is for wide windows only
   document.addEventListener('visibilitychange', function () { if (document.hidden) { stop(); endAct(); } }); // a tab put away: the walk and its sound end
   document.addEventListener('pointerdown', function (e) { if (!kb.contains(e.target)) { hush(); stop(); endAct(); } });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { hush(); stop(); endAct(); home(); } });
@@ -2783,7 +2828,7 @@ safe(function () {
     Array.prototype.forEach.call(document.querySelectorAll('#fly .fly-stage, .thru.live .thru-stage'), function (el) { io.observe(el); }); // (28px off the bottom: these two stages sit 28px higher since the stray dot above them went; without it Kia-bot left the home screen after 12px of scroll, where the opening film's stage begins)
     Array.prototype.forEach.call(document.querySelectorAll('.reel .fly-stage'), function (el) { io2.observe(el); });
   }
-  function arrive() { load(false); if (!first) kb.hidden = false; still = setTimeout(tryAct, first ? 400 : 3000); } // while the large Kia-bot of the opening is there, the corner stays empty // its pictures are asked for here, so a browser with scripts off never downloads them
+  function arrive() { load(false); if (!first) kb.hidden = false; still = setTimeout(tryAct, first ? 400 : 3000); outT = setTimeout(tryOut, 3200); } // while the large Kia-bot of the opening is there, the corner stays empty // its pictures are asked for here, so a browser with scripts off never downloads them
   if (document.readyState === 'complete') arrive(); else window.addEventListener('load', arrive); // after everything else: it never competes with the first paint
 });
 </script>
@@ -3486,7 +3531,7 @@ import * as THREE from './vendor/three.module.min.js';
   var gLive = false, gDrop = 0, kbP = new THREE.Vector3(), kbQ = new THREE.Vector3(); // gDrop: the readout sits a little lower under the closing board, whose base is turned toward the reader and reaches further down
   window.kbBoard = {
     pick: function (lead) { // the ball released about `lead` ms from now and exactly how long until then, or null when the board is not simply running on the home screen
-      if (REDUCE || !gLive) return null;
+      if (REDUCE || !gLive || window.KP_PAUSED) return null;
       var i = Math.ceil((gT + lead) / GREL); return i >= 0 && i < GNB ? { i: i, wait: i * GREL - gT, fall: GFALL } : null;
     },
     where: function (i) { // ball i now: its centre and radius on screen in CSS pixels, whether it has come to rest, and whether the board is still as pick() found it
@@ -4120,16 +4165,57 @@ import * as THREE from './vendor/three.module.min.js';
   var running = true, spinV = 0, zNow = '';
   var idle = 0, spin = 0, riding = false, rideT = -1, sS = -1, lastNow = 0, mat = new THREE.Matrix4();
 
+  // ----- Kia-bot out in the page (2026-12-06): it walks the route A* has just found in About's city, and surfs the swell in Surf Alert. The page's own script decides when (see "Two acts out in the page") and keeps
+  // one Kia-bot on screen; here the scene draws it: one sprite cut from a strip of pictures, standing in the model itself (so the city's towers pass in front of it), with a soft shadow on the ground under it.
+  // A strip is asked for the first time its act could play. STRIPS: n pictures side by side, the first `loop` of them a cycle and the next one the ending; ax, ay: the point of a picture that stands on the ground;
+  // tall: a picture's height in the model's units; stride: how far one cycle of the walk carries it, in picture heights. -----
+  var KB = null, kbSpr = null, kbShade = null, kbT = 0, kbCityHere = false, kbSurfHere = false, SURFZ = 0.34, SURFX = -0.16;
+  var STRIPS = { city: { url: 'kiabot/citywalk.webp', n: 13, loop: 12, ax: 0.4976, ay: 0, tall: 0.54, stride: 0.158 }, surf: { url: 'kiabot/surf.webp', n: 13, loop: 12, ax: 0.4923, ay: 0.0759, tall: 0.42 } }; // the animator's measurements (blender/mascot_acts.py): 116x180 and 240x240 pictures
+  function kbStrip(S0) { if (!S0.tex && !S0.asked) { S0.asked = true; new THREE.TextureLoader().load(S0.url, function (tx) { tx.colorSpace = THREE.SRGBColorSpace; tx.repeat.set(1 / S0.n, 1); S0.aspect = tx.image.width / S0.n / tx.image.height; S0.tex = tx; }); } return S0.tex || null; }
+  function kbShow(kind, parent) { // the sprite and its shadow are made once and stand in whichever scene has the act
+    if (!kbSpr) {
+      kbSpr = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false, toneMapped: false })); kbSpr.renderOrder = 12; // after the route's see-through copy (10), which is drawn over everything and was drawn over its feet
+      var c = document.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,0.9)'); g.addColorStop(0.55, 'rgba(0,0,0,0.7)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+      kbShade = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false })); kbShade.rotation.x = -Math.PI / 2; kbShade.renderOrder = 5;
+    }
+    var S0 = STRIPS[kind]; kbSpr.material.map = S0.tex; kbSpr.material.rotation = 0; kbSpr.material.opacity = 0; kbSpr.material.needsUpdate = true; kbSpr.center.set(S0.ax, S0.ay); kbSpr.scale.set(S0.tall * S0.aspect, S0.tall, 1); parent.add(kbSpr, kbShade); kbSpr.visible = kbShade.visible = true;
+  }
+  function kbPic(S0, f, left) { S0.tex.repeat.x = (left ? -1 : 1) / S0.n; S0.tex.offset.x = (f + (left ? 1 : 0)) / S0.n; kbSpr.center.x = left ? 1 - S0.ax : S0.ax; } // one picture of the strip, mirrored for travel to the left
+  function kbEnd(call) { var k = KB; KB = null; if (kbSpr) kbSpr.visible = kbShade.visible = false; lastKey = ''; if (call && k && k.done) k.done(); }
+  function kbCrest(t, x0) { var k = Math.round((3.1 * x0 - 0.0012 * t - Math.PI / 2) / (2 * Math.PI)); return { k: k, x: (Math.PI / 2 + 2 * Math.PI * k + 0.0012 * t) / 3.1 }; } // the crest of the swell's main wave nearest x0 (see swell): which one, and where it is now
+  function kbSurfAsm() { for (var i = 0; i < ASM.length; i++) if (ASM[i].name === 'surf') return ASM[i]; }
+  function kbAt() { // for the checks: where it stands on screen (its foot), how tall it is drawn there, and, on the swell, where the buoy's mast is
+    if (!KB || !kbSpr.visible) return null; var r = cv.getBoundingClientRect(), P = kbSpr.parent, o = { a: kbSpr.material.opacity, end: !!KB.end };
+    tmpV.copy(kbSpr.position).applyMatrix4(P.matrixWorld).project(camera); o.x = (tmpV.x + 1) / 2 * W + r.left; o.y = (1 - tmpV.y) / 2 * H + r.top;
+    tmpV.copy(kbSpr.position); tmpV.y += kbSpr.scale.y; tmpV.applyMatrix4(P.matrixWorld).project(camera); o.h = Math.abs((1 - tmpV.y) / 2 * H + r.top - o.y);
+    if (KB.kind === 'surf') { tmpV.set(0.35, 0.3, 0.1).applyMatrix4(P.matrixWorld).project(camera); o.buoy = (tmpV.x + 1) / 2 * W + r.left; }
+    return o;
+  }
+  window.kbCity = {
+    at: kbAt, here: function () { return kbCityHere; }, ready: function () { return kbCityHere && !!pin && !!kbStrip(STRIPS.city); }, on: function () { return !!KB && KB.kind === 'city'; }, stop: function () { kbEnd(false); },
+    go: function (done) { // a new trip of some length: the search runs, the route lights, and Kia-bot walks it
+      var tries = 0, tc = (pHeld || performance.now()) - pOff, c = [0], q; do plan(Math.floor(rnd() * n * n), tc); while (route.length < 8 && ++tries < 16);
+      for (q = 1; q < route.length; q++) c.push(c[q - 1] + Math.hypot(nx[route[q]] - nx[route[q - 1]], nz[route[q]] - nz[route[q - 1]]));
+      KB = { kind: 'city', done: done, t0: performance.now(), cum: c, end: 0, left: false }; kbShow('city', trip);
+    }
+  };
+  window.kbSurf = {
+    at: kbAt, here: function () { return kbSurfHere; }, on: function () { return !!KB && KB.kind === 'surf'; }, stop: function () { kbEnd(false); },
+    ready: function () { if (!kbSurfHere || !kbStrip(STRIPS.surf)) return false; var x = kbCrest(kbT, -1.1).x; return x > -1.22 && x < -1.02; }, // a crest is just coming in at the swell's near end
+    go: function (done) { KB = { kind: 'surf', done: done, t0: performance.now(), k: kbCrest(kbT, -1.1).k, end: 0 }; kbShow('surf', kbSurfAsm().g); }
+  };
+  var pHeld = 0, pOff = 0;
   function frame(now) {
     if (!REDUCE) requestAnimationFrame(frame);
+    var real = now; if (window.KP_PAUSED) { if (!pHeld) pHeld = now; } else if (pHeld) { pOff += now - pHeld; pHeld = 0; } now = (pHeld || now) - pOff; // Pause: everything below that moves by the clock stands still (the board's balls, the rotor, the scenes' own motion); what moves by the scrollbar still does. real is the screen's own clock
     var t = REDUCE ? 1e9 : now - t0, sc = window.scrollY, wide = W >= 1000, dt = Math.min(64, now - lastNow); lastNow = now;
-    if (sc !== scSeen) { scSeen = sc; scAt = now; }
+    if (sc !== scSeen) { scSeen = sc; scAt = real; }
     sS = sc; // the model keeps exact pace with the page on every screen. On computers it used to trail the scroll by about a tenth of a second (so lag, below, is now always nothing); where its canvas is laid on the page (see "ride"), nothing in it shifts while the page scrolls, so the browser's own scrolling carries it
     var lag = sc - sS, heroBottom = hero.getBoundingClientRect().bottom, rr = thru.getBoundingClientRect(), r = { top: rr.top + lag, bottom: rr.bottom + lag, height: rr.height };
     // The fly-through between the opening and "How I think": fe is how far it has arrived, fl how far through it, and peak is 0 at both ends and 1 in the middle, where the camera is closest.
     var fr = FLY ? flyEl.getBoundingClientRect() : null, fe = FLY ? smooth((H - fr.top - lag) / H) : 0, fl = FLY ? clamp(-(fr.top + lag) / Math.max(1, fr.height - H), 0, 1) : 0, peak = Math.pow(Math.sin(Math.PI * smooth(fl)), 2);
     boom = 0.42 * peak; var filmO = film(fl, r.top, r.bottom, FLY ? fr.height - H : 0), filmR = reels(lag), filmA = Math.max(filmO, filmR); // how much of the screen a film has: the opening one, or a section's
-    LITE = !REDUCE && now - scAt < 250 && filmA <= 0; // see draw3d
+    LITE = !REDUCE && real - scAt < 250 && filmA <= 0; // see draw3d
     // Poses blended by scroll: beside the hero words, crossing the giant word in the pinned scene, then centred behind each chapter.
     var en = smooth((H - r.top) / H), q = smooth(-r.top / Math.max(1, r.height - H)), out = clamp((H - r.bottom) / H, 0, 1), d = smooth(out);
     var melt = FILM.cut && r.top > 0 && r.top < H ? FILM.out : 0; // the words came up under the film: under the film the model stays the board, as before (and the board's readout stays over the film); as the film dissolves it is already the network beside "graphs" (its change from the board is never seen)
@@ -4180,8 +4266,8 @@ import * as THREE from './vendor/three.module.min.js';
     if (NAV.on) alpha = smooth(NAV.k);
     cv.style.opacity = alpha * (1 - Math.max(smooth((filmO - 0.6) / 0.4), filmR)); // the opening film comes in over the live board, which stays solid until the film is mostly there (two half-clear boards would show through each other); a section's film and the model simply change places
     if (alpha <= 0 && !NAV.on) return;
-    if (!REDUCE && pointer.active && net.visible && !NAV.dest && !story) pick(now);
-    if (!REDUCE && !pointer.active && !NAV.on && !story && now - plannedAt > 10000) plan(Math.floor(rnd() * n * n), now); // touch screens: a new trip every ten seconds
+    if (!REDUCE && !window.KP_PAUSED && !KB && pointer.active && net.visible && !NAV.dest && !story) pick(now);
+    if (!REDUCE && !KB && !pointer.active && !NAV.on && !story && now - plannedAt > 10000) plan(Math.floor(rnd() * n * n), now); // touch screens: a new trip every ten seconds (none while Kia-bot is walking one)
     if (builtFor !== plannedAt) buildRoute();
 
     var gx = pointer.active && !REDUCE ? pointer.x / W - 0.5 : 0, gy = pointer.active && !REDUCE ? pointer.y / H - 0.5 : 0;
@@ -4239,7 +4325,7 @@ import * as THREE from './vendor/three.module.min.js';
     if (folding) net.visible = wc > 0.001; // into and out of the pop-up plant, the city's plate is there until the instant the tiles take its place
     var cs = folding ? 1 : cur ? Math.max(0.001, smooth(wc * 1.5)) : 1; slab.scale.setScalar(cs); net.scale.setScalar(cs); slab.rotation.y = 0; // leaving the city, the plate and its route draw in to nothing instead of blinking off
     net.visible = net.visible || (!!cur && wc > 0.001); slab.visible = net.visible || folding || (!cur && en > 0 && lift < 0.999); // the city's plate, with its rim and scale marks, stays on as the pop-up plant's base slab.position.y = slabY - (cur ? 0 : 0.4 * lift); // in the pinned scene the plate rises to meet the network as it settles, and the rods press into it
-    var step = NAV.on ? 7 : 16, drive = NAV.on ? 1300 : 2400; // as navigation the trip is quick
+    var kbc = !!KB && KB.kind === 'city', step = NAV.on ? 7 : kbc ? 9 : 16, drive = NAV.on ? 1300 : kbc ? 3400 : 2400; // as navigation the trip is quick; with Kia-bot walking it, the search is brisk and the drive is at a walk
     streets.opacity = 0.28 * (1 - lift) * (folding ? wc : 1); searched.material.opacity = 0.4 * (1 - lift) * (folding ? wc : 1); // the flat street lines wait until the network has settled
     var shown = REDUCE ? explored.length : Math.min(explored.length, Math.max(0, Math.floor((now - plannedAt) / step)), Math.floor(explored.length * clamp((ql - 0.04) / 0.42, 0, 1)));
     var draw = REDUCE ? 1 : Math.min(clamp((now - plannedAt - explored.length * step) / drive, 0, 1), clamp((ql - 0.5) / 0.28, 0, 1)); // the marker takes a couple of seconds to drive the route
@@ -4267,12 +4353,34 @@ import * as THREE from './vendor/three.module.min.js';
       pin.visible = route.length > 1 && draw > 0;
       if (pin.visible) pin.position.set(mix(nx[route[ri]], nx[route[ri + 1]], rf), 0.04, mix(nz[route[ri]], nz[route[ri + 1]], rf));
     }
+    // Where Kia-bot could step out, and its act if it is out (see "Kia-bot out in the page").
+    kbT = t; var kbOk = !!cur && m > 0.999 && d > 0.9 && !NAV.on && !story && filmA <= 0 && alpha > 0.5 && HIT.y > 0.14 * H && HIT.y < 0.86 * H, kbA = cur && cur.asm;
+    kbCityHere = kbOk && cur.chapter && cur.el.id === 'about' && net.visible && trip.visible && route.length > 1; kbSurfHere = kbOk && !!kbA && kbA.name === 'surf' && !!kbA.g && kbA.g.visible;
+    if (kbc && pin) { // in the city it is the route's marker: it stands at the start while the search spreads, walks the route as it lights, and is glad to arrive
+      var kS = STRIPS.city, kx = mix(nx[route[ri]], nx[route[ri + 1]], rf), kz = mix(nz[route[ri]], nz[route[ri + 1]], rf), far = KB.cum[ri] + (KB.cum[ri + 1] - KB.cum[ri]) * rf;
+      if (draw >= 1 && !KB.end) KB.end = real;
+      tmpV.set(nx[route[ri + 1]], 0.04, nz[route[ri + 1]]).applyMatrix4(trip.matrixWorld).project(camera); var kx1 = tmpV.x; tmpV.set(nx[route[ri]], 0.04, nz[route[ri]]).applyMatrix4(trip.matrixWorld).project(camera); if (Math.abs(kx1 - tmpV.x) > 0.003) KB.left = kx1 < tmpV.x; // which way this stretch of street runs on screen
+      kbPic(kS, KB.end ? kS.loop : draw > 0 ? Math.floor(far / (kS.stride * kS.tall) * kS.loop) % kS.loop : 0, KB.left && !KB.end);
+      var kdx = camL.x - kx, kdz = camL.z - kz, kdl = Math.hypot(kdx, kdz) || 1; kx += 0.07 * kdx / kdl; kz += 0.07 * kdz / kdl; // a step toward the camera: it walks on the dark ground beside the lit line, not on it, where it was lost against the amber
+      kbSpr.position.set(kx, 0.045, kz); kbShade.position.set(kx, 0.043, kz); kbShade.scale.setScalar(kS.tall * 0.7);
+      kbSpr.material.opacity = clamp((real - KB.t0 - 180) / 300, 0, 1) * (KB.end ? 1 - smooth((real - KB.end - 1300) / 350) : 1); // it comes in once the corner figure has gone (180 ms), so the two are never seen together; at the goal it holds its arms up for 1.3 s kbShade.material.opacity = 0.9 * kbSpr.material.opacity; pin.visible = false;
+      if (!kbCityHere || (KB.end && real - KB.end > 1650)) kbEnd(true);
+    } else if (KB && KB.kind === 'surf') { // on the swell it rides just ahead of one crest of the real wave, from where the crest comes in to where it leaves, leaning with the water under it
+      var sS0 = STRIPS.surf, sG = kbSurfAsm().g, xc = (Math.PI / 2 + 2 * Math.PI * KB.k + 0.0012 * t) / 3.1, sx = clamp(xc + 0.2, -0.94, SURFX), wy = function (x) { return 0.3 + swell(x, SURFZ, t) * 2.2; }; // it kicks out at SURFX, well short of the buoy (at 0.35): the buoy is this scene's subject and is never crossed
+      if (xc + 0.2 > SURFX - 0.04 && !KB.end) KB.end = real;
+      tmpV.set(sx + 0.08, wy(sx + 0.08), SURFZ).applyMatrix4(sG.matrixWorld).project(camera); var ax1 = tmpV.x * W, ay1 = -tmpV.y * H; tmpV.set(sx - 0.08, wy(sx - 0.08), SURFZ).applyMatrix4(sG.matrixWorld).project(camera);
+      var sLeft = ax1 < tmpV.x * W, sAng = Math.atan2(ay1 + tmpV.y * H, ax1 - tmpV.x * W); if (sLeft) sAng = Math.atan2(-(ay1 + tmpV.y * H), -(ax1 - tmpV.x * W)); // the water's slope along its way, as seen on screen
+      kbPic(sS0, KB.end ? sS0.loop : Math.floor((real - KB.t0) / 150) % sS0.loop, sLeft); kbSpr.material.rotation = -sAng;
+      kbSpr.position.set(sx, wy(sx) + 0.012, SURFZ); kbShade.position.set(sx, wy(sx) + 0.004, SURFZ); kbShade.scale.set(sS0.tall * 1.25, sS0.tall * 0.62, 1);
+      kbSpr.material.opacity = clamp((real - KB.t0 - 180) / 300, 0, 1) * (KB.end ? 1 - smooth((real - KB.end - 950) / 350) : 1); kbShade.material.opacity = 0.95 * kbSpr.material.opacity;
+      if (!kbSurfHere || (KB.end && real - KB.end > 1300)) kbEnd(true);
+    }
 
     if (NAV.on) navFrame(now, shown, draw);
     screenNodes.length = 0;
     for (var q = 0; q < n * n; q++) { node3(q, cur ? 0 : lift, tmpV).project(camera); screenNodes.push((tmpV.x + 1) / 2 * W, (1 - tmpV.y) / 2 * H + (ride ? rT - sc : 0)); }
     // Draw only when something on screen changed, so a still page costs nothing.
-    var k = [NAV.on, yaw.toFixed(4), elev.toFixed(4), S | 0, CX | 0, CY | 0, shown, tubeSegs, draw.toFixed(3), risen, W, H, fA, fB, m.toFixed(3), moving ? now : 0, gTick, sS.toFixed(1), !cur || tb > 0 ? spin.toFixed(2) : 0, story ? sp.toFixed(3) : 0, LITE].join(); // spin: the rotor keeps turning even when nothing else moves. LITE: when the page comes to rest the picture is drawn once more, full size and with the fine shadows
+    var k = [NAV.on, yaw.toFixed(4), elev.toFixed(4), S | 0, CX | 0, CY | 0, shown, tubeSegs, draw.toFixed(3), risen, W, H, fA, fB, m.toFixed(3), moving ? now : 0, gTick, sS.toFixed(1), !cur || tb > 0 ? spin.toFixed(2) : 0, story ? sp.toFixed(3) : 0, LITE, KB ? real : 0].join(); // spin: the rotor keeps turning even when nothing else moves. LITE: when the page comes to rest the picture is drawn once more, full size and with the fine shadows
     var away = HIT.x + 3 * S < 0 || HIT.x - 3 * S > W || HIT.y + 3 * S < 0 || HIT.y - 3 * S > H; // the whole model is off the screen (it reaches about a unit and a half from its middle; three is allowed)
     if (filmA >= 0.999 || away) lastKey = ''; else if (k !== lastKey) { lastKey = k; draw3d(peak); } // while a film has the whole screen, or the model is off it, the live model is not drawn at all
   }
@@ -4320,7 +4428,7 @@ import * as THREE from './vendor/three.module.min.js';
   }
   function navAside(on) { Array.prototype.forEach.call(document.body.children, function (c) { if (c !== navEl && c !== navEl.previousElementSibling) c.inert = on; }); } // everything but the map and its veil: Tab used to wander onto the bar and the page hidden behind it
   function navOpen(dest) {
-    if (REDUCE || NAV.on || !pin || !window.KP_AIM || (!navEl && !navBuild())) return false;
+    if (REDUCE || window.KP_PAUSED || NAV.on || !pin || !window.KP_AIM || (!navEl && !navBuild())) return false;
     var at = navHere(); navFrom = document.activeElement;
     NAV.on = true; NAV.k = 0; NAV.dest = null; NAV.arrive = 0; NAV.at = at;
     start = at ? navNode[at] : HOME; goal = -1; route = []; explored = []; plannedAt = performance.now(); navRead.textContent = '';
@@ -4352,9 +4460,9 @@ import * as THREE from './vendor/three.module.min.js';
   window.KP_TRIP = function (el) { return !!LAND[el.id] && Math.abs(window.KP_AIM(el) - window.scrollY) > 1.5 * H && navOpen(el.id); };
   window.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-    if ((e.key === 'd' || e.key === 'D') && !NAV.dest && (NAV.on || net.visible)) { DIJ = !DIJ; var g2 = goal; goal = -1; if (g2 >= 0) plan(g2, performance.now()); }
+    if (e.shiftKey && (e.key === 'd' || e.key === 'D') && !NAV.dest && (NAV.on || net.visible)) { DIJ = !DIJ; var g2 = goal; goal = -1; if (g2 >= 0) plan(g2, performance.now()); }
     else if (NAV.on && (e.key === 'Escape' || NAV.dest)) { e.preventDefault(); navClose(!!NAV.dest); }
-    else if (!NAV.on && (e.key === 'm' || e.key === 'M')) navOpen(null);
+    else if (!NAV.on && e.shiftKey && (e.key === 'm' || e.key === 'M')) navOpen(null); // Shift+M and Shift+D: a bare letter fired by accident, while reading or dictating
   });
   if (!REDUCE) (function () { // the bar's Map button holds its place in the page, hidden; it is shown and made to work here, so without JavaScript there is no dead control
     var b = document.querySelector('.bar-map'); if (!b) return;
