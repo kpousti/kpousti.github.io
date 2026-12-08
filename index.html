@@ -124,7 +124,7 @@ h3 { font-family: var(--font-display); font-weight: 500; font-size: 1.12rem; lin
 
 /* Hero */
 .hero {
-  position: relative; min-height: 94vh; padding: calc(var(--bar-h) + 72px) 24px 96px;
+  position: relative; min-height: 100vh; min-height: 100svh; padding: calc(var(--bar-h) + 72px) 24px 96px; /* the whole first screen (it was 94vh): on a tall window the opening film's stage began inside the first screen, in the strip where Kia-bot gives way to a film, so the opening was given up as it began and the corner figure never showed on the home screen */
   display: flex; flex-direction: column; align-items: flex-start; justify-content: center; text-align: left;
  overflow-x: clip; /* the walk-in starts past the screen's right edge: it must not widen the page */ }
 .hero > * { animation: rise 0.5s var(--ease-out) both; }
@@ -636,15 +636,9 @@ html.kb-first .hud { visibility: hidden; }
 }
 </style>
 <script>
-// Play the opening once a day on the live site (every load in previews), and never for visitors who ask for reduced motion.
+// Play the opening on every load (Kia, 2026-12-07: "every time you reload the page"; until then once a day on the live site), and never for visitors who ask for reduced motion.
 (function () {
   var play = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  try {
-    if (play && /(^|\.)kiapousti\.com$|github\.io$/.test(location.hostname)) {
-      var day = new Date().toDateString();
-      if (localStorage.getItem('kp-intro') === day) play = false; else localStorage.setItem('kp-intro', day);
-    }
-  } catch (e) {}
   window.KP_INTRO = play;
   if (play) document.documentElement.className += ' intro';
 })();
@@ -2823,10 +2817,11 @@ safe(function () {
       '  float wob = 1.0 + 0.09 * (fbm(vec2(cos(a), sin(a)) * 2.2 + T * 0.9) - 0.5);', // the rim is not a clean circle
       '  float inside = smoothstep(wob, wob - 0.1, r), depth = smoothstep(0.0, 0.6, r);', // darker toward the middle: it goes somewhere
       '  float e = (0.3 + 0.7 * arms) * (0.3 + f) * (0.35 + 0.65 * depth);',
-      '  vec3 deep = vec3(0.0, 0.05, 0.03), mid = vec3(0.07, 0.72, 0.26), hot = vec3(0.86, 1.0, 0.42);',
+      '  vec3 deep = vec3(0.07, 0.025, 0.0), mid = vec3(0.94, 0.47, 0.17), hot = vec3(1.0, 0.87, 0.55);', // ember, the site's orange (#f0792b), pale gold
       '  vec3 c = mix(deep, mid, smoothstep(0.12, 0.55, e)); c = mix(c, hot, smoothstep(0.5, 0.85, e));',
       '  c += hot * smoothstep(0.14, 0.0, abs(r - wob + 0.06)) * (0.5 + 0.9 * g);', // the bright rim
-      '  float glow = exp(-7.0 * max(r - wob, 0.0)) * 0.5 * (1.0 - inside), on = smoothstep(0.0, 0.15, O);', // light spilling past the rim
+      '  vec2 uv = abs(gl_FragCoord.xy * 2.0 - R) / R;',
+      '  float glow = exp(-8.0 * max(r - wob, 0.0)) * 0.5 * (1.0 - inside) * smoothstep(1.0, 0.7, max(uv.x, uv.y)), on = smoothstep(0.0, 0.15, O);', // light spilling past the rim, gone before the canvas's own edge (it showed as a box round the portal)
       '  float al = clamp(inside + glow, 0.0, 1.0) * on;',
       '  gl_FragColor = vec4(min((c * inside + mid * glow) * on, vec3(al)), al);', // colour never above its own coverage: past it, some browsers draw the rim in odd colours
       '}'].join('\n')), pr = vs && fs && gl.createProgram();
@@ -2884,10 +2879,10 @@ safe(function () {
   }
   function tryAct() {
     var B = window.kbBoard, wide = innerWidth >= 1000, roll = wide && !first ? 800 : 0, now = performance.now(); // from its corner on a computer the board is across the screen: it rolls there first. Otherwise one hop
-    if (first) { // the opening: Kia-bot stands on the home screen until the page is scrolled (Kia, 2026-12-07: "when you scroll he turns into a gold ball and goes down the Monte Carlo"); given up if it is scrolled past
+    if (first) { // the opening: Kia-bot walks in, waves for a moment, then folds into its gold ball and goes down the board by itself (Kia, 2026-12-07: "the whole point of this was for him to wave then turn into a ball to go down that galton board"); a scroll makes it fold at once; given up if it is scrolled past
       if (first.getBoundingClientRect().bottom < 0) { home(); return; }
       clearTimeout(still); still = setTimeout(tryAct, 400);
-      if (!first.go || !first.inAt || now < first.inAt) return; // not scrolled yet, or still coming through the portal
+      if (!first.inAt || now < first.inAt + (first.go ? 0 : 1300)) return; // still walking in, or still waving
     }
     if (acted || ACT || SHOW || REDUCE || !B || !bubble.hidden || (!first && kb.hidden) || kb.classList.contains('away') || document.hidden) return;
     var pk = B.pick(1250 + roll), w = pk && B.where(pk.i); if (!w || w.y < 70 || w.y + 190 * w.r > innerHeight - 10 || w.x < 20 || w.x > innerWidth - 20) return; // the hopper and the bins must both be on screen
