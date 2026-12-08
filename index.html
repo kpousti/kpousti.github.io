@@ -551,6 +551,10 @@ html.kb-first .hud { visibility: hidden; }
 .sname { position: absolute; top: 13vh; width: calc(100% - 540px); pointer-events: none; will-change: transform, opacity; }
 .scene[data-side="left"] .sname { right: 0; text-align: right; }
 .scene[data-side="right"] .sname { left: 0; }
+/* The barrel film in Surf Alert: under the build's name, where the dotted swell is. Its edges fall off into the page, and it is there only while it plays (see "The barrel" in the script). */
+.sname .barrel { position: absolute; left: 0; top: calc(100% + 14px); width: calc(100% + 2vw); aspect-ratio: 16 / 9; object-fit: cover; box-sizing: border-box; border: 1px solid var(--line); border-radius: 8px; opacity: 0; transition: opacity 400ms; pointer-events: none; } /* framed like the cards: the footage has a bright sky, which soft edges only blurred */
+.sname .barrel.on { opacity: 1; }
+@media (max-width: 900px) { .sname.hasclip { position: relative; margin-bottom: calc(70px + 54vw); } .sname .barrel { width: min(100%, 520px); top: calc(100% + 18px); } } /* phones and tablets: the gap under the name is a little deeper here and the film no wider than 520px, so it ends above the card */
 .sname small { display: block; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--accent); margin-bottom: 18px; }
 .sname b { display: block; font-family: var(--font-display); font-weight: 600; font-stretch: 86%; font-size: clamp(3rem, 6.4vw, 6.2rem); line-height: 0.95; letter-spacing: -0.03em; color: var(--bright); text-wrap: balance; }
 .sname span { display: block; margin-top: 20px; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--text-dim); }
@@ -567,7 +571,7 @@ html.kb-first .hud { visibility: hidden; }
 .kb { position: fixed; z-index: 5; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); transition: opacity 380ms var(--ease-out); }
 .kb.away { opacity: 0; visibility: hidden; transition: opacity 180ms, visibility 0s 180ms; }
 .kb-fig { display: block; position: relative; width: 46px; height: 72px; padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 53.64% 100%; transition: opacity 380ms; -webkit-tap-highlight-color: transparent; } /* the script moves and sizes it during the walk, from the point between its feet (the body's centre line is 53.64% across the pictures' shared box) */
-.kb.gone .kb-fig { opacity: 0; transition: opacity 180ms; }
+.kb.gone .kb-fig, .kb.story .kb-fig, .kb.inclip .kb-fig { opacity: 0; transition: opacity 180ms; }
 .kb-fig:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
 .kb-fig img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 180ms; animation: kb-bob 3.4s var(--ease-in-out) infinite; } /* the poses share one box, so the feet stay put when they swap; the pictures bob, the button stays still */
 .kb[data-pose="hero"] .kb-hero, .kb[data-pose="delighted"] .kb-delighted, .kb[data-pose="curious"] .kb-curious, .kb[data-pose="lost"] .kb-lost, .kb[data-pose="walk"] .kb-walk, .kb[data-pose="tuck"] .kb-tuck { opacity: 1; }
@@ -2365,6 +2369,27 @@ safe(function () {
   update();
 });
 
+// ---------- The barrel: in Surf Alert the swell drawn in dots gives way to a short film of a barreling wave with Kia-bot pulling out of it (made in Blender: blender/film_surf_barrel.py; Kia's ask of 2026-12-06).
+// It sits under the build's name, where the dotted swell is, and plays on a loop, without sound, while that scene rests on screen. The film is asked for when the scene comes near. If it cannot be had or will not play
+// (a phone in Low Power Mode refuses), or with reduced motion, the dotted swell simply stays and Kia-bot surfs it as before. While the film shows, Kia-bot is in it, so the corner is empty (class "inclip"). ----------
+safe(function () {
+  var sc = document.querySelector('.scene[data-shape="wave"]'), nm = sc && sc.querySelector('.sname'), kb = document.getElementById('kb');
+  if (!nm || REDUCE || !('IntersectionObserver' in window)) return;
+  var v = document.createElement('video'), ok = false, here = false, late = 0;
+  v.className = 'barrel'; v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none'; v.tabIndex = -1; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+  nm.classList.add('hasclip'); nm.appendChild(v);
+  function sync() { // shown and playing exactly while the scene rests on screen, the film can play, and nothing has paused the page
+    var on = ok && here && !window.KP_PAUSED && !document.hidden;
+    v.classList.toggle('on', on); if (kb) kb.classList.toggle('inclip', on);
+    if (on) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { ok = false; window.KP_BARREL_OK = 0; sync(); }); } else v.pause();
+    clearTimeout(late); if (on) late = setTimeout(function () { window.KP_BARREL = 1; }, 420); else window.KP_BARREL = 0; // the dotted swell goes once the film has faded in over it, and is back the moment the film starts to go
+  }
+  window.kbBarrel = function (h) { if (h !== here) { here = h; sync(); } }; // the 3D scene says when Surf Alert's scene is at rest on screen
+  window.addEventListener('kp-pause', sync); document.addEventListener('visibilitychange', sync);
+  v.addEventListener('loadedmetadata', function () { ok = true; window.KP_BARREL_OK = 1; sync(); }); v.addEventListener('error', function () { ok = false; window.KP_BARREL_OK = 0; sync(); });
+  new IntersectionObserver(function (es, io) { if (!es[0].isIntersecting) return; io.disconnect(); v.poster = 'film/barrel/poster.webp'; v.src = window.innerWidth < 700 ? 'film/barrel/barrel-small.mp4' : 'film/barrel/barrel.mp4'; v.preload = 'auto'; v.load(); }, { rootMargin: '150% 0px' }).observe(sc);
+});
+
 // ---------- Pinned scene: the giant word swaps halfway through ----------
 safe(function () {
   var thru = document.getElementById('thru'), lines = thru && thru.querySelectorAll('.thru-line'), cur = 0;
@@ -2754,7 +2779,7 @@ safe(function () {
   var OUT = null, outT = 0, outDone = {};
   function tryOut() {
     clearTimeout(outT);
-    if (OUT || ACT || SHOW || REDUCE || window.KP_PAUSED || first || kb.hidden || kb.classList.contains('away') || !bubble.hidden || document.hidden) return;
+    if (OUT || ACT || SHOW || REDUCE || window.KP_PAUSED || first || kb.hidden || kb.classList.contains('away') || kb.classList.contains('story') || kb.classList.contains('inclip') || !bubble.hidden || document.hidden) return;
     if (performance.now() - moved < 1000) { outT = setTimeout(tryOut, 500); return; }
     ['kbCity', 'kbSurf'].some(function (name) {
       var A = window[name]; if (outDone[name] || !A || !A.here()) return false;
@@ -2766,6 +2791,8 @@ safe(function () {
   }
   function endOut() { clearTimeout(outT); if (!OUT) return; OUT.A.stop(); OUT = null; kb.classList.remove('gone'); }
   kb.kbOut = function () { return OUT ? 1 : 0; }; // for the checks
+  window.kbGone = function (on) { kb.classList.toggle('story', on); if (on) { hush(); stop(); endAct(); } }; // the thread from the film into the map has Kia-bot in the scene (see "Kia-bot's thread"): the corner is empty meanwhile
+  window.kbWalked = function () { outDone.kbCity = 1; }; // it walked the route on its way down the page: About's own walk is not played as well
   function act(now) {
     var A = ACT; if (!A) return;
     var e = now - A.t0, w = window.kbBoard.where(A.i), x, y, s = 1, f, s1 = clamp(7.9 * w.r, 12, 22) / A.d; // in the board it is 0.8 of the gap between two pegs across
@@ -2802,6 +2829,7 @@ safe(function () {
   }
 
   fig.addEventListener('click', function () {
+    if (kb.classList.contains('story') || kb.classList.contains('inclip')) return; // it is out in the scene (or in Surf Alert's film) and the corner is empty: nothing here to press
     if (OUT) { endOut(); return; } // out in the page: a press brings it home
     if (ACT) { endAct(); return; }
     if (SHOW) { stop(); return; }
@@ -3741,6 +3769,7 @@ import * as THREE from './vendor/three.module.min.js';
     if (A.fold && !REDUCE) vis = FOLD.on; // the pop-up plant is there exactly while its tiles stand in for the city's plate
     else if (!REDUCE && a < 1) { vis = a > 0.5; var u = (1 - a) * 2; k = leaving ? 1.05 * u * u : -7 * u * u * u; }
     if (A === pokeAsm && !A.fold) sc *= 1 - 0.5 * Math.sin(Math.PI * clamp((t - poke) / 1100, 0, 1)); // clicked: its parts spring apart and settle back
+    if (A.name === 'surf' && window.KP_BARREL) vis = false; // Surf Alert's film has faded in over the dotted swell
     A.g.visible = vis;
     if (!vis) return;
     A.g.position.copy(camL).multiplyScalar(k);
@@ -4178,7 +4207,9 @@ import * as THREE from './vendor/three.module.min.js';
       var c = document.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,0.9)'); g.addColorStop(0.55, 'rgba(0,0,0,0.7)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
       kbShade = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false })); kbShade.rotation.x = -Math.PI / 2; kbShade.renderOrder = 5;
     }
-    var S0 = STRIPS[kind]; kbSpr.material.map = S0.tex; kbSpr.material.rotation = 0; kbSpr.material.opacity = 0; kbSpr.material.needsUpdate = true; kbSpr.center.set(S0.ax, S0.ay); kbSpr.scale.set(S0.tall * S0.aspect, S0.tall, 1); parent.add(kbSpr, kbShade); kbSpr.visible = kbShade.visible = true;
+    var S0 = STRIPS[kind]; if (kbSpr.material.map !== S0.tex) { kbSpr.material.map = S0.tex; kbSpr.material.needsUpdate = true; kbSpr.material.opacity = 0; }
+    if (kbSpr.parent !== parent) parent.add(kbSpr, kbShade);
+    kbSpr.material.rotation = 0; kbSpr.center.set(S0.ax, S0.ay); kbSpr.scale.set(S0.tall * S0.aspect, S0.tall, 1); kbSpr.visible = kbShade.visible = true;
   }
   function kbPic(S0, f, left) { S0.tex.repeat.x = (left ? -1 : 1) / S0.n; S0.tex.offset.x = (f + (left ? 1 : 0)) / S0.n; kbSpr.center.x = left ? 1 - S0.ax : S0.ax; } // one picture of the strip, mirrored for travel to the left
   function kbEnd(call) { var k = KB; KB = null; if (kbSpr) kbSpr.visible = kbShade.visible = false; lastKey = ''; if (call && k && k.done) k.done(); }
@@ -4192,18 +4223,72 @@ import * as THREE from './vendor/three.module.min.js';
     return o;
   }
   window.kbCity = {
-    at: kbAt, here: function () { return kbCityHere; }, ready: function () { return kbCityHere && !!pin && !!kbStrip(STRIPS.city); }, on: function () { return !!KB && KB.kind === 'city'; }, stop: function () { kbEnd(false); },
+    at: kbAt, here: function () { return kbCityHere; }, ready: function () { return kbCityHere && !!pin && !ST.out && !!kbStrip(STRIPS.city); }, on: function () { return !!KB && KB.kind === 'city'; }, stop: function () { kbEnd(false); },
     go: function (done) { // a new trip of some length: the search runs, the route lights, and Kia-bot walks it
       var tries = 0, tc = (pHeld || performance.now()) - pOff, c = [0], q; do plan(Math.floor(rnd() * n * n), tc); while (route.length < 8 && ++tries < 16);
       for (q = 1; q < route.length; q++) c.push(c[q - 1] + Math.hypot(nx[route[q]] - nx[route[q - 1]], nz[route[q]] - nz[route[q - 1]]));
-      KB = { kind: 'city', done: done, t0: performance.now(), cum: c, end: 0, left: false }; kbShow('city', trip);
+      KB = { kind: 'city', done: done, t0: performance.now(), cum: c, end: 0, left: false }; kbShow('city', trip); kbSpr.material.opacity = 0;
     }
   };
   window.kbSurf = {
     at: kbAt, here: function () { return kbSurfHere; }, on: function () { return !!KB && KB.kind === 'surf'; }, stop: function () { kbEnd(false); },
-    ready: function () { if (!kbSurfHere || !kbStrip(STRIPS.surf)) return false; var x = kbCrest(kbT, -1.1).x; return x > -1.22 && x < -1.02; }, // a crest is just coming in at the swell's near end
-    go: function (done) { KB = { kind: 'surf', done: done, t0: performance.now(), k: kbCrest(kbT, -1.1).k, end: 0 }; kbShow('surf', kbSurfAsm().g); }
+    ready: function () { if (!kbSurfHere || window.KP_BARREL_OK || !kbSurfAsm().g.visible || !kbStrip(STRIPS.surf)) return false; // where the film of the barrel can play, Kia-bot is in the film and does not surf the dots as well
+      var x = kbCrest(kbT, -1.1).x; return x > -1.22 && x < -1.02; }, // a crest is just coming in at the swell's near end
+    go: function (done) { KB = { kind: 'surf', done: done, t0: performance.now(), k: kbCrest(kbT, -1.1).k, end: 0 }; kbShow('surf', kbSurfAsm().g); kbSpr.material.opacity = 0; }
   };
+  // ----- Kia-bot's thread from the opening film into the map (2026-12-06, night). Kia: "the robot in the beginning, then it evolves to a ball that goes down that galton graph that then transforms to the map".
+  // The film stays as it is (one dark ball among its steel ones cannot be picked out, even enlarged); the page draws Kia-bot's ball itself. Where the film comes back to its wide shot the ball rests on the middle pile
+  // (a picture laid over the film; PILE: that pile's top and a steel ball's width in the film's last pictures, projected from the film's own scene). As the film dissolves into "graphs" it crosses to the node the search
+  // starts from and rides it (ST.ph 1: the sprite, in the scene). When the network settles into the map at "routes" it unrolls there (2), walks the route as it lights (3) and stands at the goal with its arms up (4);
+  // then it goes home to its corner (5). The corner figure is out of the way through this stretch already (the film and the giant words); where the walk outlasts that, the corner stays empty until it is done (kbGone).
+  // Above "routes" the ball is simply there whenever that part of the page is on screen; the unroll and the walk play by the clock each time the page comes down to "routes". None of it with reduced motion or while paused. -----
+  var ST = { ph: 0, t: 0, far: 0, cum: null, cumAt: -1, left: false, out: false, x: 0, y: 0, a: 0, dom: null }, stEl = null, stPic = null;
+  STRIPS.tuck = { url: 'kiabot/tuck.webp', n: 10, ax: 0.5362, ay: 0.2214, tall: 0.52 }; // the fold: its last picture is the ball, 141.5px across in a 232 by 360 picture and centred at these shares of it
+  var PILE = PHONE ? { from: 59, step: 1, pts: [[0.3945, 0.9875, 20.9], [0.3995, 0.9785, 19.1], [0.4067, 0.9573, 17.5], [0.4145, 0.9314, 16.1], [0.4213, 0.908, 14.8], [0.4277, 0.8862, 13.7], [0.4336, 0.8655, 12.8], [0.4392, 0.8457, 11.9], [0.4444, 0.827, 11.1]] }
+                   : { from: 94, step: 2, pts: [[0.4701, 0.9868, 15], [0.4734, 0.9497, 13.5], [0.4765, 0.9153, 12.1], [0.4792, 0.8834, 11]] }; // picture number (from 1), every `step`: x, y as shares of the picture, and a steel ball's width in its pixels
+  function kbStory(real, rTop, ql, lift, draw, cur) {
+    var melt = FILM.cut && rTop > 0 && rTop < H ? FILM.out : 0, words = rTop <= 1 && !cur, city = !!cur && cur.chapter && cur.el.id === 'about';
+    var end = !!FILM.ctx && FILM.a > 0.01 && FILM.at + 1 >= PILE.from; // the film is on its last pictures, the wide shot with the piles
+    var ok = !REDUCE && !window.KP_PAUSED && !KB && !NAV.on && route.length > 1 && (end || melt > 0 || words || city) && !!kbStrip(STRIPS.tuck) && !!kbStrip(STRIPS.city);
+    if (!ok) ST.ph = ST.ph === 5 && city ? 5 : 0; // not in this stretch of the page (or it cannot play): not in the scene
+    else if (ST.ph === 0 && !city) ST.ph = 1; else if (words && ql < 0.44 && ST.ph !== 1) ST.ph = 1; // above "routes" it is the ball on the search's first node
+    if (ST.ph === 1 && ((words && ql >= 0.5) || city)) { ST.ph = 2; ST.t = real; } // the network settles into the map: it unrolls
+    if (ST.ph === 2 && real - ST.t > 520) { ST.ph = 3; ST.t = real; ST.far = 0; ST.left = false; }
+    if (ST.ph === 4 && real - ST.t > 1500) { ST.ph = 5; if (window.kbWalked) window.kbWalked(); } // it has walked the route once: About's own walk is not played again this visit
+    var out = ST.ph > 0 && ST.ph < 5; if (out !== ST.out) { ST.out = out; if (window.kbGone) window.kbGone(out); if (!out && !KB && kbSpr) kbSpr.visible = kbShade.visible = false; lastKey = ''; }
+    // The ball over the film: on the pile as the camera draws back, then across to the first node as the film dissolves.
+    var pic = FILM.at + 1, over = ok && !!FILM.ctx && pic >= PILE.from && (end || melt > 0) && ST.ph <= 1, L = cur ? 0 : lift, nd = 0;
+    if (out || over) { node3(start, L, tmpV); kbQ.copy(tmpV); kbQ.y += 0.393 * STRIPS.tuck.tall * 1.7; tmpV.project(camera); kbQ.project(camera); ST.x = (tmpV.x + 1) / 2 * W; ST.y = (1 - tmpV.y) / 2 * H + gOff; nd = Math.abs(kbQ.y - tmpV.y) / 2 * H; } // the first node on screen, and how wide the ball is drawn there
+    if (over) {
+      if (!stEl) { stEl = document.createElement('div'); stEl.className = 'kb-ball'; stEl.setAttribute('aria-hidden', 'true'); stPic = new Image(); stPic.alt = ''; stPic.src = STRIPS.tuck.url; stEl.appendChild(stPic); document.body.appendChild(stEl); }
+      var fs = Math.max(W / FILM.cv.width, H / FILM.cv.height), zs = melt > 0 ? 1 - 0.06 * FILM.out : 1, pk = clamp((pic - PILE.from) / PILE.step, 0, PILE.pts.length - 1), p0 = PILE.pts[Math.floor(pk)], p1 = PILE.pts[Math.min(PILE.pts.length - 1, Math.floor(pk) + 1)], pf = pk - Math.floor(pk);
+      var sd = mix(p0[2], p1[2], pf) * fs * zs, dd = clamp(sd * 4.2, 34, 60), bx = W / 2 + (mix(p0[0], p1[0], pf) - 0.5) * FILM.cv.width * fs * zs, by = H / 2 + (mix(p0[1], p1[1], pf) - 0.5) * FILM.cv.height * fs * zs - (dd - sd) / 2, mm = smooth(melt); // it rests on the pile: its foot where the top steel ball's foot is
+      bx = mix(bx, ST.x, mm); by = mix(by, ST.y, mm); dd = mix(dd, Math.max(nd, 14), mm);
+      var bo = melt > 0 ? 1 - smooth((melt - 0.5) / 0.4) : Math.min(1, FILM.a * 4), bk = dd / 141.5;
+      stEl.style.width = stEl.style.height = dd.toFixed(1) + 'px'; stPic.style.width = (2320 * bk).toFixed(1) + 'px'; stPic.style.left = (-(2088 + 124.4 - 70.75) * bk).toFixed(1) + 'px'; stPic.style.top = (-(360 - 79.7 - 70.75) * bk).toFixed(1) + 'px';
+      stEl.style.transform = 'translate3d(' + (bx - dd / 2).toFixed(1) + 'px,' + (by - dd / 2).toFixed(1) + 'px,0)'; stEl.style.opacity = bo.toFixed(3); stEl.hidden = false; ST.dom = { x: bx, y: by, d: dd, o: bo };
+    } else if (stEl && !stEl.hidden) { stEl.hidden = true; ST.dom = null; }
+    if (!out) { ST.a = 0; return; }
+    // In the scene: the ball on the node, the unroll, the walk, the arrival.
+    var S0 = ST.ph < 3 ? STRIPS.tuck : STRIPS.city, a = 1, u; kbShow(ST.ph < 3 ? 'tuck' : 'city', ST.ph < 3 ? scene : trip); // as a ball it rides a node of the floating network, which is not part of the street map's group; walking, it is on the map
+    if (ST.ph < 3) {
+      u = ST.ph === 2 ? clamp((real - ST.t) / 520, 0, 1) : 0; kbPic(S0, 9 - Math.min(9, Math.floor(u * 10)), false); kbSpr.center.y = mix(S0.ay, 0, u); // as it unrolls, what stands on the node goes from the ball's middle to its feet
+      kbSpr.scale.multiplyScalar(mix(1.7, 1, u)); // as a ball it is drawn 1.7 times larger, to read among the network's own nodes; unrolled it is the walker's size
+      node3(start, L, kbSpr.position); kbShade.visible = false; a = rTop > 1 ? smooth((melt - 0.5) / 0.4) : 1; // under the film it is not seen; it comes through as the film dissolves
+    } else {
+      if (ST.cumAt !== plannedAt) { ST.cumAt = plannedAt; ST.cum = [0]; for (var q = 1; q < route.length; q++) ST.cum.push(ST.cum[q - 1] + Math.hypot(nx[route[q]] - nx[route[q - 1]], nz[route[q]] - nz[route[q - 1]])); }
+      if (ST.ph === 3) { ST.far = Math.min((real - ST.t) / 3400, smooth(draw)); if (ST.far >= 0.999) { ST.ph = 4; ST.t = real; } } // at a walk, and never ahead of the lit part of the route
+      var al = (ST.ph === 4 ? 1 : ST.far) * (route.length - 1), si = Math.max(0, Math.min(route.length - 2, Math.floor(al))), sf = al - si, far = ST.cum[si] + (ST.cum[si + 1] - ST.cum[si]) * sf;
+      node3(route[si], L, tmpV); node3(route[si + 1], L, kbQ); kbSpr.position.lerpVectors(tmpV, kbQ, sf);
+      tmpV.project(camera); kbQ.project(camera); if (Math.abs(kbQ.x - tmpV.x) > 0.003) ST.left = kbQ.x < tmpV.x;
+      var sdx = camL.x - kbSpr.position.x, sdz = camL.z - kbSpr.position.z, sdl = Math.hypot(sdx, sdz) || 1; kbSpr.position.x += 0.07 * sdx / sdl; kbSpr.position.z += 0.07 * sdz / sdl; kbSpr.position.y += 0.045; // beside the lit line, as in About
+      kbPic(S0, ST.ph === 4 ? S0.loop : Math.floor(far / (S0.stride * S0.tall) * S0.loop) % S0.loop, ST.left && ST.ph === 3);
+      kbShade.position.copy(kbSpr.position); kbShade.position.y -= 0.002; kbShade.scale.setScalar(S0.tall * 0.7); kbShade.visible = L < 0.2;
+      if (ST.ph === 4) a = 1 - smooth((real - ST.t - 1150) / 350);
+    }
+    kbSpr.material.opacity = ST.a = a; kbShade.material.opacity = 0.9 * a;
+  }
+  window.kbStory = { ph: function () { return ST.ph; }, dom: function () { return ST.dom; }, at: function () { if (!ST.out || !kbSpr || !kbSpr.visible) return null; var r = cv.getBoundingClientRect(); tmpV.copy(kbSpr.position).project(camera); return { x: (tmpV.x + 1) / 2 * W + r.left, y: (1 - tmpV.y) / 2 * H + r.top, a: ST.a }; } }; // for the checks
   var pHeld = 0, pOff = 0;
   function frame(now) {
     if (!REDUCE) requestAnimationFrame(frame);
@@ -4266,7 +4351,7 @@ import * as THREE from './vendor/three.module.min.js';
     if (NAV.on) alpha = smooth(NAV.k);
     cv.style.opacity = alpha * (1 - Math.max(smooth((filmO - 0.6) / 0.4), filmR)); // the opening film comes in over the live board, which stays solid until the film is mostly there (two half-clear boards would show through each other); a section's film and the model simply change places
     if (alpha <= 0 && !NAV.on) return;
-    if (!REDUCE && !window.KP_PAUSED && !KB && pointer.active && net.visible && !NAV.dest && !story) pick(now);
+    if (!REDUCE && !window.KP_PAUSED && !KB && !(ST.ph > 1 && ST.ph < 5) && pointer.active && net.visible && !NAV.dest && !story) pick(now);
     if (!REDUCE && !KB && !pointer.active && !NAV.on && !story && now - plannedAt > 10000) plan(Math.floor(rnd() * n * n), now); // touch screens: a new trip every ten seconds (none while Kia-bot is walking one)
     if (builtFor !== plannedAt) buildRoute();
 
@@ -4355,7 +4440,7 @@ import * as THREE from './vendor/three.module.min.js';
     }
     // Where Kia-bot could step out, and its act if it is out (see "Kia-bot out in the page").
     kbT = t; var kbOk = !!cur && m > 0.999 && d > 0.9 && !NAV.on && !story && filmA <= 0 && alpha > 0.5 && HIT.y > 0.14 * H && HIT.y < 0.86 * H, kbA = cur && cur.asm;
-    kbCityHere = kbOk && cur.chapter && cur.el.id === 'about' && net.visible && trip.visible && route.length > 1; kbSurfHere = kbOk && !!kbA && kbA.name === 'surf' && !!kbA.g && kbA.g.visible;
+    kbCityHere = kbOk && cur.chapter && cur.el.id === 'about' && net.visible && trip.visible && route.length > 1; kbSurfHere = kbOk && !!kbA && kbA.name === 'surf' && !!kbA.g; if (window.kbBarrel) window.kbBarrel(kbSurfHere); // (the page's own script shows Surf Alert's film while its scene rests here)
     if (kbc && pin) { // in the city it is the route's marker: it stands at the start while the search spreads, walks the route as it lights, and is glad to arrive
       var kS = STRIPS.city, kx = mix(nx[route[ri]], nx[route[ri + 1]], rf), kz = mix(nz[route[ri]], nz[route[ri + 1]], rf), far = KB.cum[ri] + (KB.cum[ri + 1] - KB.cum[ri]) * rf;
       if (draw >= 1 && !KB.end) KB.end = real;
@@ -4375,12 +4460,13 @@ import * as THREE from './vendor/three.module.min.js';
       kbSpr.material.opacity = clamp((real - KB.t0 - 180) / 300, 0, 1) * (KB.end ? 1 - smooth((real - KB.end - 950) / 350) : 1); kbShade.material.opacity = 0.95 * kbSpr.material.opacity;
       if (!kbSurfHere || (KB.end && real - KB.end > 1300)) kbEnd(true);
     }
+    kbStory(real, r.top, ql, lift, draw, cur);
 
     if (NAV.on) navFrame(now, shown, draw);
     screenNodes.length = 0;
     for (var q = 0; q < n * n; q++) { node3(q, cur ? 0 : lift, tmpV).project(camera); screenNodes.push((tmpV.x + 1) / 2 * W, (1 - tmpV.y) / 2 * H + (ride ? rT - sc : 0)); }
     // Draw only when something on screen changed, so a still page costs nothing.
-    var k = [NAV.on, yaw.toFixed(4), elev.toFixed(4), S | 0, CX | 0, CY | 0, shown, tubeSegs, draw.toFixed(3), risen, W, H, fA, fB, m.toFixed(3), moving ? now : 0, gTick, sS.toFixed(1), !cur || tb > 0 ? spin.toFixed(2) : 0, story ? sp.toFixed(3) : 0, LITE, KB ? real : 0].join(); // spin: the rotor keeps turning even when nothing else moves. LITE: when the page comes to rest the picture is drawn once more, full size and with the fine shadows
+    var k = [NAV.on, yaw.toFixed(4), elev.toFixed(4), S | 0, CX | 0, CY | 0, shown, tubeSegs, draw.toFixed(3), risen, W, H, fA, fB, m.toFixed(3), moving ? now : 0, gTick, sS.toFixed(1), !cur || tb > 0 ? spin.toFixed(2) : 0, story ? sp.toFixed(3) : 0, LITE, KB || ST.out ? real : 0].join(); // spin: the rotor keeps turning even when nothing else moves. LITE: when the page comes to rest the picture is drawn once more, full size and with the fine shadows
     var away = HIT.x + 3 * S < 0 || HIT.x - 3 * S > W || HIT.y + 3 * S < 0 || HIT.y - 3 * S > H; // the whole model is off the screen (it reaches about a unit and a half from its middle; three is allowed)
     if (filmA >= 0.999 || away) lastKey = ''; else if (k !== lastKey) { lastKey = k; draw3d(peak); } // while a film has the whole screen, or the model is off it, the live model is not drawn at all
   }
