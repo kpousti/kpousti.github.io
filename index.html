@@ -1259,7 +1259,7 @@ safe(function () {
 
 // A film plays through by itself. Once a film has taken over most of the screen and the visitor's scrolling comes to rest, the page carries on the way they were going, at the film's own pace:
 // the first film (the fly-through after the home screen) down to the first giant word, or back up to the home screen; a section film down to where a tab click would land its chapter, or back up above the film.
-// It only ever starts where a film has the screen (its top edge less than three tenths of the way down), so the last lines above a film are not pulled away from a reader. It eases up from rest to about
+// Going down it starts once the film has begun (2026-12-07; before, only once a film had most of the screen): the first film as soon as the home screen has moved up a tenth of the screen, a section film once it has nearly half the screen (its top edge 55% of the way down), which leaves the last lines above it to a reader. Going back up, once its top edge is less than three tenths of the way down. It eases up from rest to about
 // two thirds of a screen a second (a little more on phones), and slows over the last tenth of a screen. Any wheel, touch, key or click stops it on that frame; after a scroll it goes on when the visitor stops again, and after a click on a tab, a button or the page it stays stopped.
 // It never starts while a finger is down or the page is still coasting, and never without a recent wheel, touch or key: dragging the scrollbar, a reload part way down or a tab click do not set it off.
 // Once it has landed it waits for the visitor's next move.
@@ -1268,18 +1268,27 @@ safe(function () {
 // at a perfect frame rate. The refresh rate is measured, never assumed to be 60. The film says which picture it is on (KP_PLAY) and the page follows it; KP_PLAY goes the moment the visitor scrolls, touches, clicks or presses a key.
 safe(function () {
   if (REDUCE) return;
-  var lastY = window.scrollY, dir = 1, movedAt = 0, inputAt = -1e9, touching = false, carry = 0; // inputAt starts long ago: a page opened or reloaded inside a film must not move by itself
+  var lastY = window.scrollY, dir = 1, movedAt = 0, inputAt = -1e9, touching = false, carry = 0, wAt = -1e9, wAbs = 0, wPeak = 0, wFall = 0, gDown = true, vel = 0, tickAt = 0; // inputAt starts long ago: a page opened or reloaded inside a film must not move by itself
   function input() { inputAt = performance.now(); carry = 0; window.KP_PLAY = null; }
   function hold() { inputAt = -1e9; carry = 0; window.KP_PLAY = null; } // stops it, and leaves it stopped until the visitor scrolls again
-  ['wheel', 'touchmove'].forEach(function (ev) { window.addEventListener(ev, input, { passive: true }); });
+  window.addEventListener('touchmove', input, { passive: true });
+  // A wheel or a trackpad (Kia, 2026-12-07: "once they start I want them to go through at a normal pace; as of now they only go if I scroll the whole time"). One push of the fingers on a trackpad goes on sending wheel
+  // events for a second or two while the page coasts, each a little smaller than the last. Only a new push is the visitor taking over: one after a pause, one larger than the last, or one the other way.
+  // While a film plays itself the coasting tail of the push that started it is swallowed, or the film stopped the moment it began. (Not passive, so that the tail can be swallowed; it does nothing else.)
+  window.addEventListener('wheel', function (e) {
+    var now = performance.now(), a = Math.abs(e.deltaY), fresh = now - wAt > 140 || a > wAbs * 1.4 + 3;
+    wFall = fresh ? 0 : a <= wAbs ? wFall + 1 : 0; wPeak = fresh ? a : Math.max(wPeak, a); wAt = now; wAbs = a; // wFall: how many events in a row have been no larger than the one before (a coasting tail falls steadily; fingers on the pad do not)
+    if (carry && !fresh && (e.deltaY > 0) === gDown) { if (e.cancelable) e.preventDefault(); inputAt = now; return; }
+    input();
+  }, { passive: false });
   window.addEventListener('keydown', function (e) { if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/.test(e.key)) input(); else hold(); }, { passive: true }); // keys that scroll count as scrolling; Tab and the rest stop it and must not set the page moving under someone using the keyboard
   window.addEventListener('pointerdown', hold, { passive: true }); // a mouse click stops a film that is playing itself (a finger sets it going again when it lifts: its touch events come after this)
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a, button')) hold(); }, true); // a tab, a button or the map: the page goes where that says, and a film must not carry it off on the way
   window.addEventListener('touchstart', function () { touching = true; input(); }, { passive: true });
   ['touchend', 'touchcancel'].forEach(function (ev) { window.addEventListener(ev, function () { touching = false; input(); }, { passive: true }); });
   var gaps = [], seen = 0; // the last thirty gaps between frames: the screen's refresh as this browser gives it to the page
-  function go(to, el) { // el: the film this glide plays
-    var H = window.innerHeight, pace = (window.innerWidth < 700 ? 0.8 : 0.65) * H * (to < window.scrollY ? 1.5 : 1), id = carry = performance.now(), last = id, pos = window.scrollY, v = 0; // px a second; quicker going back up, where there is no film to keep pace with
+  function go(to, el, v0) { // el: the film this glide plays; v0: the speed the page is already moving at, when a film takes over from a coasting push
+    var H = window.innerHeight, pace = (window.innerWidth < 700 ? 0.8 : 0.65) * H * (to < window.scrollY ? 1.5 : 1), id = carry = performance.now(), last = id, pos = window.scrollY, v = Math.min(pace, Math.abs(v0 || 0)), base = v; gDown = to >= pos; // px a second; quicker going back up, where there is no film to keep pace with
     var down = to >= pos, T = gaps.slice().sort(function (a, b) { return a - b; })[gaps.length >> 1] || 1000 / 60, beat = el && window.KP_BEAT ? window.KP_BEAT(el, down, 1000 / T) : null; // the film's stretch of the page and its beat (see KP_BEAT); nothing if its pictures are not there, and then the page glides as it always did
     if (beat && down && to < beat.y1) beat.y1 = to; // the first film ends where "graphs" is pinned; where a phone's toolbars make a screen shorter than 100vh that is a few pixels early, and the film must not carry the page past it
     (function step(now) {
@@ -1291,7 +1300,7 @@ safe(function () {
         beat.x = clamp(beat.x + (down ? 1 : -1) * beat.ppr * Math.max(1, Math.round(dt * 1000 / T)), 0, beat.n - 1); beat.done = down ? beat.x >= beat.n - 1 : beat.x <= 0;
         pos = beat.y0 + beat.x / (beat.n - 1) * (beat.y1 - beat.y0); v = beat.ppr * 1000 / T * (beat.y1 - beat.y0) / (beat.n - 1); window.KP_PLAY = { el: el, x: beat.x };
       } else {
-        var k = Math.min(1, (now - id) / 420); v += (Math.min(pace * k * k * (3 - 2 * k), Math.max(40, d * 4.5)) - v) * Math.min(1, dt * 10); // the page is at rest when this starts: it eases up to its pace over the first 0.4 s, holds it, and slows over the last tenth of a screen
+        var k = Math.min(1, (now - id) / 420); v += (Math.min(base + (pace - base) * k * k * (3 - 2 * k), Math.max(40, d * 4.5)) - v) * Math.min(1, dt * 10); // from rest, or from the speed the page was coasting at, it eases up to its pace over the first 0.4 s, holds it, and slows over the last tenth of a screen
         pos += (left < 0 ? -1 : 1) * Math.min(d, v * dt);
       }
       lastY = Math.round(pos); window.scrollTo(0, pos);
@@ -1301,21 +1310,23 @@ safe(function () {
   (function tick(now) {
     requestAnimationFrame(tick);
     if (now - seen > 1 && now - seen < 100) { gaps.push(now - seen); if (gaps.length > 30) gaps.shift(); } seen = now;
-    var y = window.scrollY;
-    if (y !== lastY) { if (!carry) dir = y > lastY ? 1 : -1; lastY = y; movedAt = now; }
-    if (carry || touching || now - movedAt < 48 || now - inputAt < 48 || now - inputAt > 5000) return;
-    var H = window.innerHeight, fly = document.querySelector('.fly.live'), thru = document.getElementById('thru'), reels = document.querySelectorAll('.reel.live'), to = null, el = null, r, k, tt, sh, nx;
+    var y = window.scrollY, H = window.innerHeight;
+    if (y !== lastY) { if (!carry) { dir = y > lastY ? 1 : -1; vel = 0.5 * vel + 0.5 * (y - lastY) / Math.max(4, now - tickAt) * 1000; } lastY = y; movedAt = now; } else if (now - movedAt > 80) vel = 0;
+    tickAt = now;
+    var coast = now - wAt < 200 && now - movedAt < 48 && wFall >= 8 && wAbs < 0.6 * wPeak && Math.abs(vel) < 0.65 * H && (vel > 0) === (dir > 0); // the page is coasting on a trackpad's last push and is already slower than a film plays: the film takes over from that speed, without the page stopping first
+    if (carry || touching || now - inputAt > 5000 || (!coast && (now - movedAt < 48 || now - inputAt < 48))) return;
+    var fly = document.querySelector('.fly.live'), thru = document.getElementById('thru'), reels = document.querySelectorAll('.reel.live'), to = null, el = null, r, k, tt, sh, nx;
     if (fly && thru) { // the first film: from where the home screen has all but left, to where the giant words are pinned
       r = fly.getBoundingClientRect(); tt = thru.getBoundingClientRect().top;
-      if (r.top < 0.3 * H && tt > 2) to = dir > 0 ? y + tt : (y + r.top - H < 0.2 * H ? 0 : y + r.top - H); // down: the first giant word. Up: the home screen (on a phone its lower half, where the board stands)
+      if (r.top < (dir > 0 ? 0.9 : 0.3) * H && tt > 2) to = dir > 0 ? y + tt : (y + r.top - H < 0.2 * H ? 0 : y + r.top - H); // down: the first giant word. Up: the home screen (on a phone its lower half, where the board stands)
     }
     if (to !== null) el = fly;
     for (k = 0; to === null && k < reels.length; k++) {
       r = reels[k].getBoundingClientRect(); sh = reels[k].firstElementChild.offsetHeight; nx = reels[k].nextElementSibling;
-      if (r.top < 0.3 * H && r.bottom > sh + 2) to = dir > 0 ? (nx && nx.id && window.KP_AIM ? window.KP_AIM(nx) : y + r.bottom - sh + 8) : y + r.top - 0.62 * H; // the film has most of the screen, or is pinned. Down: where a tab click lands the chapter. Up: far enough that the film is off the screen
+      if (r.top < (dir > 0 ? 0.55 : 0.3) * H && r.bottom > sh + 2) to = dir > 0 ? (nx && nx.id && window.KP_AIM ? window.KP_AIM(nx) : y + r.bottom - sh + 8) : y + r.top - 0.62 * H; // the film has most of the screen, or is pinned. Down: where a tab click lands the chapter. Up: far enough that the film is off the screen
       if (to !== null) el = reels[k];
     }
-    if (to !== null) go(Math.round(to), el);
+    if (to !== null) go(Math.round(to), el, coast ? vel : 0);
   })(0);
 });
 
