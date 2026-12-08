@@ -126,7 +126,7 @@ h3 { font-family: var(--font-display); font-weight: 500; font-size: 1.12rem; lin
 .hero {
   position: relative; min-height: 94vh; padding: calc(var(--bar-h) + 72px) 24px 96px;
   display: flex; flex-direction: column; align-items: flex-start; justify-content: center; text-align: left;
-}
+ overflow-x: clip; /* the walk-in starts past the screen's right edge: it must not widen the page */ }
 .hero > * { animation: rise 0.5s var(--ease-out) both; }
 .hero > :nth-child(2) { animation-delay: 0.08s; }
 .hero > :nth-child(3) { animation-delay: 0.16s; }
@@ -571,7 +571,7 @@ html.kb-first .hud { visibility: hidden; }
 .kb { position: fixed; z-index: 5; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); transition: opacity 380ms var(--ease-out); }
 .kb.away { opacity: 0; visibility: hidden; transition: opacity 180ms, visibility 0s 180ms; }
 .kb-fig { display: block; position: relative; width: 46px; height: 72px; padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 53.64% 100%; transition: opacity 380ms; -webkit-tap-highlight-color: transparent; } /* the script moves and sizes it during the walk, from the point between its feet (the body's centre line is 53.64% across the pictures' shared box) */
-.kb.gone .kb-fig, .kb.story .kb-fig, .kb.inclip .kb-fig { opacity: 0; transition: opacity 180ms; }
+.kb.gone .kb-fig, .kb.inclip .kb-fig { opacity: 0; transition: opacity 180ms; }
 .kb-fig:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
 .kb-fig img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 180ms; animation: kb-bob 3.4s var(--ease-in-out) infinite; } /* the poses share one box, so the feet stay put when they swap; the pictures bob, the button stays still */
 .kb[data-pose="hero"] .kb-hero, .kb[data-pose="delighted"] .kb-delighted, .kb[data-pose="curious"] .kb-curious, .kb[data-pose="lost"] .kb-lost, .kb[data-pose="walk"] .kb-walk, .kb[data-pose="tuck"] .kb-tuck { opacity: 1; }
@@ -586,13 +586,33 @@ html.kb-first .hud { visibility: hidden; }
 /* Kia-bot large, where the board will be: the home screen's first picture. Put there by the script; gone once it has folded into its ball. */
 .kb-big { position: absolute; z-index: 2; left: 72vw; top: 50vh; height: min(56vh, 480px); aspect-ratio: 232 / 360; transform: translate(-50%, -50%); pointer-events: none; transition: opacity 300ms; animation: none; } /* animation none: the home screen's own entrance (rise) would slide it in from where its corner is before it is centred */
 .kb-big.out { opacity: 0; }
+/* The portal Kia-bot walks in through (Kia, 2026-12-07): a swirl drawn by a small shader, standing like a doorway a little to the right of where Kia-bot will stand (see "The portal" in the script). The site's own artwork.
+   Everything is measured off the large Kia-bot's own box: the doorway's middle line is just past its right edge (105% across), and whatever is still on the far side of that line is not seen. */
+.kb-portal { position: absolute; z-index: -2; left: 105%; top: 50%; height: 134%; aspect-ratio: 0.62; transform: translate(-50%, -50%); }
+.kb-big.wait > img { opacity: 0; } /* the standing picture waits until it has walked in */
+.kb-in { position: absolute; inset: 0; clip-path: inset(-30% -5% -30% -200%); }
+.kb-in { opacity: 0; }
+.kb-big.walk .kb-in { opacity: 1; }
+.kb-in > span { position: absolute; inset: 0; transform-origin: 50% 100%; transform: translateX(105%) scale(0.86); } /* the walker's box: it starts wholly past the line, a little smaller (further away) */
+.kb-big.walk .kb-in > span { animation: kb-enter 2040ms linear both; } /* nearly seven steps at the walk's own stride, so the planted foot does not slide */
+@keyframes kb-enter { to { transform: none; } }
+.kb-in > span > span { position: absolute; inset: 0; overflow: hidden; transform: scaleX(-1); transform-origin: 53.64% 50%; } /* walking left: the walk's pictures mirrored about the body's centre line */
+.kb-in img { position: absolute; inset: 0 auto auto 0; width: 1200%; max-width: none; height: 100%; }
+.kb-big.walk .kb-in img { animation: kb-step 0.3s steps(12) infinite; }
+.kb-big.thru > img { animation: kb-hop 320ms var(--ease-out), kb-bob 3.4s var(--ease-in-out) 320ms infinite; } /* it turns to face you with a small hop */
+@keyframes kb-hop { 0% { transform: scale(0.97); } 45% { transform: translateY(-4%); } }
 .kb-big > img { position: absolute; inset: 0; width: 100%; height: 100%; animation: kb-bob 3.4s var(--ease-in-out) infinite; }
 .kb-big.fold > img { opacity: 0; }
 .kb-big.fold .kb-tuck { opacity: 1; }
 .kb-big .kb-tuck img { position: absolute; height: 100%; }
-@media (min-width: 1000px) and (max-width: 1199px) { .kb-big { left: 78vw; height: min(44vh, 340px); } } /* a narrow computer window: smaller and further right, to stay at least 40 px clear of the headline */
+@media (min-width: 1000px) and (max-width: 1199px) { .kb-big { left: 78vw; height: min(44vh, 340px); } }
+@media (min-width: 780px) and (max-width: 999px) { .kb-big { left: calc(100vw - 205px); top: 330px; height: 240px; } } /* a narrower window: beside the words, with room to its right for the portal */ /* a narrow computer window: smaller and further right, to stay at least 40 px clear of the headline */
 .kb-ball { position: fixed; left: 0; top: 0; z-index: 5; overflow: hidden; border-radius: 50%; pointer-events: none; } /* Kia-bot as a ball, moved by the script: the tuck's last picture, cut to the ball */
-.kb-ball img { position: absolute; max-width: none; }
+.kb-ball img { position: absolute; max-width: none; transition: opacity 350ms; }
+/* ...and the ball turns to gold (Kia, 2026-12-07): the folded Kia-bot fades off a polished gold ball, lit from the upper left with light coming back up from below */
+.kb-ball { background: radial-gradient(circle at 36% 30%, #fffbe3 0, #fbe08a 9%, #e9b23c 30%, #b57a16 58%, #6b430a 82%, #2e1b04 100%); }
+.kb-ball::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 68% 78%, rgba(255, 214, 130, 0.5) 0, rgba(255, 214, 130, 0) 36%); }
+.kb-ball.gold img { opacity: 0; }
 .kb[data-pose="walk"] .kb-walk img { animation: kb-step var(--kb-cycle, 0.4s) steps(12) infinite; }
 @keyframes kb-step { to { transform: translateX(-100%); } }
 .kb-night, .kb-net { position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity 600ms; }
@@ -630,12 +650,14 @@ html.kb-first .hud { visibility: hidden; }
 })();
 // The home screen's two models are asked for now, with the page, and picked up by the 3D code when it runs (a preload link would do, but Safari then fetches each file twice).
 try { window.KP_PRE = { galton: fetch('./models/galton.bin'), city: fetch('./models/city.bin') }; } catch (e) {}
-// A reload or the Back button comes back to the same place. The page puts itself back, once every section has its full length (the browser does it earlier, on a shorter page, and lands a screen or two away).
+// The Back button comes back to the same place: the page puts itself back, once every section has its full length (the browser does it earlier, on a shorter page, and lands a screen or two away).
+// A reload starts at the top, with the opening (Kia, 2026-12-07: "every time you reload the page, as the starter animation"); until then a reload came back to the same place too.
 window.KP_BACK = 0;
 try {
   var kpNav = performance.getEntriesByType('navigation')[0];
-  window.KP_BACK = kpNav && /reload|back_forward/.test(kpNav.type) ? +sessionStorage.getItem('kp-y') || 0 : 0;
+  window.KP_BACK = kpNav && kpNav.type === 'back_forward' ? +sessionStorage.getItem('kp-y') || 0 : 0;
   history.scrollRestoration = 'manual';
+  if (kpNav && kpNav.type === 'reload' && location.hash) history.replaceState(null, '', location.pathname + location.search); // or the reload would open at the chapter named in the address
   window.addEventListener('pagehide', function () { try { sessionStorage.setItem('kp-y', Math.round(window.scrollY)); } catch (e) {} });
   if (window.KP_BACK) {
     if (location.hash) history.replaceState(null, '', location.pathname + location.search); // or the browser would go to the chapter named in the address instead
@@ -2760,10 +2782,66 @@ safe(function () {
   // The home screen opens on Kia-bot (Kia, 2026-12-06: "start with the kia-bot, then it turns into a ball, and from there it goes down the galton board"):
   // it stands large where the board will be and the board waits unseen. When it is in view and the page is still, it folds, the board fades in, and the act goes on as below, ending with the small one unrolling in its corner.
   var first = null;
-  if (!REDUCE && window.scrollY < 40 && !(window.KP_BACK >= 40) && window.innerWidth >= 1000) { // computers only (Kia's choice, 2026-12-06): on a phone the model is under the first screen, so the page opened on words alone and no Kia-bot. There the board shows as before and Kia-bot stands in its corner from the start
-    first = document.createElement('div'); first.className = 'kb-big out'; first.setAttribute('aria-hidden', 'true'); first.born = 0; // out: unseen until its picture has loaded, then it fades in
-    first.innerHTML = '<img src="kiabot/big.webp" alt="" decoding="async" onload="this.parentNode.classList.remove(\'out\')"><span class="kb-tuck"><img src="kiabot/tuck.webp" alt="" decoding="async"></span>';
-    document.querySelector('.hero').appendChild(first); document.documentElement.classList.add('kb-first');
+  if (!REDUCE && window.scrollY < 40 && !(window.KP_BACK >= 40) && window.innerWidth >= 780) { // not on phones (Kia's choice, 2026-12-06): there the first screen is all words. From 780 px to 999 (the app's own browser pane, a tablet) Kia-bot comes in beside the words, smaller, and the board, which is further down the page there, is not held back
+    first = document.createElement('div'); first.className = 'kb-big out wait'; first.setAttribute('aria-hidden', 'true'); first.inAt = 0; // out: unseen until its pictures have loaded; wait: the standing picture comes once it has walked in
+    first.innerHTML = '<img src="kiabot/big.webp" alt="" decoding="async">' +
+      '<span class="kb-in"><span><span><img src="kiabot/walk.webp" alt="" decoding="async"></span></span></span><span class="kb-tuck"><img src="kiabot/tuck.webp" alt="" decoding="async"></span>';
+    first.wide = window.innerWidth >= 1000; document.querySelector('.hero').appendChild(first); if (first.wide) document.documentElement.classList.add('kb-first');
+    var pics = [first.firstChild, first.querySelector('.kb-in img')], left = pics.length, enter = function () { // both pictures are in: the portal opens, once the tab is being looked at
+      var f = first; if (!f || f.inAt) return;
+      if (document.hidden) { document.addEventListener('visibilitychange', enter, { once: true }); return; }
+      f.inAt = Infinity; f.classList.remove('out');
+      portal(f, function (ok) {
+        if (first !== f) return;
+        if (!ok) { f.classList.remove('wait'); f.inAt = performance.now() + 300; return; } // no portal to walk through: it is simply there
+        f.classList.add('walk');
+        setTimeout(function () { if (first !== f) return; f.classList.remove('wait', 'walk'); f.classList.add('thru'); f.inAt = performance.now() + 300; }, 2040);
+      });
+    };
+    pics.forEach(function (im) { var got = function () { im.onload = null; if (!--left) setTimeout(enter, 250); }; if (im.complete && im.naturalWidth) got(); else { im.onload = got; im.onerror = function () { home(); }; } });
+  }
+  // ----- The portal (Kia, 2026-12-07: the home screen starts with Kia-bot walking in through a portal). A swirl drawn by a small shader
+  // on its own canvas inside the large Kia-bot's box: it opens (0.6 s), says when Kia-bot may walk in, stays while it does, and closes behind it; then the canvas and its drawing context are given back.
+  // Where WebGL cannot be had Kia-bot simply fades in. Drawn for this site: nobody else's artwork. -----
+  function portal(host, through) { // through(true) when Kia-bot may start walking in; through(false) where there can be no portal
+    var c = document.createElement('canvas'), gl = null, told = false; c.className = 'kb-portal'; c.setAttribute('aria-hidden', 'true');
+    try { gl = c.getContext('webgl', { antialias: false }); } catch (e) {}
+    function sh(type, src) { var o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return gl.getShaderParameter(o, gl.COMPILE_STATUS) ? o : null; }
+    var vs = gl && sh(gl.VERTEX_SHADER, 'attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }'), fs = gl && sh(gl.FRAGMENT_SHADER, [
+      '#ifdef GL_FRAGMENT_PRECISION_HIGH', 'precision highp float;', '#else', 'precision mediump float;', '#endif',
+      'uniform vec2 R; uniform float T; uniform float O;', // the canvas in pixels, seconds, how far open
+      'float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
+      'float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y); }',
+      'float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * n(p); p = p * 2.03 + 17.0; a *= 0.5; } return s; }',
+      'void main() {',
+      '  vec2 p = (gl_FragCoord.xy * 2.0 - R) / R.y; p.x *= 1.65;', // much narrower than tall: a doorway seen from the side
+      '  float r = length(p) / (0.76 * max(O, 0.001)), a = atan(p.y, p.x);',
+      '  float sw = a + 2.4 / (r + 0.25) - T * 2.4;', // the swirl: wound tighter toward the middle, and turning
+      '  vec2 q = vec2(cos(sw), sin(sw)) * (0.8 + r * 2.4);', // the swirl as a point on a circle, so the noise has no seam
+      '  float f = fbm(q * 1.5 + T * 0.3), g = fbm(q * 3.1 - T * 0.45);',
+      '  float arms = 0.5 + 0.5 * sin(sw * 3.0 + f * 6.0);', // three bright arms winding in
+      '  float wob = 1.0 + 0.09 * (fbm(vec2(cos(a), sin(a)) * 2.2 + T * 0.9) - 0.5);', // the rim is not a clean circle
+      '  float inside = smoothstep(wob, wob - 0.1, r), depth = smoothstep(0.0, 0.6, r);', // darker toward the middle: it goes somewhere
+      '  float e = (0.3 + 0.7 * arms) * (0.3 + f) * (0.35 + 0.65 * depth);',
+      '  vec3 deep = vec3(0.0, 0.05, 0.03), mid = vec3(0.07, 0.72, 0.26), hot = vec3(0.86, 1.0, 0.42);',
+      '  vec3 c = mix(deep, mid, smoothstep(0.12, 0.55, e)); c = mix(c, hot, smoothstep(0.5, 0.85, e));',
+      '  c += hot * smoothstep(0.14, 0.0, abs(r - wob + 0.06)) * (0.5 + 0.9 * g);', // the bright rim
+      '  float glow = exp(-7.0 * max(r - wob, 0.0)) * 0.5 * (1.0 - inside), on = smoothstep(0.0, 0.15, O);', // light spilling past the rim
+      '  float al = clamp(inside + glow, 0.0, 1.0) * on;',
+      '  gl_FragColor = vec4(min((c * inside + mid * glow) * on, vec3(al)), al);', // colour never above its own coverage: past it, some browsers draw the rim in odd colours
+      '}'].join('\n')), pr = vs && fs && gl.createProgram();
+    if (pr) { gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) pr = null; }
+    if (!pr) { through(false); return; } // no WebGL: no portal
+    host.appendChild(c); var dpr = Math.min(window.devicePixelRatio || 1, 1.5), pw = Math.round(c.clientWidth * dpr) || 400, ph = Math.round(c.clientHeight * dpr) || 640; c.width = pw; c.height = ph; gl.viewport(0, 0, pw, ph);
+    gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    var loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform2f(gl.getUniformLocation(pr, 'R'), pw, ph); var uT = gl.getUniformLocation(pr, 'T'), uO = gl.getUniformLocation(pr, 'O'), t0 = performance.now();
+    (function draw(now) {
+      var t = (now - t0) / 1000, u = t / 0.6 - 1, o = t < 0.6 ? 1 + 2.70158 * u * u * u + 1.70158 * u * u : t < 2.7 ? 1 : 1 - Math.pow((t - 2.7) / 0.45, 2); // opens a little past its size and settles; stays while Kia-bot walks in; closes faster and faster
+      if (!told && t > 0.5) { told = true; through(true); }
+      if (t >= 3.15 || !c.isConnected) { c.remove(); var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); return; }
+      gl.uniform1f(uT, t); gl.uniform1f(uO, Math.max(o, 0)); gl.drawArrays(gl.TRIANGLES, 0, 3); requestAnimationFrame(draw);
+    })(t0);
   }
   function unveil() { var h = document.documentElement; if (!h.classList.contains('kb-first')) return; h.classList.add('kb-meet'); h.classList.remove('kb-first'); setTimeout(function () { h.classList.remove('kb-meet'); }, 700); } // the board fades in
   function home() { // the opening is over or given up: the board shows, the large Kia-bot goes, the small one stands in its corner
@@ -2771,7 +2849,7 @@ safe(function () {
     if (first) { var f = first; first = null; f.classList.add('out'); setTimeout(function () { f.remove(); }, 400); }
     if (document.readyState === 'complete') kb.hidden = false;
   }
-  function fold(n) { tuckPic.style.transform = 'translateX(' + (-10 * n) + '%)'; if (first) first.lastChild.firstChild.style.transform = tuckPic.style.transform; }
+  function fold(n) { tuckPic.style.transform = 'translateX(' + (-10 * n) + '%)'; if (first) first.querySelector('.kb-tuck img').style.transform = tuckPic.style.transform; }
   function endAct() { endOut(); if (!ACT) return; ACT = null; ball.hidden = true; fold(0); pose('hero'); home(); }
   // ----- Two acts out in the page (2026-12-06): Kia-bot walks the route that A* has just found in About's city (window.kbCity), and surfs the swell in Surf Alert (window.kbSurf). The 3D scene draws it there.
   // Each plays once a visit, by itself, when its scene is on screen and the page has been still for a moment. The corner is empty while it is out, so there is one Kia-bot at all times; a scroll, a press,
@@ -2779,7 +2857,7 @@ safe(function () {
   var OUT = null, outT = 0, outDone = {};
   function tryOut() {
     clearTimeout(outT);
-    if (OUT || ACT || SHOW || REDUCE || window.KP_PAUSED || first || kb.hidden || kb.classList.contains('away') || kb.classList.contains('story') || kb.classList.contains('inclip') || !bubble.hidden || document.hidden) return;
+    if (OUT || ACT || SHOW || REDUCE || window.KP_PAUSED || first || kb.hidden || kb.classList.contains('away') || kb.classList.contains('inclip') || !bubble.hidden || document.hidden) return;
     if (performance.now() - moved < 1000) { outT = setTimeout(tryOut, 500); return; }
     ['kbCity', 'kbSurf'].some(function (name) {
       var A = window[name]; if (outDone[name] || !A || !A.here()) return false;
@@ -2791,29 +2869,25 @@ safe(function () {
   }
   function endOut() { clearTimeout(outT); if (!OUT) return; OUT.A.stop(); OUT = null; kb.classList.remove('gone'); }
   kb.kbOut = function () { return OUT ? 1 : 0; }; // for the checks
-  window.kbGone = function (on) { kb.classList.toggle('story', on); if (on) { hush(); stop(); endAct(); } }; // the thread from the film into the map has Kia-bot in the scene (see "Kia-bot's thread"): the corner is empty meanwhile
-  window.kbWalked = function () { outDone.kbCity = 1; }; // it walked the route on its way down the page: About's own walk is not played as well
   function act(now) {
     var A = ACT; if (!A) return;
-    var e = now - A.t0, w = window.kbBoard.where(A.i), x, y, s = 1, f, s1 = clamp(7.9 * w.r, 12, 22) / A.d; // in the board it is 0.8 of the gap between two pegs across
+    var e = now - A.t0, w = window.kbBoard.where(A.i), x, y, s = 1, f, s1 = clamp(11 * w.r, 16, 28) / A.d; // in the board it is a little wider than the gap between two pegs: gold, and plainly the one to follow
     if (!w.live) { endAct(); return; }
     requestAnimationFrame(act);
     if (A.back) { f = (now - A.back) / 450; if (f >= 1) endAct(); else fold(9 - Math.floor(f * 10)); return; } // unrolling, at home
     if (e < 450) { fold(Math.floor(e / 45)); return; } // folding
-    if (ball.hidden) { ball.hidden = false; pose('ball'); if (first) { first.remove(); first = null; } } // from here it is the ball: there is only ever one Kia-bot
+    if (ball.hidden) { ball.hidden = false; ball.classList.remove('gold'); void ball.offsetWidth; ball.classList.add('gold'); pose('ball'); if (first) { first.remove(); first = null; } } // from here it is the ball, turning to gold: there is only ever one Kia-bot
     if (e < 450 + A.roll) { f = (e - 450) / A.roll; f = f * f * (3 - 2 * f); x = A.x + (A.xr - A.x) * f; y = A.y; } // rolling along the bottom
     else if (e < 1100 + A.roll) { f = (e - 450 - A.roll) / 650; x = A.xr + (w.x - A.xr) * f; y = A.y + (w.y - A.y) * f - (60 + 0.25 * Math.abs(w.y - A.y)) * Math.sin(Math.PI * f); s = 1 + (s1 - 1) * f * f; } // the hop into the hopper
     else { x = w.x; y = w.y; s = s1; if (w.rest && now - (A.rest = A.rest || now) > 400) { A.back = now; ball.hidden = true; pose('tuck'); fold(9); kb.hidden = false; return; } } // riding its ball down, a moment in the bin, then home
-    A.turn += (x - A.px) / (Math.PI * A.d * s) * 360; A.px = x; // it turns as far as it travels sideways
-    ball.style.transform = 'translate(' + (x - A.d / 2).toFixed(1) + 'px,' + (y - A.d / 2).toFixed(1) + 'px) rotate(' + A.turn.toFixed(0) + 'deg) scale(' + s.toFixed(3) + ')';
+    ball.style.transform = 'translate(' + (x - A.d / 2).toFixed(1) + 'px,' + (y - A.d / 2).toFixed(1) + 'px) scale(' + s.toFixed(3) + ')'; // no turning: a polished ball's light stays where the light is
   }
   function tryAct() {
     var B = window.kbBoard, wide = innerWidth >= 1000, roll = wide && !first ? 800 : 0, now = performance.now(); // from its corner on a computer the board is across the screen: it rolls there first. Otherwise one hop
-    if (first) { // the opening: wait until it has been seen for a moment; give up if it is scrolled past, or if nothing can start within nine seconds of it being in view
-      var fr = first.getBoundingClientRect(), seen = fr.bottom > 80 && fr.top < innerHeight - 80; if (seen && !first.born) first.born = now;
-      if (fr.bottom < 0 || (first.born && now - first.born > 9000)) { home(); return; }
+    if (first) { // the opening: Kia-bot stands on the home screen until the page is scrolled (Kia, 2026-12-07: "when you scroll he turns into a gold ball and goes down the Monte Carlo"); given up if it is scrolled past
+      if (first.getBoundingClientRect().bottom < 0) { home(); return; }
       clearTimeout(still); still = setTimeout(tryAct, 400);
-      if (!seen || now - first.born < 1500 || now - moved < 900 || !first.firstChild.naturalWidth) return;
+      if (!first.go || !first.inAt || now < first.inAt) return; // not scrolled yet, or still coming through the portal
     }
     if (acted || ACT || SHOW || REDUCE || !B || !bubble.hidden || (!first && kb.hidden) || kb.classList.contains('away') || document.hidden) return;
     var pk = B.pick(1250 + roll), w = pk && B.where(pk.i); if (!w || w.y < 70 || w.y + 190 * w.r > innerHeight - 10 || w.x < 20 || w.x > innerWidth - 20) return; // the hopper and the bins must both be on screen
@@ -2823,13 +2897,13 @@ safe(function () {
     var r = (first || fig).getBoundingClientRect(), d = 0.393 * r.height, k = d / 141.5, x0 = r.left + r.width * WALK.mid, y0 = r.bottom - 0.2214 * r.height; // the ball in the tuck's last picture: 141.5 px across in a 232 x 360 box, centred 79.7 px above the box's foot
     ball.style.width = ball.style.height = d + 'px'; ballPic.style.width = 2320 * k + 'px'; ballPic.style.left = -(2088 + 124.4 - 70.75) * k + 'px'; ballPic.style.top = -(360 - 79.7 - 70.75) * k + 'px';
     var hud = document.querySelector('.hud').getBoundingClientRect(), mid = hud.left + hud.width / 2; // the readout is centred under the board
-    ACT = { i: pk.i, t0: now, x: x0, y: y0, xr: roll ? mid - 255 * (mid > x0 ? 1 : -1) : x0, roll: roll, d: d, px: x0, turn: 0, sy: window.scrollY }; // from its corner it rolls to a spot between the text and the board, so its hop crosses neither the text nor the readout
+    ACT = { i: pk.i, t0: now, x: x0, y: y0, xr: roll ? mid - 255 * (mid > x0 ? 1 : -1) : x0, roll: roll, d: d, open: !!first, sy: window.scrollY }; // from its corner it rolls to a spot between the text and the board, so its hop crosses neither the text nor the readout
     if (first) { first.classList.add('fold'); unveil(); } else pose('tuck'); // the board fades in as the large one folds
     fold(0); requestAnimationFrame(act);
   }
 
   fig.addEventListener('click', function () {
-    if (kb.classList.contains('story') || kb.classList.contains('inclip')) return; // it is out in the scene (or in Surf Alert's film) and the corner is empty: nothing here to press
+    if (kb.classList.contains('inclip')) return; // it is in Surf Alert's film and the corner is empty: nothing here to press
     if (OUT) { endOut(); return; } // out in the page: a press brings it home
     if (ACT) { endAct(); return; }
     if (SHOW) { stop(); return; }
@@ -2838,8 +2912,8 @@ safe(function () {
     if (presses % 10 === 4 && !REDUCE && !window.KP_PAUSED && walkPic.naturalWidth && play()) return; // the walk: often enough to be found, not so often that it gets in the way of the facts. With reduced motion on there is none: it tells the next fact instead
     tell(fact());
   });
-  window.addEventListener('scroll', function () { if (!bubble.hidden && Math.abs(window.scrollY - saidAt) > innerHeight / 3) hush(); if (SHOW && Math.abs(window.scrollY - SHOW.y) > 8) stop(); if (ACT && Math.abs(window.scrollY - ACT.sy) > 8) endAct(); if (OUT && Math.abs(window.scrollY - OUT.sy) > 8) endOut(); moved = performance.now(); if (!first) { clearTimeout(still); still = setTimeout(tryAct, 1200); } clearTimeout(outT); outT = setTimeout(tryOut, 1300); }, { passive: true }); // scrolling on closes the fact and ends the walk or the ball act; once the page is still again, the act may play
-  window.addEventListener('resize', function () { stop(); endAct(); if (first && innerWidth < 1000) home(); });
+  window.addEventListener('scroll', function () { if (!bubble.hidden && Math.abs(window.scrollY - saidAt) > innerHeight / 3) hush(); if (SHOW && Math.abs(window.scrollY - SHOW.y) > 8) stop(); if (first && window.scrollY > 2 && !first.go) { first.go = 1; tryAct(); } if (ACT && !ACT.open && Math.abs(window.scrollY - ACT.sy) > 8) endAct(); if (OUT && Math.abs(window.scrollY - OUT.sy) > 8) endOut(); moved = performance.now(); if (!first) { clearTimeout(still); still = setTimeout(tryAct, 1200); } clearTimeout(outT); outT = setTimeout(tryOut, 1300); }, { passive: true }); // scrolling on closes the fact and ends the walk or the ball act; once the page is still again, the act may play
+  window.addEventListener('resize', function () { stop(); endAct(); if (first && (innerWidth < 780 || (innerWidth >= 1000) !== first.wide)) home(); });
   window.addEventListener('kp-pause', function () { if (window.KP_PAUSED) { stop(); endAct(); home(); } else { clearTimeout(outT); outT = setTimeout(tryOut, 1200); } }); // Pause: the walk or the ball's ride ends, and the opening is given up // a window made narrow while the large Kia-bot is up: the opening is for wide windows only
   document.addEventListener('visibilitychange', function () { if (document.hidden) { stop(); endAct(); } }); // a tab put away: the walk and its sound end
   document.addEventListener('pointerdown', function (e) { if (!kb.contains(e.target)) { hush(); stop(); endAct(); } });
@@ -4207,9 +4281,7 @@ import * as THREE from './vendor/three.module.min.js';
       var c = document.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,0.9)'); g.addColorStop(0.55, 'rgba(0,0,0,0.7)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
       kbShade = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false })); kbShade.rotation.x = -Math.PI / 2; kbShade.renderOrder = 5;
     }
-    var S0 = STRIPS[kind]; if (kbSpr.material.map !== S0.tex) { kbSpr.material.map = S0.tex; kbSpr.material.needsUpdate = true; kbSpr.material.opacity = 0; }
-    if (kbSpr.parent !== parent) parent.add(kbSpr, kbShade);
-    kbSpr.material.rotation = 0; kbSpr.center.set(S0.ax, S0.ay); kbSpr.scale.set(S0.tall * S0.aspect, S0.tall, 1); kbSpr.visible = kbShade.visible = true;
+    var S0 = STRIPS[kind]; kbSpr.material.map = S0.tex; kbSpr.material.rotation = 0; kbSpr.material.opacity = 0; kbSpr.material.needsUpdate = true; kbSpr.center.set(S0.ax, S0.ay); kbSpr.scale.set(S0.tall * S0.aspect, S0.tall, 1); parent.add(kbSpr, kbShade); kbSpr.visible = kbShade.visible = true;
   }
   function kbPic(S0, f, left) { S0.tex.repeat.x = (left ? -1 : 1) / S0.n; S0.tex.offset.x = (f + (left ? 1 : 0)) / S0.n; kbSpr.center.x = left ? 1 - S0.ax : S0.ax; } // one picture of the strip, mirrored for travel to the left
   function kbEnd(call) { var k = KB; KB = null; if (kbSpr) kbSpr.visible = kbShade.visible = false; lastKey = ''; if (call && k && k.done) k.done(); }
@@ -4223,72 +4295,19 @@ import * as THREE from './vendor/three.module.min.js';
     return o;
   }
   window.kbCity = {
-    at: kbAt, here: function () { return kbCityHere; }, ready: function () { return kbCityHere && !!pin && !ST.out && !!kbStrip(STRIPS.city); }, on: function () { return !!KB && KB.kind === 'city'; }, stop: function () { kbEnd(false); },
+    at: kbAt, here: function () { return kbCityHere; }, ready: function () { return kbCityHere && !!pin && !!kbStrip(STRIPS.city); }, on: function () { return !!KB && KB.kind === 'city'; }, stop: function () { kbEnd(false); },
     go: function (done) { // a new trip of some length: the search runs, the route lights, and Kia-bot walks it
       var tries = 0, tc = (pHeld || performance.now()) - pOff, c = [0], q; do plan(Math.floor(rnd() * n * n), tc); while (route.length < 8 && ++tries < 16);
       for (q = 1; q < route.length; q++) c.push(c[q - 1] + Math.hypot(nx[route[q]] - nx[route[q - 1]], nz[route[q]] - nz[route[q - 1]]));
-      KB = { kind: 'city', done: done, t0: performance.now(), cum: c, end: 0, left: false }; kbShow('city', trip); kbSpr.material.opacity = 0;
+      KB = { kind: 'city', done: done, t0: performance.now(), cum: c, end: 0, left: false }; kbShow('city', trip);
     }
   };
   window.kbSurf = {
     at: kbAt, here: function () { return kbSurfHere; }, on: function () { return !!KB && KB.kind === 'surf'; }, stop: function () { kbEnd(false); },
     ready: function () { if (!kbSurfHere || window.KP_BARREL_OK || !kbSurfAsm().g.visible || !kbStrip(STRIPS.surf)) return false; // where the film of the barrel can play, Kia-bot is in the film and does not surf the dots as well
       var x = kbCrest(kbT, -1.1).x; return x > -1.22 && x < -1.02; }, // a crest is just coming in at the swell's near end
-    go: function (done) { KB = { kind: 'surf', done: done, t0: performance.now(), k: kbCrest(kbT, -1.1).k, end: 0 }; kbShow('surf', kbSurfAsm().g); kbSpr.material.opacity = 0; }
+    go: function (done) { KB = { kind: 'surf', done: done, t0: performance.now(), k: kbCrest(kbT, -1.1).k, end: 0 }; kbShow('surf', kbSurfAsm().g); }
   };
-  // ----- Kia-bot's thread from the opening film into the map (2026-12-06, night). Kia: "the robot in the beginning, then it evolves to a ball that goes down that galton graph that then transforms to the map".
-  // The film stays as it is (one dark ball among its steel ones cannot be picked out, even enlarged); the page draws Kia-bot's ball itself. Where the film comes back to its wide shot the ball rests on the middle pile
-  // (a picture laid over the film; PILE: that pile's top and a steel ball's width in the film's last pictures, projected from the film's own scene). As the film dissolves into "graphs" it crosses to the node the search
-  // starts from and rides it (ST.ph 1: the sprite, in the scene). When the network settles into the map at "routes" it unrolls there (2), walks the route as it lights (3) and stands at the goal with its arms up (4);
-  // then it goes home to its corner (5). The corner figure is out of the way through this stretch already (the film and the giant words); where the walk outlasts that, the corner stays empty until it is done (kbGone).
-  // Above "routes" the ball is simply there whenever that part of the page is on screen; the unroll and the walk play by the clock each time the page comes down to "routes". None of it with reduced motion or while paused. -----
-  var ST = { ph: 0, t: 0, far: 0, cum: null, cumAt: -1, left: false, out: false, x: 0, y: 0, a: 0, dom: null }, stEl = null, stPic = null;
-  STRIPS.tuck = { url: 'kiabot/tuck.webp', n: 10, ax: 0.5362, ay: 0.2214, tall: 0.52 }; // the fold: its last picture is the ball, 141.5px across in a 232 by 360 picture and centred at these shares of it
-  var PILE = PHONE ? { from: 59, step: 1, pts: [[0.3945, 0.9875, 20.9], [0.3995, 0.9785, 19.1], [0.4067, 0.9573, 17.5], [0.4145, 0.9314, 16.1], [0.4213, 0.908, 14.8], [0.4277, 0.8862, 13.7], [0.4336, 0.8655, 12.8], [0.4392, 0.8457, 11.9], [0.4444, 0.827, 11.1]] }
-                   : { from: 94, step: 2, pts: [[0.4701, 0.9868, 15], [0.4734, 0.9497, 13.5], [0.4765, 0.9153, 12.1], [0.4792, 0.8834, 11]] }; // picture number (from 1), every `step`: x, y as shares of the picture, and a steel ball's width in its pixels
-  function kbStory(real, rTop, ql, lift, draw, cur) {
-    var melt = FILM.cut && rTop > 0 && rTop < H ? FILM.out : 0, words = rTop <= 1 && !cur, city = !!cur && cur.chapter && cur.el.id === 'about';
-    var end = !!FILM.ctx && FILM.a > 0.01 && FILM.at + 1 >= PILE.from; // the film is on its last pictures, the wide shot with the piles
-    var ok = !REDUCE && !window.KP_PAUSED && !KB && !NAV.on && route.length > 1 && (end || melt > 0 || words || city) && !!kbStrip(STRIPS.tuck) && !!kbStrip(STRIPS.city);
-    if (!ok) ST.ph = ST.ph === 5 && city ? 5 : 0; // not in this stretch of the page (or it cannot play): not in the scene
-    else if (ST.ph === 0 && !city) ST.ph = 1; else if (words && ql < 0.44 && ST.ph !== 1) ST.ph = 1; // above "routes" it is the ball on the search's first node
-    if (ST.ph === 1 && ((words && ql >= 0.5) || city)) { ST.ph = 2; ST.t = real; } // the network settles into the map: it unrolls
-    if (ST.ph === 2 && real - ST.t > 520) { ST.ph = 3; ST.t = real; ST.far = 0; ST.left = false; }
-    if (ST.ph === 4 && real - ST.t > 1500) { ST.ph = 5; if (window.kbWalked) window.kbWalked(); } // it has walked the route once: About's own walk is not played again this visit
-    var out = ST.ph > 0 && ST.ph < 5; if (out !== ST.out) { ST.out = out; if (window.kbGone) window.kbGone(out); if (!out && !KB && kbSpr) kbSpr.visible = kbShade.visible = false; lastKey = ''; }
-    // The ball over the film: on the pile as the camera draws back, then across to the first node as the film dissolves.
-    var pic = FILM.at + 1, over = ok && !!FILM.ctx && pic >= PILE.from && (end || melt > 0) && ST.ph <= 1, L = cur ? 0 : lift, nd = 0;
-    if (out || over) { node3(start, L, tmpV); kbQ.copy(tmpV); kbQ.y += 0.393 * STRIPS.tuck.tall * 1.7; tmpV.project(camera); kbQ.project(camera); ST.x = (tmpV.x + 1) / 2 * W; ST.y = (1 - tmpV.y) / 2 * H + gOff; nd = Math.abs(kbQ.y - tmpV.y) / 2 * H; } // the first node on screen, and how wide the ball is drawn there
-    if (over) {
-      if (!stEl) { stEl = document.createElement('div'); stEl.className = 'kb-ball'; stEl.setAttribute('aria-hidden', 'true'); stPic = new Image(); stPic.alt = ''; stPic.src = STRIPS.tuck.url; stEl.appendChild(stPic); document.body.appendChild(stEl); }
-      var fs = Math.max(W / FILM.cv.width, H / FILM.cv.height), zs = melt > 0 ? 1 - 0.06 * FILM.out : 1, pk = clamp((pic - PILE.from) / PILE.step, 0, PILE.pts.length - 1), p0 = PILE.pts[Math.floor(pk)], p1 = PILE.pts[Math.min(PILE.pts.length - 1, Math.floor(pk) + 1)], pf = pk - Math.floor(pk);
-      var sd = mix(p0[2], p1[2], pf) * fs * zs, dd = clamp(sd * 4.2, 34, 60), bx = W / 2 + (mix(p0[0], p1[0], pf) - 0.5) * FILM.cv.width * fs * zs, by = H / 2 + (mix(p0[1], p1[1], pf) - 0.5) * FILM.cv.height * fs * zs - (dd - sd) / 2, mm = smooth(melt); // it rests on the pile: its foot where the top steel ball's foot is
-      bx = mix(bx, ST.x, mm); by = mix(by, ST.y, mm); dd = mix(dd, Math.max(nd, 14), mm);
-      var bo = melt > 0 ? 1 - smooth((melt - 0.5) / 0.4) : Math.min(1, FILM.a * 4), bk = dd / 141.5;
-      stEl.style.width = stEl.style.height = dd.toFixed(1) + 'px'; stPic.style.width = (2320 * bk).toFixed(1) + 'px'; stPic.style.left = (-(2088 + 124.4 - 70.75) * bk).toFixed(1) + 'px'; stPic.style.top = (-(360 - 79.7 - 70.75) * bk).toFixed(1) + 'px';
-      stEl.style.transform = 'translate3d(' + (bx - dd / 2).toFixed(1) + 'px,' + (by - dd / 2).toFixed(1) + 'px,0)'; stEl.style.opacity = bo.toFixed(3); stEl.hidden = false; ST.dom = { x: bx, y: by, d: dd, o: bo };
-    } else if (stEl && !stEl.hidden) { stEl.hidden = true; ST.dom = null; }
-    if (!out) { ST.a = 0; return; }
-    // In the scene: the ball on the node, the unroll, the walk, the arrival.
-    var S0 = ST.ph < 3 ? STRIPS.tuck : STRIPS.city, a = 1, u; kbShow(ST.ph < 3 ? 'tuck' : 'city', ST.ph < 3 ? scene : trip); // as a ball it rides a node of the floating network, which is not part of the street map's group; walking, it is on the map
-    if (ST.ph < 3) {
-      u = ST.ph === 2 ? clamp((real - ST.t) / 520, 0, 1) : 0; kbPic(S0, 9 - Math.min(9, Math.floor(u * 10)), false); kbSpr.center.y = mix(S0.ay, 0, u); // as it unrolls, what stands on the node goes from the ball's middle to its feet
-      kbSpr.scale.multiplyScalar(mix(1.7, 1, u)); // as a ball it is drawn 1.7 times larger, to read among the network's own nodes; unrolled it is the walker's size
-      node3(start, L, kbSpr.position); kbShade.visible = false; a = rTop > 1 ? smooth((melt - 0.5) / 0.4) : 1; // under the film it is not seen; it comes through as the film dissolves
-    } else {
-      if (ST.cumAt !== plannedAt) { ST.cumAt = plannedAt; ST.cum = [0]; for (var q = 1; q < route.length; q++) ST.cum.push(ST.cum[q - 1] + Math.hypot(nx[route[q]] - nx[route[q - 1]], nz[route[q]] - nz[route[q - 1]])); }
-      if (ST.ph === 3) { ST.far = Math.min((real - ST.t) / 3400, smooth(draw)); if (ST.far >= 0.999) { ST.ph = 4; ST.t = real; } } // at a walk, and never ahead of the lit part of the route
-      var al = (ST.ph === 4 ? 1 : ST.far) * (route.length - 1), si = Math.max(0, Math.min(route.length - 2, Math.floor(al))), sf = al - si, far = ST.cum[si] + (ST.cum[si + 1] - ST.cum[si]) * sf;
-      node3(route[si], L, tmpV); node3(route[si + 1], L, kbQ); kbSpr.position.lerpVectors(tmpV, kbQ, sf);
-      tmpV.project(camera); kbQ.project(camera); if (Math.abs(kbQ.x - tmpV.x) > 0.003) ST.left = kbQ.x < tmpV.x;
-      var sdx = camL.x - kbSpr.position.x, sdz = camL.z - kbSpr.position.z, sdl = Math.hypot(sdx, sdz) || 1; kbSpr.position.x += 0.07 * sdx / sdl; kbSpr.position.z += 0.07 * sdz / sdl; kbSpr.position.y += 0.045; // beside the lit line, as in About
-      kbPic(S0, ST.ph === 4 ? S0.loop : Math.floor(far / (S0.stride * S0.tall) * S0.loop) % S0.loop, ST.left && ST.ph === 3);
-      kbShade.position.copy(kbSpr.position); kbShade.position.y -= 0.002; kbShade.scale.setScalar(S0.tall * 0.7); kbShade.visible = L < 0.2;
-      if (ST.ph === 4) a = 1 - smooth((real - ST.t - 1150) / 350);
-    }
-    kbSpr.material.opacity = ST.a = a; kbShade.material.opacity = 0.9 * a;
-  }
-  window.kbStory = { ph: function () { return ST.ph; }, dom: function () { return ST.dom; }, at: function () { if (!ST.out || !kbSpr || !kbSpr.visible) return null; var r = cv.getBoundingClientRect(); tmpV.copy(kbSpr.position).project(camera); return { x: (tmpV.x + 1) / 2 * W + r.left, y: (1 - tmpV.y) / 2 * H + r.top, a: ST.a }; } }; // for the checks
   var pHeld = 0, pOff = 0;
   function frame(now) {
     if (!REDUCE) requestAnimationFrame(frame);
@@ -4351,7 +4370,7 @@ import * as THREE from './vendor/three.module.min.js';
     if (NAV.on) alpha = smooth(NAV.k);
     cv.style.opacity = alpha * (1 - Math.max(smooth((filmO - 0.6) / 0.4), filmR)); // the opening film comes in over the live board, which stays solid until the film is mostly there (two half-clear boards would show through each other); a section's film and the model simply change places
     if (alpha <= 0 && !NAV.on) return;
-    if (!REDUCE && !window.KP_PAUSED && !KB && !(ST.ph > 1 && ST.ph < 5) && pointer.active && net.visible && !NAV.dest && !story) pick(now);
+    if (!REDUCE && !window.KP_PAUSED && !KB && pointer.active && net.visible && !NAV.dest && !story) pick(now);
     if (!REDUCE && !KB && !pointer.active && !NAV.on && !story && now - plannedAt > 10000) plan(Math.floor(rnd() * n * n), now); // touch screens: a new trip every ten seconds (none while Kia-bot is walking one)
     if (builtFor !== plannedAt) buildRoute();
 
@@ -4460,13 +4479,12 @@ import * as THREE from './vendor/three.module.min.js';
       kbSpr.material.opacity = clamp((real - KB.t0 - 180) / 300, 0, 1) * (KB.end ? 1 - smooth((real - KB.end - 950) / 350) : 1); kbShade.material.opacity = 0.95 * kbSpr.material.opacity;
       if (!kbSurfHere || (KB.end && real - KB.end > 1300)) kbEnd(true);
     }
-    kbStory(real, r.top, ql, lift, draw, cur);
 
     if (NAV.on) navFrame(now, shown, draw);
     screenNodes.length = 0;
     for (var q = 0; q < n * n; q++) { node3(q, cur ? 0 : lift, tmpV).project(camera); screenNodes.push((tmpV.x + 1) / 2 * W, (1 - tmpV.y) / 2 * H + (ride ? rT - sc : 0)); }
     // Draw only when something on screen changed, so a still page costs nothing.
-    var k = [NAV.on, yaw.toFixed(4), elev.toFixed(4), S | 0, CX | 0, CY | 0, shown, tubeSegs, draw.toFixed(3), risen, W, H, fA, fB, m.toFixed(3), moving ? now : 0, gTick, sS.toFixed(1), !cur || tb > 0 ? spin.toFixed(2) : 0, story ? sp.toFixed(3) : 0, LITE, KB || ST.out ? real : 0].join(); // spin: the rotor keeps turning even when nothing else moves. LITE: when the page comes to rest the picture is drawn once more, full size and with the fine shadows
+    var k = [NAV.on, yaw.toFixed(4), elev.toFixed(4), S | 0, CX | 0, CY | 0, shown, tubeSegs, draw.toFixed(3), risen, W, H, fA, fB, m.toFixed(3), moving ? now : 0, gTick, sS.toFixed(1), !cur || tb > 0 ? spin.toFixed(2) : 0, story ? sp.toFixed(3) : 0, LITE, KB ? real : 0].join(); // spin: the rotor keeps turning even when nothing else moves. LITE: when the page comes to rest the picture is drawn once more, full size and with the fine shadows
     var away = HIT.x + 3 * S < 0 || HIT.x - 3 * S > W || HIT.y + 3 * S < 0 || HIT.y - 3 * S > H; // the whole model is off the screen (it reaches about a unit and a half from its middle; three is allowed)
     if (filmA >= 0.999 || away) lastKey = ''; else if (k !== lastKey) { lastKey = k; draw3d(peak); } // while a film has the whole screen, or the model is off it, the live model is not drawn at all
   }
