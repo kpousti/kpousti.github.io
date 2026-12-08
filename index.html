@@ -1380,9 +1380,9 @@ safe(function () {
 // ---------- Project demo screens ----------
 safe(function () {
   var FONT = '11px "IBM Plex Mono", ui-monospace, monospace';
-  function text(ctx, str, x, y, color, align) {
+  function text(ctx, str, x, y, color, align, max) { // max: the room there is; the canvas draws a longer line narrower to fit (a phone screen is 210 wide)
     ctx.font = FONT; ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = color; ctx.fillText(str, x, y);
+    ctx.fillStyle = color; if (max) ctx.fillText(str, x, y, max); else ctx.fillText(str, x, y);
   }
   function dot(ctx, x, y, r, color) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
   function ring(ctx, x, y, r, color, lw) { ctx.strokeStyle = color; ctx.lineWidth = lw || 1.3; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke(); }
@@ -1640,14 +1640,14 @@ safe(function () {
       }
       curve(s.bench, rgba(DIM, 0.8), 1.2); curve(s.strat, rgba(AMBER, 1), 1.8);
       dot(ctx, (upto - 1) / (n - 1) * w, y(s.strat[upto - 1]), 3, rgba(AMBER, 1));
-      text(ctx, 'synthetic prices, not real returns', w - 6, h - 8, rgba(WHITE, 0.6), 'right');
+      text(ctx, 'synthetic prices, not real returns', w - 6, h - 8, rgba(WHITE, 0.6), 'right', w - 12);
     }
   };
 
   // Lead Autoresponder: messages reach the classifier, then go to auto-reply or to a person.
   demos.leads = {
     draw: function (ctx, w, h, t) {
-      var cx = w * 0.42, cy = h / 2, topY = h * 0.26, botY = h * 0.76, endX = w - 74;
+      var cx = w * 0.42, cy = h / 2, topY = h * 0.26, botY = h * 0.76, endX = w - 88; // clear of the two labels (the longer is 73 wide)
       ctx.strokeStyle = rgba(GLOW, 0.25); ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(cx, cy); ctx.lineTo(endX, topY); ctx.moveTo(cx, cy); ctx.lineTo(endX, botY); ctx.stroke();
       var now = REDUCE ? 20000 : t, first = Math.floor(now / 700) - 6;
@@ -1807,8 +1807,8 @@ safe(function () {
       var pw = Math.min(w - 20, 250);
       ctx.fillStyle = 'rgba(8,16,28,0.86)'; ctx.strokeStyle = rgba(AMBER, 0.9); ctx.lineWidth = 1;
       ctx.beginPath(); ctx.rect(10, 10, pw, 42); ctx.fill(); ctx.stroke();
-      text(ctx, '6:30 AM · clean · sample report', 19, 23, rgba(AMBER, 1));
-      text(ctx, '3 to 4 ft · 14 s · offshore wind', 19, 40, rgba(WHITE, 0.95));
+      text(ctx, '6:30 AM · clean · sample report', 19, 23, rgba(AMBER, 1), 'left', pw - 18);
+      text(ctx, '3 to 4 ft · 14 s · offshore wind', 19, 40, rgba(WHITE, 0.95), 'left', pw - 18);
     }
   };
 
@@ -1829,13 +1829,13 @@ safe(function () {
       });
       ctx.setLineDash([]);
       ctx.strokeStyle = rgba(GLOW, 1); ctx.lineWidth = 1.8; ctx.lineJoin = 'round'; ctx.beginPath();
-      for (j = 0; j <= N; j++) { var px = (j - fr) / N * (w * 0.86), py = y(self.level(k0 + j)); if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
+      for (j = 0; j <= N; j++) { var px = (j - fr) / N * Math.min(w * 0.86, w - 46), py = y(self.level(k0 + j)); if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
       ctx.stroke();
       for (j = 1; j <= N; j++) { // mark each place the price falls through a tier
         var a = self.trend(k0 + j - 1), b = self.trend(k0 + j); // the trend, so noise does not count as a new signal
-        for (var q = 1; q < tiers.length; q++) if (a >= tiers[q][0] && b < tiers[q][0]) { var cx = (j - fr) / N * (w * 0.86); ring(ctx, cx, y(tiers[q][0]), 6, rgba(AMBER, 1)); dot(ctx, cx, y(tiers[q][0]), 2.5, rgba(AMBER, 1)); }
+        for (var q = 1; q < tiers.length; q++) if (a >= tiers[q][0] && b < tiers[q][0]) { var cx = (j - fr) / N * Math.min(w * 0.86, w - 46); ring(ctx, cx, y(tiers[q][0]), 6, rgba(AMBER, 1)); dot(ctx, cx, y(tiers[q][0]), 2.5, rgba(AMBER, 1)); }
       }
-      var now = self.level(k0 + N), lx = (N - fr) / N * (w * 0.86), hit = now < 0.8 ? 3 : now < 0.9 ? 2 : now < 0.95 ? 1 : 0;
+      var now = self.level(k0 + N), lx = (N - fr) / N * Math.min(w * 0.86, w - 46), hit = now < 0.8 ? 3 : now < 0.9 ? 2 : now < 0.95 ? 1 : 0;
       dot(ctx, lx, y(now), 4, rgba(WHITE, 1));
       text(ctx, 'now ' + ((now - 1) * 100).toFixed(1) + '%', 10, 14, rgba(WHITE, 0.95));
       text(ctx, hit ? 'signal: tier ' + hit + ' pullback' : 'no signal', 10, 30, hit ? rgba(AMBER, 1) : rgba(DIM, 1));
@@ -1930,7 +1930,7 @@ safe(function () {
     cards: [['Who squared the lune?', 'Hippocrates of Chios'], ['The golden ratio, exactly?', '(1 + √5) / 2'], ['Base of Babylonian numerals?', '60'], ['First to solve the cubic?', 'Scipione del Ferro']],
     draw: function (ctx, w, h, t) {
       var now = REDUCE ? 2600 : t, per = 4200, idx = Math.floor(now / per), u = (now % per) / per, card = this.cards[idx % this.cards.length];
-      var narrow = w < 380, cx = narrow ? w / 2 : w * 0.36, cy = narrow ? h * 0.44 : h * 0.52, cw = Math.min(narrow ? w - 40 : w * 0.56, 300), chh = Math.min(h * 0.5, 130);
+      var narrow = w < 380, cx = narrow ? w / 2 : w * 0.36, cy = narrow ? h * 0.44 : h * 0.52, cw = Math.min(narrow ? w - 40 : w * 0.56, 300), chh = Math.min(h * 0.5, 130); if (narrow) cy = Math.min(cy, chh / 2 + 6); // a phone screen is 150 tall: the card keeps clear of the XP row
       var flip = clamp((u - 0.42) / 0.14, 0, 1), sx = Math.abs(Math.cos(flip * Math.PI)), back = flip > 0.5;
       var slide = u > 0.93 ? (u - 0.93) / 0.07 : u < 0.06 ? (u / 0.06) - 1 : 0; // leaves to the left, arrives from the right
       ctx.save(); ctx.translate(cx - slide * w * 0.5, cy); ctx.globalAlpha = 1 - Math.abs(slide); ctx.scale(Math.max(sx, 0.02), 1);
@@ -1938,8 +1938,8 @@ safe(function () {
       ctx.beginPath(); ctx.rect(-cw / 2, -chh / 2, cw, chh); ctx.fill(); ctx.stroke();
       if (sx > 0.35) {
         text(ctx, back ? 'answer' : 'flashcard ' + (idx % 4 + 1) + ' of 4', -cw / 2 + 12, -chh / 2 + 16, back ? rgba(AMBER, 1) : rgba(DIM, 1));
-        ctx.font = '500 ' + (cw < 230 ? 13 : 16) + 'px "IBM Plex Sans", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillStyle = rgba(WHITE, 0.97); ctx.fillText(card[back ? 1 : 0], 0, 6);
+        ctx.font = '500 ' + (cw < 190 ? 12 : cw < 230 ? 13 : 16) + 'px "IBM Plex Sans", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = rgba(WHITE, 0.97); ctx.fillText(card[back ? 1 : 0], 0, 6, cw - 20);
       }
       ctx.restore(); ctx.globalAlpha = 1;
       // XP: each answered card adds 50, and four cards fill the bar for a new level
@@ -2118,6 +2118,15 @@ safe(function () {
     if (!REDUCE) requestAnimationFrame(frame);
   }
   items.forEach(size);
+  if ('ResizeObserver' in window) { // a drawing follows its own box: the phone frames are built after this runs, and squeezed drawings made for the full card into them
+    var ro = new ResizeObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var r = entry.target.getBoundingClientRect();
+        for (var i = 0; i < items.length; i++) if (items[i].el === entry.target && (Math.abs(items[i].w - r.width) > 1 || Math.abs(items[i].h - r.height) > 1)) { size(items[i]); if (REDUCE) frame(0); }
+      });
+    });
+    items.forEach(function (item) { ro.observe(item.el); });
+  }
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
