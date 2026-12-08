@@ -556,6 +556,11 @@ html.kb-first .hud { visibility: hidden; }
 .sname .barrel { position: absolute; left: 0; top: calc(100% + 14px); width: calc(100% + 2vw); aspect-ratio: 16 / 9; object-fit: cover; box-sizing: border-box; border: 1px solid var(--line); border-radius: 8px; opacity: 0; transition: opacity 400ms; pointer-events: none; } /* framed like the cards: the footage has a bright sky, which soft edges only blurred */
 .sname .barrel.on { opacity: 1; }
 @media (max-width: 900px) { .sname.hasclip { position: relative; margin-bottom: calc(70px + 54vw); } .sname .barrel { width: min(100%, 520px); top: calc(100% + 18px); } } /* phones and tablets: the gap under the name is a little deeper here and the film no wider than 520px, so it ends above the card */
+/* A project's rendered loop (Market Debrief's dial): under the build's name, where its dots are. No frame and no backdrop: the piece is cut out of the film by a matte (set in the script), because no browser shows a film's dark backdrop in quite the page's colour (Safari 18,10,8 and Chrome 19,9,5 for the page's 19,13,9, measured 2026-12-08), and that showed as a faint box. */
+.sname .loop { position: absolute; left: 0; top: calc(100% + 8px); width: calc(100% + 2vw); aspect-ratio: 1 / 1; object-fit: cover; opacity: 0; transition: opacity 400ms; pointer-events: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.scene[data-side="left"] .sname .loop { left: auto; right: 0; }
+.sname .loop.on { opacity: 1; }
+@media (max-width: 900px) { .sname .loop { width: min(48vw, 300px); top: calc(100% + 12px); } } /* square: at 48vw it ends above the card, in the gap the barrel's rule above leaves under the name (measured: 213px at rest on a 390-wide phone) */
 .sname small { display: block; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--accent); margin-bottom: 18px; }
 .sname b { display: block; font-family: var(--font-display); font-weight: 600; font-stretch: 86%; font-size: clamp(3rem, 6.4vw, 6.2rem); line-height: 0.95; letter-spacing: -0.03em; color: var(--bright); text-wrap: balance; }
 .sname span { display: block; margin-top: 20px; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--text-dim); }
@@ -2428,6 +2433,34 @@ safe(function () {
   new IntersectionObserver(function (es, io) { if (!es[0].isIntersecting) return; io.disconnect(); v.poster = 'film/barrel/poster.webp'; v.src = window.innerWidth < 700 ? 'film/barrel/barrel-small.mp4' : 'film/barrel/barrel.mp4'; v.preload = 'auto'; v.load(); }, { rootMargin: '150% 0px' }).observe(sc);
 });
 
+// ---------- Rendered loops: a project's dots give way to a short loop made in Blender (Market Debrief's brass dial, Kia's pick of 2026-12-08). The barrel's rules, without Kia-bot: under the build's name,
+// asked for when its scene comes near, playing without sound only while that scene rests on screen; if it cannot be had or will not play, or with reduced motion, the dots simply stay. Keyed by the 3D scene's own name for the project. ----------
+safe(function () {
+  var LOOPS = { md: { shape: 'candles', src: 'film/dial/dial.mp4', small: 'film/dial/dial-small.mp4', poster: 'film/dial/poster.webp', matte: 'film/dial/matte.webp' } }, vids = {}, ok = {}, at = '', late = 0;
+  if (REDUCE || !('IntersectionObserver' in window)) return;
+  function sync() { // a loop is shown and playing exactly while its scene rests on screen, it can play, and nothing has paused the page
+    var shown = '';
+    Object.keys(vids).forEach(function (k) {
+      var v = vids[k], on = !!ok[k] && at === k && !window.KP_PAUSED && !document.hidden;
+      v.classList.toggle('on', on);
+      if (on) { shown = k; var pr = v.play(); if (pr && pr.catch) pr.catch(function () { ok[k] = false; sync(); }); } else v.pause();
+    });
+    clearTimeout(late); if (shown) late = setTimeout(function () { window.KP_CLIP = shown; }, 420); else window.KP_CLIP = ''; // the dots go once the loop has faded in over them, and are back the moment it starts to go
+  }
+  Object.keys(LOOPS).forEach(function (k) {
+    var L = LOOPS[k], sc = document.querySelector('.scene[data-shape="' + L.shape + '"]'), nm = sc && sc.querySelector('.sname'); if (!nm) return;
+    var v = document.createElement('video'); v.className = 'loop'; v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none'; v.tabIndex = -1; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+    nm.classList.add('hasclip'); nm.appendChild(v); vids[k] = v;
+    v.addEventListener('loadedmetadata', function () { ok[k] = true; sync(); }); v.addEventListener('error', function () { ok[k] = false; sync(); });
+    new IntersectionObserver(function (es, io) { // the matte first: without it the film's backdrop would show as a box, so no matte, no loop (the dots stay)
+      if (!es[0].isIntersecting) return; io.disconnect();
+      var im = new Image(); im.onload = function () { v.style.webkitMaskImage = v.style.maskImage = 'url(' + L.matte + ')'; v.poster = L.poster; v.src = window.innerWidth < 700 ? L.small : L.src; v.preload = 'auto'; v.load(); }; im.src = L.matte;
+    }, { rootMargin: '150% 0px' }).observe(sc);
+  });
+  window.kbClip = function (k) { if (k !== at) { at = k; sync(); } }; // the 3D scene says which project's scene is at rest on screen ('' for none)
+  window.addEventListener('kp-pause', sync); document.addEventListener('visibilitychange', sync);
+});
+
 // ---------- Pinned scene: the giant word swaps halfway through ----------
 safe(function () {
   var thru = document.getElementById('thru'), lines = thru && thru.querySelectorAll('.thru-line'), cur = 0;
@@ -3898,6 +3931,7 @@ import * as THREE from './vendor/three.module.min.js';
     else if (!REDUCE && a < 1) { vis = a > 0.5; var u = (1 - a) * 2; k = leaving ? 1.05 * u * u : -7 * u * u * u; }
     if (A === pokeAsm && !A.fold) sc *= 1 - 0.5 * Math.sin(Math.PI * clamp((t - poke) / 1100, 0, 1)); // clicked: its parts spring apart and settle back
     if (A.name === 'surf' && window.KP_BARREL) vis = false; // Surf Alert's film has faded in over the dotted swell
+    if (window.KP_CLIP && window.KP_CLIP === A.name) vis = false; // a project's rendered loop has faded in over its dots (see "Rendered loops")
     A.g.visible = vis;
     if (!vis) return;
     A.g.position.copy(camL).multiplyScalar(k);
@@ -4530,7 +4564,7 @@ import * as THREE from './vendor/three.module.min.js';
     }
     // Where Kia-bot could step out, and its act if it is out (see "Kia-bot out in the page").
     kbT = t; var kbOk = !!cur && m > 0.999 && d > 0.9 && !NAV.on && !story && filmA <= 0 && alpha > 0.5 && HIT.y > 0.14 * H && HIT.y < 0.86 * H, kbA = cur && cur.asm;
-    kbCityHere = kbOk && cur.chapter && cur.el.id === 'about' && net.visible && trip.visible && route.length > 1; kbSurfHere = kbOk && !!kbA && kbA.name === 'surf' && !!kbA.g; if (window.kbBarrel) window.kbBarrel(kbSurfHere); // (the page's own script shows Surf Alert's film while its scene rests here)
+    kbCityHere = kbOk && cur.chapter && cur.el.id === 'about' && net.visible && trip.visible && route.length > 1; kbSurfHere = kbOk && !!kbA && kbA.name === 'surf' && !!kbA.g; if (window.kbBarrel) window.kbBarrel(kbSurfHere); if (window.kbClip) window.kbClip(kbOk && kbA && kbA.g ? kbA.name : ''); // (the page's own script shows Surf Alert's film while its scene rests here)
     if (kbc && pin) { // in the city it is the route's marker: it stands at the start while the search spreads, walks the route as it lights, and is glad to arrive
       var kS = STRIPS.city, kx = mix(nx[route[ri]], nx[route[ri + 1]], rf), kz = mix(nz[route[ri]], nz[route[ri + 1]], rf), far = KB.cum[ri] + (KB.cum[ri + 1] - KB.cum[ri]) * rf;
       if (draw >= 1 && !KB.end) KB.end = real;
