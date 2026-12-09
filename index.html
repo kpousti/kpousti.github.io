@@ -2440,7 +2440,8 @@ safe(function () {
 safe(function () {
   var LOOPS = { md: { shape: 'candles', src: 'film/dial/dial.mp4', small: 'film/dial/dial-small.mp4', poster: 'film/dial/poster.webp', matte: 'film/dial/matte.webp' },
     mm: { shape: 'wavefront', cls: ' wide', src: 'film/map/map.mp4', small: 'film/map/map-small.mp4', poster: 'film/map/poster.webp', matte: 'film/map/matte.webp' },
-    rec: { shape: 'signal', cls: ' wide', src: 'film/recorder/recorder.mp4', small: 'film/recorder/recorder-small.mp4', poster: 'film/recorder/poster.webp', matte: 'film/recorder/matte.webp' } };
+    rec: { shape: 'signal', cls: ' wide', src: 'film/recorder/recorder.mp4', small: 'film/recorder/recorder-small.mp4', poster: 'film/recorder/poster.webp', matte: 'film/recorder/matte.webp' },
+    mg: { shape: 'spiral', cls: ' wide', src: 'film/splitflap/splitflap.mp4', small: 'film/splitflap/splitflap-small.mp4', poster: 'film/splitflap/poster.webp', matte: 'film/splitflap/matte.webp' } };
   if (REDUCE || !('IntersectionObserver' in window)) return;
   var syncs = []; window.KP_CLIPS = {};
   Object.keys(LOOPS).forEach(function (k) {
