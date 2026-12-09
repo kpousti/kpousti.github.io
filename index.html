@@ -2439,7 +2439,8 @@ safe(function () {
 // has begun to leave, so the loop goes by its own box). If it cannot be had or will not play, or with reduced motion, the dots simply stay. Keyed by the 3D scene's own name for the project, which hides that project's dots. ----------
 safe(function () {
   var LOOPS = { md: { shape: 'candles', src: 'film/dial/dial.mp4', small: 'film/dial/dial-small.mp4', poster: 'film/dial/poster.webp', matte: 'film/dial/matte.webp' },
-    mm: { shape: 'wavefront', cls: ' wide', src: 'film/map/map.mp4', small: 'film/map/map-small.mp4', poster: 'film/map/poster.webp', matte: 'film/map/matte.webp' } };
+    mm: { shape: 'wavefront', cls: ' wide', src: 'film/map/map.mp4', small: 'film/map/map-small.mp4', poster: 'film/map/poster.webp', matte: 'film/map/matte.webp' },
+    rec: { shape: 'signal', cls: ' wide', src: 'film/recorder/recorder.mp4', small: 'film/recorder/recorder-small.mp4', poster: 'film/recorder/poster.webp', matte: 'film/recorder/matte.webp' } };
   if (REDUCE || !('IntersectionObserver' in window)) return;
   var syncs = []; window.KP_CLIPS = {};
   Object.keys(LOOPS).forEach(function (k) {
