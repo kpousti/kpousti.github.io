@@ -4211,7 +4211,9 @@ import * as THREE from './vendor/three.module.min.js';
       }
     }
     if (a !== FILM.a) { FILM.a = a; FILM.cv.style.opacity = a; }
-    var wv = FILM.cine && a > 0 && fl <= 0.002 && !P && !window.KP_PAUSED && FILM.wv.length === 16 ? Math.floor(performance.now() / 62.5) % 16 : -1; // at the top of the page Kia-bot waves: 16 pictures a second, round and round
+    var wOn = FILM.cine && a > 0 && fl <= 0.002 && !P && !window.KP_PAUSED && FILM.wv.length === 16, wT = performance.now();
+    if (!wOn) FILM.w0 = 0; else if (!FILM.w0) FILM.w0 = wT;
+    var wv = wOn && wT - FILM.w0 < 3000 ? Math.floor((wT - FILM.w0) / 62.5) % 16 : -1; // at the top of the page Kia-bot waves for three seconds (three times round its 16 pictures, 16 a second), then stands in the film's first picture, which is also the wave's first: waving without end looked bad (Kia, 2026-12-08). It waves again when the page comes back to the top or motion is switched back on
     if (wv >= 0 && FILM.wv[wv]) { if (FILM.at !== -2 - wv) { FILM.at = -2 - wv; FILM.ctx.clearRect(0, 0, FILM.cv.width, FILM.cv.height); FILM.ctx.drawImage(FILM.wv[wv], 0, 0, FILM.cv.width, FILM.cv.height); } }
     else if (a > 0 && i !== FILM.at && FILM.img[i]) {
       var dir = i >= FILM.at ? 1 : -1, q, im; FILM.at = i; FILM.ctx.clearRect(0, 0, FILM.cv.width, FILM.cv.height); FILM.ctx.drawImage(FILM.img[i], 0, 0, FILM.cv.width, FILM.cv.height);
