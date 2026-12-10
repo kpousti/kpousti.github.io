@@ -2236,7 +2236,8 @@ safe(function () {
 
 // ---------- Rendered loops: a project's dots give way to a short loop made in Blender (Market Debrief's brass dial and Mini Maps' string map, Kia's picks of 2026-12-08). Under the build's name, asked for when its scene
 // comes near, playing without sound while nearly all of it is on screen (the 3D scene counts a project as "at rest" for only a tenth of a screen of scrolling, and on a tall window a project's scene is centred after its model
-// has begun to leave, so the loop goes by its own box). If it cannot be had or will not play, or with reduced motion, the dots simply stay. Keyed by the 3D scene's own name for the project, which hides that project's dots. ----------
+// has begun to leave, so the loop goes by its own box). Since 2026-12-09 (Kia: "no dots animations") a project that has a film never draws its dots: the film's still picture stands in its place from the moment the scene comes near,
+// and the film plays over it while it is on screen. With reduced motion the still is all there is. Only if the still or its matte cannot be had do the dots come back. Keyed by the 3D scene's own name for the project. ----------
 safe(function () {
   var LOOPS = { md: { shape: 'candles', src: 'film/dial/dial.mp4', small: 'film/dial/dial-small.mp4', poster: 'film/dial/poster.webp', matte: 'film/dial/matte.webp' },
     mm: { shape: 'wavefront', cls: ' wide', src: 'film/map/map.mp4', small: 'film/map/map-small.mp4', poster: 'film/map/poster.webp', matte: 'film/map/matte.webp' },
@@ -2246,28 +2247,30 @@ safe(function () {
     kb: { shape: 'voice', cls: ' wide', src: 'film/voice/voice.mp4', small: 'film/voice/voice-small.mp4', poster: 'film/voice/poster.webp', matte: 'film/voice/matte.webp' },
     qb: { shape: 'histogram', cls: ' wide', src: 'film/balance/balance.mp4', small: 'film/balance/balance-small.mp4', poster: 'film/balance/poster.webp', matte: 'film/balance/matte.webp' },
     ac: { shape: 'city', cls: ' wide', src: 'film/agentcity/agentcity.mp4', small: 'film/agentcity/agentcity-small.mp4', poster: 'film/agentcity/poster.webp', matte: 'film/agentcity/matte.webp' } };
-  if (REDUCE || !('IntersectionObserver' in window)) return;
+  if (!('IntersectionObserver' in window)) return;
   var syncs = []; window.KP_CLIPS = {};
   Object.keys(LOOPS).forEach(function (k) {
     var L = LOOPS[k], sc = document.querySelector('.scene[data-shape="' + L.shape + '"]'), nm = sc && sc.querySelector('.sname'); if (!nm) return;
-    var v = document.createElement('video'), ok = false, seen = false, soon = 0, late = 0;
+    var v = document.createElement('video'), ok = false, seen = false, soon = 0;
+    window.KP_CLIPS[k] = 1; // this project has a film, so its dots are not drawn
     v.className = 'loop' + (L.cls || ''); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none'; v.tabIndex = -1; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
     nm.classList.add('hasclip'); nm.appendChild(v);
-    function sync() { // shown and playing exactly while it can play, nearly all of it is on screen, and nothing has paused the page
+    function sync() { // playing exactly while it can play, nearly all of it is on screen, and nothing has paused the page; whether it plays or not, its picture stays where it is
       var on = ok && seen && !window.KP_PAUSED && !document.hidden;
-      v.classList.toggle('on', on);
-      if (on) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { ok = false; sync(); }); } else v.pause();
-      clearTimeout(late); if (on) late = setTimeout(function () { window.KP_CLIPS[k] = 1; }, 420); else delete window.KP_CLIPS[k]; // the dots go once the loop has faded in over them, and are back the moment it starts to go
+      if (on) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { ok = false; }); } else v.pause();
     }
     syncs.push(sync);
-    v.addEventListener('loadedmetadata', function () { ok = true; sync(); }); v.addEventListener('error', function () { ok = false; sync(); });
+    v.addEventListener('loadedmetadata', function () { ok = true; sync(); }); v.addEventListener('error', function () { ok = false; }); // a film that will not load leaves its still
     new IntersectionObserver(function (es) { // on screen: it has to stay there a moment, so a page scrolling past does not start it
       var is = es[es.length - 1].intersectionRatio >= 0.85; clearTimeout(soon);
       if (is) soon = setTimeout(function () { seen = true; sync(); }, 200); else if (seen) { seen = false; sync(); }
     }, { threshold: [0.85] }).observe(v);
-    new IntersectionObserver(function (es, io) { // the matte first: without it the film's backdrop would show as a box, so no matte, no loop (the dots stay)
+    new IntersectionObserver(function (es, io) { // the matte and the still first: without the matte the film's backdrop would show as a box, and without the still there would be a hole, so if either cannot be had the dots come back
       if (!es[0].isIntersecting) return; io.disconnect();
-      var im = new Image(); im.onload = function () { v.style.webkitMaskImage = v.style.maskImage = 'url(' + L.matte + ')'; v.poster = L.poster; v.src = window.innerWidth < 700 ? L.small : L.src; v.preload = 'auto'; v.load(); }; im.src = L.matte;
+      var im = new Image(), po = new Image(), got = 0, go = function () { if (++got < 2) return;
+        v.style.webkitMaskImage = v.style.maskImage = 'url(' + L.matte + ')'; v.poster = L.poster; v.classList.add('on');
+        if (!REDUCE) { v.src = window.innerWidth < 700 ? L.small : L.src; v.preload = 'auto'; v.load(); } }; // reduced motion: the still only, and the film is never fetched
+      im.onload = po.onload = go; im.onerror = po.onerror = function () { delete window.KP_CLIPS[k]; }; im.src = L.matte; po.src = L.poster;
     }, { rootMargin: '150% 0px' }).observe(sc);
   });
   function all() { syncs.forEach(function (f) { f(); }); }
