@@ -4156,7 +4156,7 @@ import * as THREE from './vendor/three.module.min.js';
   // The page draws the picture that matches the scroll. The pictures load quietly after the page is up; until every one is there the live fly-through plays as before, and the film takes over only while it is off screen.
   // No film with reduced motion, when the visitor has asked to save data, or on a slow connection. -----
   var NET = navigator.connection || {}, CINE = !REDUCE && !NET.saveData && !/2g|3g/.test(NET.effectiveType || ''), FILM = { tf: '', tiny: null, cine: false, in: window.KP_CINE ? 72 : 0, carry: window.KP_CINE ? 20 : 1, wv: [], n: PHONE ? 80 : window.KP_CINE ? 173 : 120, dir: PHONE ? './film/p/' : './film/d/', img: [], got: 0, loaded: false, ok: false, cut: false, out: 0, at: -1, a: -1, cv: document.getElementById('film'), ctx: null, stage: thru && thru.querySelector('.thru-stage'), so: '', st: '' };
-  FILM.j = PHONE ? 66 : 99 - (FILM.carry - 1) + FILM.in; // the wide shot with the whole triangle of pegs (the film's own picture 100 of 120, 67 of 80): the film ends here and dissolves into "graphs" instead of pulling back to the small board
+  FILM.j = PHONE ? 61 : 87 - (FILM.carry - 1) + FILM.in; // the lit pricing tree, still close and filling the screen (the film's own picture 88 of 120, 62 of 80): the film ends here and dissolves into "graphs". Until 2026-12-09 it held picture 100 (67), where the camera has already pulled back to the whole board, small and flat on its dark panel: Kia asked for the film not to end on that
   // On computers the film opens on Kia-bot (2026-12-07; redone 2026-12-09 on Kia's ask for a mechanical transformation): 72 pictures (film/d/in: it stands on the page's colour, draws in its legs, arms and antenna, its own head and body plates slide out, turn over to their gold side and lock into a ball, which drops into the hopper as the film's gold ball; blender/film_galton_intro3.py)
   // take the place of the film's first 19 (the plain whole board and the move in on the hopper), and the film carries on at its own picture 20. film/d/wave: 16 pictures of it waving, in the first picture's framing, shown in a loop while the page is at its top.
   if (FLY && FILM.cv && CINE) {
@@ -4192,7 +4192,7 @@ import * as THREE from './vendor/three.module.min.js';
     var a = FILM.ok ? (FILM.cine ? (window.KP_HERE || fl > 0.002 ? 1 : 0) : smooth(fl / 0.045)) * (1 - FILM.out) : 0, P = playX(flyEl), // it dissolves in from the live board, where both show the whole board from the front; on computers it is simply there once Kia-bot has walked in (KP_HERE) or the page is scrolled
          i = P ? Math.floor(P.x + 1e-6) : Math.round(fl * (FILM.n - 1)); // it dissolves in from the live board, where both show the whole board from the front
     if (FILM.cut) {
-      i = Math.min(i, FILM.j); // the dissolve holds the wide shot
+      i = Math.min(i, FILM.j); // the dissolve holds the film's last close picture
       var so = tt <= 0 ? '' : tt < H ? FILM.out.toFixed(3) : '0', st = tt > 0 && tt < H; // the words come up under the film unseen, and show only as the film dissolves
       if (so !== FILM.so) FILM.stage.style.opacity = FILM.so = so;
       if (st !== FILM.st) { // held where they will stand once the page stops on "graphs": fixed to the screen, so the browser holds them as it scrolls (moved back from script each frame, they trailed a hand's scroll by a frame)
