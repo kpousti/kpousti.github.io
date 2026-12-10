@@ -236,6 +236,13 @@ body.nav #map { z-index: 31; }
 .xp p.body { margin: 14px 0 0; font-size: 0.94rem; }
 .points { margin: 14px 0 0; padding: 0 0 0 18px; font-size: 0.94rem; display: flex; flex-direction: column; gap: 7px; }
 .points li::marker { color: var(--accent); }
+/* Inside Route Engine: the four stages of one request, in the project's own card (until 2026-12-09 a pinned stage of its own, two and a half screens of scrolling, right before this card) */
+.inside { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.inside-head { margin: 0 0 12px; font-family: var(--font-display); font-weight: 500; font-size: 1.02rem; color: var(--bright); }
+.inside-head span { display: block; margin-bottom: 4px; font-family: var(--font-mono); font-weight: 400; font-size: 11.5px; letter-spacing: 0.02em; color: var(--text-dim); }
+.inside ol { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; font-size: 0.88rem; line-height: 1.45; }
+.inside li b { display: block; margin-bottom: 2px; font-family: var(--font-mono); font-weight: 500; font-size: 11.5px; letter-spacing: 0.02em; color: var(--accent); }
+@media (max-width: 700px) { .inside ol { grid-template-columns: minmax(0, 1fr); } }
 .chips { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 16px 0 0; padding: 0; list-style: none; }
 .chips li { font-family: var(--font-mono); font-size: 12.5px; color: var(--text-dim); }
 .chips li:not(:last-child)::after { content: "·"; margin: 0 8px; }
@@ -342,27 +349,6 @@ span.live::before { content: ""; display: inline-block; width: 6px; height: 6px;
 .chat .tools { font-family: var(--font-mono); font-size: 10.5px; color: var(--accent); transition: opacity 0.3s; }
 .chat .off { visibility: hidden; }
 
-/* Pinned story: stays on screen while the scroll scrubs through four stages. */
-.pin { margin: 0 auto 72px; }
-.pin.live { height: 230vh; }
-@media (max-width: 900px) { .pin.live { height: 160vh; } } /* phones show no captions here, so the scene needs less travel */
-.pin-stage {
-  max-width: 1080px; margin: 0 auto;
-  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 36px; align-items: center;
-}
-.pin.live .pin-stage { position: sticky; top: calc(var(--bar-h) + 10px); height: calc(100vh - var(--bar-h) - 20px); height: calc(100svh - var(--bar-h) - 20px); }
-.pin-title { font-family: var(--font-display); font-weight: 600; font-stretch: 92%; font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.08; letter-spacing: -0.02em; color: var(--bright); margin: 0 0 26px; text-wrap: balance; }
-.pin-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 18px; }
-.pin-step { padding-left: 16px; border-left: 2px solid var(--line); font-size: 0.94rem; color: var(--text); opacity: 0.6; transition: opacity var(--t-med); } /* 0.6: a step that is not the current one still reads at about 4.9:1 (0.38 gave 2.65:1) */
-.pin-step b { display: block; font-family: var(--font-mono); font-weight: 500; font-size: 11.5px; letter-spacing: 0.02em; color: var(--text); margin-bottom: 4px; }
-.pin-step.on { opacity: 1; border-color: var(--accent); }
-.pin-step.on b { color: var(--accent); }
-.pin:not(.live) .pin-step { opacity: 1; }
-.pin-meter { margin-top: 28px; height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; }
-.pin-meter i { display: block; height: 100%; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); }
-.pin:not(.live) .pin-meter { display: none; }
-.pin-screen { border: 1px solid var(--line); border-radius: 4px; background: var(--screen); overflow: hidden; }
-.pin-screen canvas { display: block; width: 100%; height: min(58vh, 470px); }
 
 .skip { position: fixed; left: 12px; top: -60px; z-index: 20; padding: 8px 14px; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-weight: 500; }
 .skip:focus { top: 10px; }
@@ -424,8 +410,6 @@ footer { padding: 0 24px 96px; text-align: left; max-width: 1128px; margin: 0 au
 .reel-card { position: absolute; inset: 0; opacity: 0; background: linear-gradient(to bottom, rgba(var(--ink-rgb), 0.86) 0, rgba(var(--ink-rgb), 0.78) 34%, rgba(var(--ink-rgb), 0) 62%); } /* a veil behind the name only: the lower part of the picture stays as it was filmed */
 .reel-card p { left: 0; width: 100%; }
 /* The ending: open space after the last rows, where the parts come back together as the turbine the page opened on. Script gives it its height; without it there is no gap. */
-/* The pinned story runs on the 3D city when it can: the frame goes clear so the model shows through, and the flat drawing only writes the readout and labels. */
-.pin.pin3d .pin-screen { background: none; }
 /* Pinned scene after the hero: the page holds still while one giant word fills the screen and the city model crosses in front of it. Script turns that on (.live); without it, or with reduced motion,
    the two lines are ordinary text, one under the other, and both can be read. */
 .thru { position: relative; }
@@ -459,12 +443,6 @@ footer .links { margin: 0 0 28px; padding-top: 28px; border-top: 1px solid var(-
   .job .screen canvas { min-height: 230px; }
   .wins { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .beyond { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pin-stage { grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: center; }
-  .pin-title { margin-bottom: 12px; }
-  .pin.live .pin-step { display: none; }
-  .pin.live .pin-step.on { display: block; min-height: 5.6em; }
-  .pin-meter { margin-top: 12px; }
-  .pin-screen canvas { height: min(46vh, 360px); }
   .builds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .build { grid-column: span 1; }
   .build.wide { grid-column: span 2; }
@@ -515,7 +493,7 @@ html.kb-first .hud { visibility: hidden; }
 }
 
 /* Dark project screens keep light text in every theme. */
-.screen, .chat, .pin-screen, .mini { --text: var(--s-text); --text-dim: var(--s-dim); --bright: var(--s-bright); --line: var(--s-line); --accent: var(--s-accent); color: var(--s-text); }
+.screen, .chat, .mini { --text: var(--s-text); --text-dim: var(--s-dim); --bright: var(--s-bright); --line: var(--s-line); --accent: var(--s-accent); color: var(--s-text); }
 
 /* Projects on wide screens: cards on the right, and a framed stage on the left where each card's scene plays in the open. */
 .wrap.wide { max-width: min(1240px, max(1080px, calc(100vw - 96px))); } /* a wider band than the column on purpose (a card beside a big name), but never closer than 48px to the edge of the window */
@@ -801,25 +779,6 @@ try {
       </header>
     </div>
 
-    <div class="pin" data-scene="story">
-      <div class="pin-stage">
-        <div class="pin-copy">
-          <p class="eyebrow">Inside Route Engine</p>
-          <h3 class="pin-title">One request, start to finish.</h3>
-          <ol class="pin-steps">
-            <li class="pin-step on"><b>01 Snap</b>A raw latitude and longitude is matched to the nearest road node.</li>
-            <li class="pin-step"><b>02 Search</b>A* explores outward, steering by the straight-line distance still to go.</li>
-            <li class="pin-step"><b>03 Route</b>The cheapest path is rebuilt by walking back from the goal.</li>
-            <li class="pin-step"><b>04 Simplify</b>Points the map does not need are dropped. In the real engine, that cuts route payloads by about 89%.</li>
-          </ol>
-          <div class="pin-meter" aria-hidden="true"><i></i></div>
-        </div>
-        <div class="pin-screen">
-          <canvas role="img" aria-label="A route request shown in four stages: snap to road, A* search, route, and simplification"></canvas>
-        </div>
-      </div>
-    </div>
-
     <div class="wrap wide">
       <div class="scenes">
 
@@ -837,6 +796,15 @@ try {
               <li>Spatial snapping from raw latitude and longitude to the nearest road node.</li>
               <li>REST API serving GeoJSON routes to a Leaflet map, with payloads about 89% smaller after polyline simplification.</li>
             </ul>
+            <div class="inside">
+              <p class="inside-head"><span>Inside Route Engine</span>One request, start to finish.</p>
+              <ol>
+                <li><b>01 Snap</b>A raw latitude and longitude is matched to the nearest road node.</li>
+                <li><b>02 Search</b>A* explores outward, steering by the straight-line distance still to go.</li>
+                <li><b>03 Route</b>The cheapest path is rebuilt by walking back from the goal.</li>
+                <li><b>04 Simplify</b>Points the map does not need are dropped. In the real engine, that cuts route payloads by about 89%.</li>
+              </ol>
+            </div>
             <ul class="chips"><li>C++</li><li>A*</li><li>CSR graphs</li><li>REST</li><li>GeoJSON</li></ul>
           </div>
         </article>
@@ -2153,181 +2121,6 @@ safe(function () {
   requestAnimationFrame(frame);
 });
 
-// ---------- Pinned story: one Route Engine request, scrubbed by the scroll ----------
-safe(function () {
-  var pin = document.querySelector('.pin');
-  if (!pin) return;
-  var canvas = pin.querySelector('canvas'), ctx = canvas.getContext && canvas.getContext('2d');
-  if (!ctx) return;
-  var steps = pin.querySelectorAll('.pin-step'), meter = pin.querySelector('.pin-meter i');
-  var FONT = '11px "IBM Plex Mono", ui-monospace, monospace';
-  var w = 0, h = 0, nodes, edges, adj, start, goal, tap, visited, raw, keep, kept;
-  var target = REDUCE ? 1 : 0, p = target, visible = true, lastStep = -1;
-  if (!REDUCE) pin.classList.add('live'); // the tall scrolling version only exists when it can animate
-
-  // Build a small road graph, run the real search, and prepare the route's points.
-  function build() {
-    var rect = canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
-    if (rect.width < 10) return;
-    w = rect.width; h = rect.height;
-    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var cols = w > 520 ? 12 : 7, rows = h > 380 ? 8 : 6, r = rng(42), i, n = cols * rows;
-    var padX = 34, padTop = 46, padBot = 30, cw = (w - padX * 2) / (cols - 1), ch = (h - padTop - padBot) / (rows - 1);
-    nodes = []; edges = []; adj = [];
-    for (i = 0; i < n; i++) {
-      nodes.push({ x: padX + (i % cols) * cw + (r() - 0.5) * cw * 0.5, y: padTop + Math.floor(i / cols) * ch + (r() - 0.5) * ch * 0.5 });
-      adj.push([]);
-    }
-    function link(a, b) { edges.push([a, b]); adj[a].push(b); adj[b].push(a); }
-    for (i = 0; i < n; i++) {
-      var c = i % cols, rw = Math.floor(i / cols);
-      if (c < cols - 1) link(i, i + 1);
-      if (rw < rows - 1 && (c === 0 || r() > 0.34)) link(i, i + cols);
-      if (c < cols - 1 && rw < rows - 1 && r() < 0.16) link(i, i + cols + 1);
-    }
-    start = (rows - 2) * cols;            // lower left
-    goal = cols + (cols - 1);             // upper right
-    tap = { x: nodes[goal].x - cw * 0.3, y: nodes[goal].y - ch * 0.34 }; // the raw position, just off the road
-    function d(a, b) { var dx = nodes[a].x - nodes[b].x, dy = nodes[a].y - nodes[b].y; return Math.sqrt(dx * dx + dy * dy); }
-    // A*: cost so far plus the straight-line distance still to go.
-    var g = [], f = [], came = [], closed = [], open = [start];
-    for (i = 0; i < n; i++) { g.push(Infinity); f.push(Infinity); came.push(-1); closed.push(false); }
-    g[start] = 0; f[start] = d(start, goal); visited = [];
-    while (open.length) {
-      var best = 0;
-      for (i = 1; i < open.length; i++) if (f[open[i]] < f[open[best]]) best = i;
-      var cur = open.splice(best, 1)[0];
-      if (closed[cur]) continue;
-      closed[cur] = true; visited.push(cur);
-      if (cur === goal) break;
-      for (i = 0; i < adj[cur].length; i++) {
-        var nb = adj[cur][i];
-        if (closed[nb]) continue;
-        var cost = g[cur] + d(cur, nb);
-        if (cost < g[nb]) { g[nb] = cost; came[nb] = cur; f[nb] = cost + d(nb, goal); open.push(nb); }
-      }
-    }
-    var path = [];
-    for (var q = goal; q !== -1; q = came[q]) path.unshift(q);
-    // Real roads bend, so give each segment extra points with a slight wobble.
-    raw = [];
-    for (i = 0; i < path.length - 1; i++) {
-      var a = nodes[path[i]], b = nodes[path[i + 1]], dx = b.x - a.x, dy = b.y - a.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
-      for (var k = 0; k < 7; k++) {
-        var u = k / 7, wob = k === 0 ? 0 : (r() - 0.5) * 5;
-        raw.push({ x: a.x + dx * u - dy / len * wob, y: a.y + dy * u + dx / len * wob });
-      }
-    }
-    raw.push({ x: nodes[goal].x, y: nodes[goal].y });
-    // Douglas-Peucker: keep a point only if it sits further than a tolerance from the simplified line.
-    keep = raw.map(function () { return false; });
-    keep[0] = keep[raw.length - 1] = true;
-    (function simplify(lo, hi) {
-      var A = raw[lo], B = raw[hi], far = -1, farD = 3.2, lx = B.x - A.x, ly = B.y - A.y, ll = Math.sqrt(lx * lx + ly * ly) || 1;
-      for (var m = lo + 1; m < hi; m++) {
-        var off = Math.abs((raw[m].x - A.x) * ly - (raw[m].y - A.y) * lx) / ll;
-        if (off > farD) { farD = off; far = m; }
-      }
-      if (far > 0) { keep[far] = true; simplify(lo, far); simplify(far, hi); }
-    })(0, raw.length - 1);
-    kept = keep.filter(Boolean).length;
-  }
-
-  function label(str, x, y, color, align) {
-    ctx.font = FONT; ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = color; ctx.fillText(str, x, y);
-  }
-  function seg(t, a, b) { return clamp((t - a) / (b - a), 0, 1); }
-
-  function draw() {
-    if (!w) return;
-    var i, snap = seg(p, 0.02, 0.2), search = seg(p, 0.24, 0.52), route = seg(p, 0.56, 0.74), slim = seg(p, 0.79, 0.96);
-    ctx.clearRect(0, 0, w, h); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    var S3 = window.KP_STORY;
-    if (S3 && S3.on) { // the 3D city is showing this request (see "The pinned story on the city"): the same four stages on the real street graph, with the numbers from its own search
-      var rc = canvas.getBoundingClientRect();
-      label('start', S3.sx - rc.left, S3.sy - rc.top + 18, rgba(WHITE, 0.85), 'center');
-      label('raw lat, lon', S3.tx - rc.left, S3.ty - rc.top - 16, rgba(WHITE, 0.85 * (1 - slim)), 'center');
-      label(slim > 0 ? 'points ' + S3.pts + ' → ' + Math.round(S3.pts - (S3.pts - S3.kept) * slim)
-        : route > 0 ? 'route ' + Math.max(1, Math.round(S3.pts * route)) + ' points'
-        : search > 0 ? 'explored ' + Math.round(S3.seen * search) + ' of ' + S3.nodes + ' nodes'
-        : snap > 0 ? 'snapping to nearest road node' : 'request received', 14, 20, rgba(AMBER, 1));
-      return;
-    }
-    // roads
-    ctx.strokeStyle = rgba(GLOW, 0.2); ctx.lineWidth = 1; ctx.beginPath();
-    for (i = 0; i < edges.length; i++) { ctx.moveTo(nodes[edges[i][0]].x, nodes[edges[i][0]].y); ctx.lineTo(nodes[edges[i][1]].x, nodes[edges[i][1]].y); }
-    ctx.stroke();
-    for (i = 0; i < nodes.length; i++) { ctx.fillStyle = rgba(GLOW, 0.45); ctx.beginPath(); ctx.arc(nodes[i].x, nodes[i].y, 1.8, 0, Math.PI * 2); ctx.fill(); }
-    // search: explored nodes appear in the order A* reached them
-    var shown = Math.floor(visited.length * search);
-    for (i = 0; i < shown; i++) { var v = nodes[visited[i]]; ctx.fillStyle = rgba(GLOW, 0.75); ctx.beginPath(); ctx.arc(v.x, v.y, 4, 0, Math.PI * 2); ctx.fill(); }
-    // route: the raw polyline draws in, then thins out
-    var upto = Math.floor((raw.length - 1) * route);
-    if (upto > 0) {
-      ctx.strokeStyle = rgba(AMBER, 0.95 * (1 - slim * 0.75)); ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(raw[0].x, raw[0].y);
-      for (i = 1; i <= upto; i++) ctx.lineTo(raw[i].x, raw[i].y);
-      ctx.stroke();
-      for (i = 0; i <= upto; i++) if (!keep[i]) { ctx.fillStyle = rgba(WHITE, 0.85 * (1 - slim)); ctx.beginPath(); ctx.arc(raw[i].x, raw[i].y, 2, 0, Math.PI * 2); ctx.fill(); }
-    }
-    if (slim > 0) {
-      ctx.strokeStyle = rgba(AMBER, slim); ctx.lineWidth = 2.6; ctx.beginPath(); var first = true;
-      for (i = 0; i < raw.length; i++) if (keep[i]) { if (first) { ctx.moveTo(raw[i].x, raw[i].y); first = false; } else ctx.lineTo(raw[i].x, raw[i].y); }
-      ctx.stroke();
-      for (i = 0; i < raw.length; i++) if (keep[i]) { ctx.fillStyle = SCREEN; ctx.strokeStyle = rgba(AMBER, slim); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(raw[i].x, raw[i].y, 3.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
-    }
-    // start, the raw tap, and the snap onto the road
-    var s0 = nodes[start], g0 = nodes[goal];
-    ctx.fillStyle = rgba(AMBER, 1); ctx.beginPath(); ctx.arc(s0.x, s0.y, 5, 0, Math.PI * 2); ctx.fill();
-    label('start', s0.x, s0.y + 16, rgba(WHITE, 0.85), 'center');
-    ctx.strokeStyle = rgba(WHITE, 0.9); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(tap.x, tap.y, 5, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(tap.x - 8, tap.y); ctx.lineTo(tap.x + 8, tap.y); ctx.moveTo(tap.x, tap.y - 8); ctx.lineTo(tap.x, tap.y + 8); ctx.stroke();
-    label('raw lat, lon', tap.x, tap.y - 17, rgba(WHITE, 0.85), 'center');
-    if (snap > 0) {
-      ctx.setLineDash([3, 4]); ctx.strokeStyle = rgba(AMBER, 0.95); ctx.lineWidth = 1.4; ctx.beginPath();
-      ctx.moveTo(tap.x, tap.y); ctx.lineTo(tap.x + (g0.x - tap.x) * snap, tap.y + (g0.y - tap.y) * snap); ctx.stroke(); ctx.setLineDash([]);
-    }
-    if (snap >= 1) {
-      ctx.strokeStyle = rgba(AMBER, 1); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(g0.x, g0.y, 8, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = rgba(AMBER, 1); ctx.beginPath(); ctx.arc(g0.x, g0.y, 3, 0, Math.PI * 2); ctx.fill();
-    }
-    // readout
-    var out = slim > 0 ? 'points ' + raw.length + ' → ' + Math.round(raw.length - (raw.length - kept) * slim)
-      : route > 0 ? 'route ' + (upto + 1) + ' points'
-      : search > 0 ? 'explored ' + shown + ' of ' + nodes.length + ' nodes'
-      : snap > 0 ? 'snapping to nearest road node' : 'request received';
-    label(out, 14, 20, rgba(AMBER, 1));
-  }
-
-  function setStep() {
-    var idx = p < 0.22 ? 0 : p < 0.54 ? 1 : p < 0.77 ? 2 : 3;
-    if (meter) meter.style.transform = 'scaleX(' + p.toFixed(3) + ')';
-    if (idx === lastStep) return;
-    lastStep = idx;
-    for (var i = 0; i < steps.length; i++) steps[i].classList.toggle('on', REDUCE || i === idx);
-  }
-  function measure() { // how far the pinned block has been scrolled through, 0 to 1
-    if (REDUCE) return;
-    var rect = pin.getBoundingClientRect(), span = rect.height - window.innerHeight;
-    target = span > 0 ? clamp(-rect.top / span, 0, 1) : 0;
-  }
-  function frame() {
-    if (visible) {
-      var next = p + (target - p) * 0.14; // ease toward the scroll position
-      if (Math.abs(next - p) > 0.0004 || lastStep < 0 || (window.KP_STORY && window.KP_STORY.on)) { p = next; draw(); setStep(); } // with the 3D city on, the labels follow the model every frame
-    }
-    requestAnimationFrame(frame);
-  }
-
-  build(); measure(); draw(); setStep();
-  if (REDUCE) return;
-  window.addEventListener('scroll', measure, { passive: true });
-  window.addEventListener('resize', function () { build(); measure(); lastStep = -1; });
-  if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }, { rootMargin: '100px' }).observe(pin);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { lastStep = -1; });
-  requestAnimationFrame(frame);
-});
-
 // ---------- Scroll-in animation: cards rise, headlines reveal word by word, numbers count up ----------
 safe(function () {
   if (REDUCE || !('IntersectionObserver' in window)) return;
@@ -3598,7 +3391,7 @@ import * as THREE from './vendor/three.module.min.js';
     for (i = 0; i <= 70; i++) { var th = i / 70 * 4.6 * Math.PI, r2 = 0.012 * Math.pow(1.618034, th * 2 / Math.PI); if (r2 > 1) break; var x = r2 * Math.cos(th + t * 0.00006), z = r2 * Math.sin(th + t * 0.00006), y = 0.24 + 0.6 * (1 - r2 * r2); if (i) L(px, py, pz, x, y, z, AM, 0.7); px = x; py = y; pz = z; } // the golden spiral through it
   }
 
-  var SK = Array.prototype.map.call(document.querySelectorAll('#skills .skill-grid li'), function (li) { return li.textContent.split(',').length; }); if (!SK.length) SK = [3, 6, 5, 5, 3, 3, 7, 6];
+  var SK = Array.prototype.map.call(document.querySelectorAll('#skills .skill-grid li'), function (li) { return li.textContent.replace(/\([^)]*\)/g, '').split(',').length; }); if (!SK.length) SK = [3, 6, 5, 5, 3, 3, 7, 6]; // a comma inside brackets, as in "C++ (STL, memory management)", does not start a new item
   var SKS = (function () { var o = [Math.round(90 * DQ)], k; for (k = 0; k < SK.length; k++) o.push(o[k] + Math.round((36 + 12 * k) * DQ) + SK[k]); return o; })(); // the number of the first point of each ring (after the hub's points), and one past the last
   function skTilt(k, t) { return k * 0.42 + 0.35 * Math.sin(t * 0.00025 + k * 0.8); } function skTwist(k, t) { return k * 0.785 + t * 0.00012; }
   var skRows = document.querySelectorAll('#skills .skill-grid li'), skLit = -1, skAt = -1e9, skPick = -1;
