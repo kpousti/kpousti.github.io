@@ -543,6 +543,10 @@ html.kb-first .hud { visibility: hidden; }
 .sname .loop { position: absolute; left: 0; top: calc(100% + 8px); width: calc(100% + 2vw); aspect-ratio: 1 / 1; object-fit: cover; opacity: 0; transition: opacity 400ms; pointer-events: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 .scene[data-side="left"] .sname .loop { left: auto; right: 0; }
 .sname .loop.on { opacity: 1; }
+.head.hasclip { position: relative; }
+.head .loop { position: absolute; right: 0; top: 64px; width: min(46%, 520px); aspect-ratio: 3 / 2; object-fit: cover; opacity: 0; transition: opacity 400ms; pointer-events: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; } /* a chapter's film (Skills): in the heading's open space, where its dots were */
+.head .loop.on { opacity: 1; }
+@media (max-width: 900px) { .head .loop { top: auto; bottom: 0; right: auto; left: 0; width: min(100%, 380px); } }
 .sname .loop.wide { aspect-ratio: 3 / 2; width: min(calc(100% + 2vw), 640px, 80vh); } /* a landscape piece (Mini Maps' string map) */
 @media (max-width: 900px) { .sname .loop, .scene[data-side="left"] .sname .loop { width: min(48vw, 300px); top: calc(100% + 12px); left: 0; right: auto; } .sname .loop.wide, .scene[data-side="left"] .sname .loop.wide { width: min(66vw, 380px); } } /* (on phones every name is on the left, so every loop is too) */ /* square: at 48vw it ends above the card, in the gap the barrel's rule above leaves under the name (measured: 213px at rest on a 390-wide phone) */
 .sname small { display: block; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--accent); margin-bottom: 18px; }
@@ -2246,11 +2250,12 @@ safe(function () {
     la: { shape: 'funnel', cls: ' wide', src: 'film/leadtubes/leadtubes.mp4', small: 'film/leadtubes/leadtubes-small.mp4', poster: 'film/leadtubes/poster.webp', matte: 'film/leadtubes/matte.webp' },
     kb: { shape: 'voice', cls: ' wide', src: 'film/voice/voice.mp4', small: 'film/voice/voice-small.mp4', poster: 'film/voice/poster.webp', matte: 'film/voice/matte.webp' },
     qb: { shape: 'histogram', cls: ' wide', src: 'film/balance/balance.mp4', small: 'film/balance/balance-small.mp4', poster: 'film/balance/poster.webp', matte: 'film/balance/matte.webp' },
-    ac: { shape: 'city', cls: ' wide', src: 'film/agentcity/agentcity.mp4', small: 'film/agentcity/agentcity-small.mp4', poster: 'film/agentcity/poster.webp', matte: 'film/agentcity/matte.webp' } };
+    ac: { shape: 'city', cls: ' wide', src: 'film/agentcity/agentcity.mp4', small: 'film/agentcity/agentcity-small.mp4', poster: 'film/agentcity/poster.webp', matte: 'film/agentcity/matte.webp' },
+    tools: { host: '#skills .head', cls: ' wide', rows: { n: 8, T: 1.5, still: 1 }, src: 'film/skills/skills.mp4', small: 'film/skills/skills-small.mp4', poster: 'film/skills/poster.webp', matte: 'film/skills/matte.webp' } }; // tools: the Skills chapter's server chassis (2026-12-09). host: a chapter has no project name to hang a film under, so it sits in the heading's open space. rows: the film lights one shelf for each row of the skills table, n rows of T seconds each, as the dots did; the page lights the same row of the table from the film's own clock, and its still shows row `still` lit
   if (!('IntersectionObserver' in window)) return;
   var syncs = []; window.KP_CLIPS = {};
   Object.keys(LOOPS).forEach(function (k) {
-    var L = LOOPS[k], sc = document.querySelector('.scene[data-shape="' + L.shape + '"]'), nm = sc && sc.querySelector('.sname'); if (!nm) return;
+    var L = LOOPS[k], sc = document.querySelector(L.host || '.scene[data-shape="' + L.shape + '"]'), nm = L.host ? sc : sc && sc.querySelector('.sname'); if (!nm) return;
     var v = document.createElement('video'), ok = false, seen = false, soon = 0;
     window.KP_CLIPS[k] = 1; // this project has a film, so its dots are not drawn
     v.className = 'loop' + (L.cls || ''); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none'; v.tabIndex = -1; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
@@ -2260,10 +2265,20 @@ safe(function () {
       if (on) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { ok = false; }); } else v.pause();
     }
     syncs.push(sync);
+    function rows() { // the table's row that the film is lighting, read from the film's clock every frame while it is on screen; pointing at a row holds the film on that row
+      var K = window.KP_SK, R = L.rows;
+      if (!seen) { if (K) K.mark(-1, false); return; }
+      requestAnimationFrame(rows); if (!K || !v.classList.contains('on')) return; // the 3D scene's script or the still may arrive a moment later
+      if (!v.currentSrc) { K.mark(R.still, true); return; } // reduced motion: the still
+      var pk = K.pick(), u = v.currentTime / R.T, x = u % 1;
+      if (pk >= 0) { if (!v.paused) v.pause(); if (Math.abs(v.currentTime - (pk + 0.4) * R.T) > 0.04) v.currentTime = (pk + 0.4) * R.T; L.held = true; K.mark(pk, true); return; }
+      if (L.held) { L.held = false; sync(); }
+      K.mark(x > 0.067 && x < 0.823 ? Math.floor(u) % R.n : -1, true); // the page's own rule: a row counts as lit while its light is above 0.4
+    }
     v.addEventListener('loadedmetadata', function () { ok = true; sync(); }); v.addEventListener('error', function () { ok = false; }); // a film that will not load leaves its still
     new IntersectionObserver(function (es) { // on screen: it has to stay there a moment, so a page scrolling past does not start it
       var is = es[es.length - 1].intersectionRatio >= 0.85; clearTimeout(soon);
-      if (is) soon = setTimeout(function () { seen = true; sync(); }, 200); else if (seen) { seen = false; sync(); }
+      if (is) soon = setTimeout(function () { seen = true; sync(); if (L.rows) rows(); }, 200); else if (seen) { seen = false; sync(); }
     }, { threshold: [0.85] }).observe(v);
     new IntersectionObserver(function (es, io) { // the matte and the still first: without the matte the film's backdrop would show as a box, and without the still there would be a hole, so if either cannot be had the dots come back
       if (!es[0].isIntersecting) return; io.disconnect();
@@ -3398,6 +3413,7 @@ import * as THREE from './vendor/three.module.min.js';
   var SKS = (function () { var o = [Math.round(90 * DQ)], k; for (k = 0; k < SK.length; k++) o.push(o[k] + Math.round((36 + 12 * k) * DQ) + SK[k]); return o; })(); // the number of the first point of each ring (after the hub's points), and one past the last
   function skTilt(k, t) { return k * 0.42 + 0.35 * Math.sin(t * 0.00025 + k * 0.8); } function skTwist(k, t) { return k * 0.785 + t * 0.00012; }
   var skRows = document.querySelectorAll('#skills .skill-grid li'), skLit = -1, skAt = -1e9, skPick = -1;
+  var skHeld = false; window.KP_SK = { mark: function (k, held) { skHeld = held; skMark(k); }, pick: function () { return skPick; } }; // the Skills film lights the rows from its own clock (see "Rendered loops")
   function skMark(k) { if (k === skLit) return; if (skLit >= 0 && skRows[skLit]) skRows[skLit].classList.remove('lit'); if (k >= 0 && skRows[k]) skRows[k].classList.add('lit'); skLit = k; } // which row of the table is lit with its ring
   Array.prototype.forEach.call(skRows, function (li, k) { li.addEventListener('pointerenter', function () { skPick = k; }); li.addEventListener('pointerleave', function () { if (skPick === k) skPick = -1; }); }); // point at a row and its ring lights
   function dsStack(t) { // Skills: one ring for each row of the table under it, carrying one bead for each thing in that row. The rings take turns to light, and the row each one stands for lights with it
@@ -4348,7 +4364,7 @@ import * as THREE from './vendor/three.module.min.js';
     camL.copy(camera.position); city.worldToLocal(camL); dMat.uniforms.uS.value = S * 6 * renderer.getPixelRatio() * (LITE && post && post.k ? post.k : 1); // points are sized in the model's own units
     for (var ai = 0; ai < ASM.length; ai++) if (ASM[ai].g) showAsm(ASM[ai], mo && (ASM[ai] === sA || ASM[ai] === sB) ? 0 : (prev && prev.asm === ASM[ai] ? 1 - m : 0) + (cur && cur.asm === ASM[ai] ? m : 0), t, yaw, !(cur && cur.asm === ASM[ai]));
     mG.visible = false; if (mo) morph(sA, sB, m, t, yaw);
-    if (skLit >= 0 && t - skAt > 250) skMark(-1); // the Skills model is no longer showing: no row stays lit
+    if (skLit >= 0 && !skHeld && t - skAt > 250) skMark(-1); // the Skills model is no longer showing: no row stays lit (unless the film is lighting it)
     var tubeSegs = Math.round((route.length - 1) * PER * smooth(draw));
     routeMeshes.forEach(function (m) { m.geometry && m.geometry.setDrawRange(0, tubeSegs * RADIAL * 6); });
     pinB.visible = story ? sp >= 0.2 : draw >= 1;
