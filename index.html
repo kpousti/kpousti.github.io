@@ -547,6 +547,8 @@ html.kb-first .hud { visibility: hidden; }
 .head.hasclip { position: relative; }
 .head .loop { position: absolute; right: 0; top: 64px; width: min(46%, 520px); aspect-ratio: 3 / 2; object-fit: cover; opacity: 0; transition: opacity 400ms; pointer-events: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; } /* a chapter's film (Skills): in the heading's open space, where its dots were */
 .head .loop.on { opacity: 1; }
+.head .loop.key { pointer-events: auto; cursor: pointer; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } /* Contact's telegraph key can be pressed */
+.head img.loop { transition: none; opacity: 0; } .head img.loop.on { opacity: 1; }
 @media (max-width: 900px) { .head .loop { top: auto; bottom: 0; right: auto; left: 0; width: min(100%, 380px); } }
 .sname .loop.wide { aspect-ratio: 3 / 2; width: min(calc(100% + 2vw), 640px, 80vh); } /* a landscape piece (Mini Maps' string map) */
 @media (max-width: 900px) { .sname .loop, .scene[data-side="left"] .sname .loop { width: min(48vw, 300px); top: calc(100% + 12px); left: 0; right: auto; } .sname .loop.wide, .scene[data-side="left"] .sname .loop.wide { width: min(66vw, 380px); } } /* (on phones every name is on the left, so every loop is too) */ /* square: at 48vw it ends above the card, in the gap the barrel's rule above leaves under the name (measured: 213px at rest on a 390-wide phone) */
@@ -2254,6 +2256,7 @@ safe(function () {
     qb: { shape: 'histogram', cls: ' wide', src: 'film/walkforward/walkforward.mp4', small: 'film/walkforward/walkforward-small.mp4', poster: 'film/walkforward/poster.webp', matte: 'film/walkforward/matte.webp' },
     ac: { shape: 'city', cls: ' wide', src: 'film/agentcity/agentcity.mp4', small: 'film/agentcity/agentcity-small.mp4', poster: 'film/agentcity/poster.webp', matte: 'film/agentcity/matte.webp' },
     gears: { shape: 'scc', cls: ' wide', src: 'film/tarjan/tarjan.mp4', small: 'film/tarjan/tarjan-small.mp4', poster: 'film/tarjan/poster.webp', matte: 'film/tarjan/matte.webp' },
+    tk: { host: '#contact .head', cls: ' wide', key: { up: 'film/contact/key-up.webp', down: 'film/contact/key-down.webp' }, src: 'film/contact/contact.mp4', small: 'film/contact/contact-small.mp4', poster: 'film/contact/poster.webp', matte: 'film/contact/matte.webp' }, // tk: the Contact chapter's telegraph key, sending K I A as the dots did. key: press and hold on it and you are the operator (two stills from the film's own camera: key down with its lamp lit, key up)
     tools: { host: '#skills .head', cls: ' wide', rows: { n: 8, T: 1.5, still: 1 }, src: 'film/skills/skills.mp4', small: 'film/skills/skills-small.mp4', poster: 'film/skills/poster.webp', matte: 'film/skills/matte.webp' } }; // tools: the Skills chapter's server chassis (2026-12-09). host: a chapter has no project name to hang a film under, so it sits in the heading's open space. rows: the film lights one shelf for each row of the skills table, n rows of T seconds each, as the dots did; the page lights the same row of the table from the film's own clock, and its still shows row `still` lit
   if (!('IntersectionObserver' in window)) return;
   var syncs = []; window.KP_CLIPS = {};
@@ -2265,10 +2268,17 @@ safe(function () {
     v.className = 'loop' + (L.cls || ''); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none'; v.tabIndex = -1; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
     nm.classList.add('hasclip'); nm.appendChild(v);
     function sync() { // playing exactly while it can play, nearly all of it is on screen, and nothing has paused the page; paused, it holds its picture
-      var on = ok && seen && !window.KP_PAUSED && !document.hidden;
+      var on = ok && seen && !L.keying && !window.KP_PAUSED && !document.hidden;
       if (on) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { ok = false; }); } else v.pause();
     }
     syncs.push(sync);
+    if (L.key) (function () { // the visitor keys it: while a press is held the key is down and the lamp lit, between presses it is up, and two and a half seconds after the last press the film takes over again (the dots' own rule)
+      var kim = new Image(), kT = 0;
+      kim.className = v.className + ' key'; kim.alt = ''; kim.setAttribute('aria-hidden', 'true'); kim.draggable = false; nm.appendChild(kim); v.classList.add('key');
+      function up() { if (!L.keying) return; kim.src = L.key.up; clearTimeout(kT); kT = setTimeout(function () { kim.classList.remove('on'); L.keying = false; sync(); }, 2500); }
+      function down(e) { if (!v.classList.contains('on')) return; e.preventDefault(); clearTimeout(kT); L.keying = true; v.pause(); kim.style.webkitMaskImage = kim.style.maskImage = v.style.maskImage; kim.src = L.key.down; kim.classList.add('on'); }
+      [v, kim].forEach(function (el) { el.addEventListener('pointerdown', down); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('pointerleave', up); });
+    })();
     function rows() { // the table's row that the film is lighting, read from the film's clock every frame while it is on screen; pointing at a row holds the film on that row
       var K = window.KP_SK, R = L.rows;
       if (!seen) { if (K) K.mark(-1, false); return; }
@@ -2287,7 +2297,7 @@ safe(function () {
     new IntersectionObserver(function (es, io) { // the matte and the still first: without the matte the film's backdrop would show as a box, and without the still there would be a hole, so if either cannot be had the dots come back
       if (!es[0].isIntersecting) return; io.disconnect();
       var im = new Image(), po = new Image(), got = 0, go = function () { if (++got < 2) return;
-        v.style.webkitMaskImage = v.style.maskImage = 'url(' + L.matte + ')'; v.poster = L.poster; ready = true; show();
+        v.style.webkitMaskImage = v.style.maskImage = 'url(' + L.matte + ')'; v.poster = L.poster; ready = true; show(); if (L.key) { new Image().src = L.key.down; new Image().src = L.key.up; } // the two stills are in hand before the first press
         if (!REDUCE) { v.src = window.innerWidth < 700 ? L.small : L.src; v.preload = 'auto'; v.load(); } }; // reduced motion: the still only, and the film is never fetched
       im.onload = po.onload = go; im.onerror = po.onerror = function () { delete window.KP_CLIPS[k]; }; im.src = L.matte; po.src = L.poster;
     }, { rootMargin: '150% 0px' }).observe(sc);
