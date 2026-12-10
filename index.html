@@ -544,6 +544,7 @@ html.kb-first .hud { visibility: hidden; }
 .scene[data-side="left"] .sname .loop { left: auto; right: 0; }
 .sname .loop.on { opacity: 1; }
 .sname.far .loop.on { opacity: 0; }
+.sname .loop.crop { -webkit-mask-size: auto 100%; mask-size: auto 100%; -webkit-mask-position: center; mask-position: center; } /* a 3:2 film shown as its middle square (Market Debrief's dial, a tall piece): the matte is cropped the same way the picture is */
 .head.hasclip { position: relative; }
 .head .loop { position: absolute; right: 0; top: 64px; width: min(46%, 520px); aspect-ratio: 3 / 2; object-fit: cover; opacity: 0; transition: opacity 400ms; pointer-events: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; } /* a chapter's film (Skills): in the heading's open space, where its dots were */
 .head .loop.on { opacity: 1; }
@@ -2247,7 +2248,7 @@ safe(function () {
 // has begun to leave, so the loop goes by its own box). Since 2026-12-09 (Kia: "no dots animations") a project that has a film never draws its dots: the film's still picture stands in its place from the moment the scene comes near,
 // and the film plays over it while it is on screen. With reduced motion the still is all there is. Only if the still or its matte cannot be had do the dots come back. Keyed by the 3D scene's own name for the project. ----------
 safe(function () {
-  var LOOPS = { md: { shape: 'candles', src: 'film/dial/dial.mp4', small: 'film/dial/dial-small.mp4', poster: 'film/dial/poster.webp', matte: 'film/dial/matte.webp' },
+  var LOOPS = { md: { shape: 'candles', cls: ' crop', src: 'film/dial/dial.mp4', small: 'film/dial/dial-small.mp4', poster: 'film/dial/poster.webp', matte: 'film/dial/matte.webp' },
     mm: { shape: 'wavefront', cls: ' wide', src: 'film/map/map.mp4', small: 'film/map/map-small.mp4', poster: 'film/map/poster.webp', matte: 'film/map/matte.webp' },
     rec: { shape: 'signal', cls: ' wide', src: 'film/recorder/recorder.mp4', small: 'film/recorder/recorder-small.mp4', poster: 'film/recorder/poster.webp', matte: 'film/recorder/matte.webp' },
     mg: { shape: 'spiral', cls: ' wide', src: 'film/splitflap/splitflap.mp4', small: 'film/splitflap/splitflap-small.mp4', poster: 'film/splitflap/poster.webp', matte: 'film/splitflap/matte.webp' },
