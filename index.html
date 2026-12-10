@@ -543,6 +543,7 @@ html.kb-first .hud { visibility: hidden; }
 .sname .loop { position: absolute; left: 0; top: calc(100% + 8px); width: calc(100% + 2vw); aspect-ratio: 1 / 1; object-fit: cover; opacity: 0; transition: opacity 400ms; pointer-events: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 .scene[data-side="left"] .sname .loop { left: auto; right: 0; }
 .sname .loop.on { opacity: 1; }
+.sname.far .loop.on { opacity: 0; }
 .head.hasclip { position: relative; }
 .head .loop { position: absolute; right: 0; top: 64px; width: min(46%, 520px); aspect-ratio: 3 / 2; object-fit: cover; opacity: 0; transition: opacity 400ms; pointer-events: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; } /* a chapter's film (Skills): in the heading's open space, where its dots were */
 .head .loop.on { opacity: 1; }
@@ -2209,6 +2210,7 @@ safe(function () {
       var off = (r.top + r.height / 2 - H / 2) / H; // 0 when the scene is centred, about ±1 a screen away
       o.m.style.transform = 'translate3d(0,' + (wide ? off * -90 : off * -30) + 'px,0)';
       o.m.style.opacity = wide ? clamp(1.25 - Math.abs(off) * 1.6, 0, 1) : 1;
+      o.m.classList.toggle('far', wide && Math.abs(off) > 0.3); // its film shows only while the project is near the middle of the screen: the names drift up to 90px, and a film still showing as its project leaves would peek out from behind the next project's card
     });
   }
   function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
@@ -2256,11 +2258,12 @@ safe(function () {
   var syncs = []; window.KP_CLIPS = {};
   Object.keys(LOOPS).forEach(function (k) {
     var L = LOOPS[k], sc = document.querySelector(L.host || '.scene[data-shape="' + L.shape + '"]'), nm = L.host ? sc : sc && sc.querySelector('.sname'); if (!nm) return;
-    var v = document.createElement('video'), ok = false, seen = false, soon = 0;
+    var v = document.createElement('video'), ok = false, seen = false, soon = 0, ready = false, part = 0;
+    function show() { v.classList.toggle('on', ready && part >= 0.6); } // its picture shows while most of it is on screen: a film on its way out would otherwise peek from behind the next project's card (the names drift as the page scrolls)
     window.KP_CLIPS[k] = 1; // this project has a film, so its dots are not drawn
     v.className = 'loop' + (L.cls || ''); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none'; v.tabIndex = -1; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
     nm.classList.add('hasclip'); nm.appendChild(v);
-    function sync() { // playing exactly while it can play, nearly all of it is on screen, and nothing has paused the page; whether it plays or not, its picture stays where it is
+    function sync() { // playing exactly while it can play, nearly all of it is on screen, and nothing has paused the page; paused, it holds its picture
       var on = ok && seen && !window.KP_PAUSED && !document.hidden;
       if (on) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { ok = false; }); } else v.pause();
     }
@@ -2277,13 +2280,13 @@ safe(function () {
     }
     v.addEventListener('loadedmetadata', function () { ok = true; sync(); }); v.addEventListener('error', function () { ok = false; }); // a film that will not load leaves its still
     new IntersectionObserver(function (es) { // on screen: it has to stay there a moment, so a page scrolling past does not start it
-      var is = es[es.length - 1].intersectionRatio >= 0.85; clearTimeout(soon);
+      part = es[es.length - 1].intersectionRatio; show(); var is = part >= 0.85; clearTimeout(soon);
       if (is) soon = setTimeout(function () { seen = true; sync(); if (L.rows) rows(); }, 200); else if (seen) { seen = false; sync(); }
-    }, { threshold: [0.85] }).observe(v);
+    }, { threshold: [0.6, 0.85] }).observe(v);
     new IntersectionObserver(function (es, io) { // the matte and the still first: without the matte the film's backdrop would show as a box, and without the still there would be a hole, so if either cannot be had the dots come back
       if (!es[0].isIntersecting) return; io.disconnect();
       var im = new Image(), po = new Image(), got = 0, go = function () { if (++got < 2) return;
-        v.style.webkitMaskImage = v.style.maskImage = 'url(' + L.matte + ')'; v.poster = L.poster; v.classList.add('on');
+        v.style.webkitMaskImage = v.style.maskImage = 'url(' + L.matte + ')'; v.poster = L.poster; ready = true; show();
         if (!REDUCE) { v.src = window.innerWidth < 700 ? L.small : L.src; v.preload = 'auto'; v.load(); } }; // reduced motion: the still only, and the film is never fetched
       im.onload = po.onload = go; im.onerror = po.onerror = function () { delete window.KP_CLIPS[k]; }; im.src = L.matte; po.src = L.poster;
     }, { rootMargin: '150% 0px' }).observe(sc);
