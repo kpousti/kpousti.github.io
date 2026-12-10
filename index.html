@@ -40,18 +40,18 @@
    The one bright thing on each screen is the 3D model (built in Blender), which always has clear space of its own. */
 :root {
   color-scheme: dark;
-  /* The Hardwood colours: the page's one look since 2026-12-06 (Garage for a day before it). They match THEMES.volt in the script, so the page is the same with scripts off. */
+  /* The Hardwood colours: the page's one look since 2026-12-06 (Garage for a day before it), tuned on 2026-12-09 (brighter text, clearer rules, a lighter orange). They match THEMES.volt in the script, so the page is the same with scripts off. */
   --ink: #130d09;        /* page base: dark walnut */
-  --panel: 30, 21, 15;   /* framed screens and cards, as r,g,b */
-  --line: #3a2a1e;       /* hairlines: the sheet's rules */
-  --text: #d8cbbd;       /* body text */
-  --text-dim: #a59383;   /* secondary text and labels: 6.5:1 on the page, 6.1:1 on panels */
-  --bright: #f8efe4;     /* headings */
-  --accent: #f0792b;     /* orange */
-  --ink-rgb: 19, 13, 9; --screen: #0c0806; --accent-rgb: 240, 121, 43; --on-accent: #130d09;
+  --panel: 27, 19, 13;   /* framed screens and cards, as r,g,b */
+  --line: #4a3626;       /* hairlines: the sheet's rules */
+  --text: #e2d5c6;       /* body text: 13.4:1 on the page */
+  --text-dim: #b3a08e;   /* secondary text and labels: 7.7:1 on the page, 7.3:1 on panels */
+  --bright: #fbf3e9;     /* headings */
+  --accent: #f4843a;     /* orange: 7.5:1 on the page, 7.2:1 on panels */
+  --ink-rgb: 19, 13, 9; --screen: #0c0806; --accent-rgb: 244, 132, 58; --on-accent: #130d09;
   --edge: 255, 255, 255; /* hairline highlights on glass: white on dark themes, black on the light one */
   /* Text colors inside the dark project screens (they stay dark in every theme). */
-  --s-text: #d8cbbd; --s-dim: #a59383; --s-bright: #f8efe4; --s-line: #3a2a1e; --s-accent: #f0792b;
+  --s-text: #e2d5c6; --s-dim: #b3a08e; --s-bright: #fbf3e9; --s-line: #4a3626; --s-accent: #f4843a;
   --glow: 98, 152, 255;  /* cursor light and scene color, as r,g,b; JS retints it per chapter */
   --font-display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
   --font-body: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif;
@@ -78,6 +78,7 @@ p, li { text-wrap: pretty; }
 
 a { color: inherit; text-decoration: none; }
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
+summary:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } /* the page's orange in place of the browser's own ring; a button keeps its own corners */
 [tabindex="-1"]:focus { outline: none; } /* a section that a link has moved the focus to: it is not a control, so it gets no ring */
 ::selection { background: var(--accent); color: var(--on-accent); }
 
@@ -225,6 +226,7 @@ body.nav #map { z-index: 31; }
 .wins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; }
 .wins li { padding: 12px 0 0; font-size: 0.94rem; }
 .wins li::before { display: block; margin-bottom: 12px; }
+@media (min-width: 901px) { @supports (grid-template-rows: subgrid) { .wins li { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; align-content: start; } } } /* four across: the labels, titles and texts share rows, so a label that wraps cannot push its own title lower than its neighbours' */
 
 .wins b { display: block; font-family: var(--font-mono); font-weight: 400; font-size: 12.5px; letter-spacing: 0.02em; color: var(--text-dim); margin-bottom: 8px; }
 .wins strong { display: block; font-family: var(--font-display); font-weight: 500; font-size: 1.12rem; line-height: 1.25; color: var(--bright); margin-bottom: 6px; }
@@ -319,6 +321,7 @@ h3 .ios-ico { display: inline-block; width: 22px; height: 22px; border-radius: 6
 }
 .screen-bar span:first-child { white-space: nowrap; } .screen-bar span + span { text-align: right; } /* the demo's name stays on one line; a long note wraps under itself, at the right */
 .screen-bar span:last-child { text-align: right; }
+@media (max-width: 700px) { .screen-bar { flex-wrap: wrap; row-gap: 2px; } .screen-bar span:last-child { flex-basis: 100%; text-align: left; } } /* phones: the note gets its own line under the demo's name instead of breaking into one word a line */
 .screen-bar b { color: var(--accent); font-weight: 500; }
 span.live::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 7px; vertical-align: 1px; animation: blink 1.6s ease-in-out infinite; }
 @keyframes blink { 50% { opacity: 0.25; } }
@@ -326,6 +329,7 @@ span.live::before { content: ""; display: inline-block; width: 6px; height: 6px;
 .feature-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
 .feature-head a { padding: 8px 0; margin: -8px 0; font-family: var(--font-mono); font-size: 12.5px; color: var(--accent); border-bottom: 1px solid transparent; white-space: nowrap; }
 .feature-head a:hover { border-color: var(--accent); }
+@media (min-width: 901px) { .feature-head { flex-wrap: nowrap; } .feature-head h3 { min-width: 0; } } /* a long title wraps beside the link, so "View code" stays at the right on every card */
 .feature-body p { margin: 8px 0 0; font-size: 0.94rem; }
 
 .build h3 { font-size: 1.12rem; }
@@ -445,6 +449,7 @@ footer { padding: 0 24px 96px; text-align: left; max-width: 1128px; margin: 0 au
 .curtain b, .reel-card b { font-family: var(--font-display); font-weight: 600; font-stretch: 86%; font-size: clamp(3.2rem, 11vw, 9rem); line-height: 1; letter-spacing: -0.03em; color: var(--bright); white-space: nowrap; }
 .top-link { display: block; width: max-content; margin: 0 0 8px -12px; padding: 8px 12px; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.02em; color: var(--accent); }
 .colophon { display: block; margin-top: 10px; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.02em; }
+footer .links { margin: 0 0 28px; padding-top: 28px; border-top: 1px solid var(--line); } /* the page ends on how to reach him: the home screen's own three links, on their own rule */
 
 /* ---------- Smaller screens ---------- */
 @media (max-width: 900px) {
@@ -537,8 +542,9 @@ html.kb-first .hud { visibility: hidden; }
 #builds .scene > article { width: min(610px, 100%); }
 #builds .sname { width: calc(100% - 660px); }
 #builds .sname b { font-size: clamp(2.4rem, 4.4vw, 4.3rem); }
-.ios-stage { display: flex; align-items: center; gap: 6px; padding: 0 0 0 18px; }
+.ios-stage { display: flex; align-items: flex-start; gap: 6px; padding: 0 0 0 18px; } /* the list hangs level with the phone's top, like everything else in the card */
 .ios-feats { flex: 1; min-width: 0; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 901px) { .ios-feats { margin-top: 26px; } } /* the phone's own top margin, so the two start on one line */
 .ios-feat { display: block; width: 100%; text-align: left; padding: 14px 14px 14px 16px; border: 0; border-left: 2px solid var(--line); background: none; color: var(--text-dim); font: inherit; font-size: 0.94rem; line-height: 1.45; cursor: pointer; }
 .ios-feat b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 1rem; color: var(--text); margin-bottom: 3px; }
 .ios-feat[aria-pressed="true"] { border-left-color: var(--accent); background: rgba(var(--edge), 0.05); color: var(--text); }
@@ -691,7 +697,7 @@ try {
   <section class="hero" id="top" data-scene="drift">
     <p class="eyebrow">Software engineer · San Diego, CA</p>
     <h1>Kia Pousti</h1>
-    <p class="hero-role" id="hook">Fast graph systems. <em>Practical AI.</em></p>
+    <p class="hero-role" id="hook">C++ routing engines. <em>Applied AI.</em></p>
     <p class="hero-pitch">I build routing engines in C++ and applied AI in Python. <span class="has-mouse">Scroll: the Galton board becomes a pricing tree, then a street map. Point at any corner of it and A* plans the route there, live.</span><span class="has-touch">Scroll: the Galton board becomes a pricing tree, then a street map, and A* plans a route across it, live.</span></p>
     <div class="actions">
       <a class="btn primary" href="#projects">See the work</a>
@@ -729,12 +735,12 @@ try {
         <div class="glass prose" data-reveal>
           <p>I studied <strong>Mathematics and Computer Science at UC San Diego</strong>, with a minor in Sociology, and graduated in June 2026. Today I am a <strong>developer at Solar Turbines</strong>, a Caterpillar company, in its IT rotational program.</p>
           <p>The work I enjoy most is <strong>graph algorithms, routing and data layouts</strong>. I wrote an A* engine in C++ that routes over about 1.2 million road nodes.</p>
-          <p>I also build <strong>applied AI</strong>: anomaly detection prototypes with tests and case studies, and LLM agents that call tools to answer real questions. Every project on this page runs a small live demo.</p>
+          <p>I also build <strong>applied AI</strong>: anomaly detection prototypes with tests and case studies, and LLM agents that call tools to answer real questions. The A*, Dijkstra and Tarjan demos run the real algorithms in your browser.</p>
         </div>
         <ul class="stats">
           <li class="glass" data-reveal><span class="num" data-count="1.2" data-decimals="1" data-suffix="M">1.2M</span><span class="what">road nodes in my A* routing engine, with about 2.5M edges</span></li>
           <li class="glass" data-reveal><span class="num" data-count="89" data-decimals="0" data-suffix="%">89%</span><span class="what">smaller route payloads after polyline simplification</span></li>
-          <li class="glass" data-reveal><span class="num">0.22 → 0.47</span><span class="what">fault recall, baseline versus Isolation Forest</span></li>
+          <li class="glass" data-reveal><span class="num">0.22 → 0.47</span><span class="what">fault recall on synthetic data, baseline versus Isolation Forest</span></li>
           <li class="glass" data-reveal><span class="num">PR #2973</span><span class="what">Tarjan's algorithm contributed to TheAlgorithms/C++</span></li>
         </ul>
       </div>
@@ -790,8 +796,8 @@ try {
     <div class="wrap">
       <header class="head" data-reveal>
         <p class="eyebrow">Projects</p>
-        <h2>Four projects, all running live.</h2>
-        <p class="sub">One project per screen, each running a live demo.</p>
+        <h2>Four projects, each with a demo.</h2>
+        <p class="sub">Three run the real algorithm in your browser. The telemetry screen is an illustration.</p>
       </header>
     </div>
 
@@ -846,7 +852,7 @@ try {
             <p>A public library of applied-AI prototypes for industrial IT problems. Each one ships with a case study, a pytest suite and GitHub Actions CI, and uses synthetic data only.</p>
             <ul class="points">
               <li>Benchmarked a rolling z-score baseline against an Isolation Forest on sensor telemetry.</li>
-              <li>The model doubled fault recall, from 0.22 to 0.47, and caught slow-drift failures the baseline missed.</li>
+              <li>On synthetic data, the model doubled fault recall, from 0.22 to 0.47, and caught slow-drift failures the baseline missed.</li>
             </ul>
             <ul class="chips"><li>Python</li><li>scikit-learn</li><li>pandas</li><li>pytest</li><li>GitHub Actions</li></ul>
           </div>
@@ -860,9 +866,9 @@ try {
           </div>
           <div class="feature-body">
             <div class="feature-head"><h3>Mini Maps, a weighted shortest-path engine</h3><a href="https://github.com/kpousti/mini-maps-cpp">View code ↗</a></div>
-            <p>An adjacency-list graph engine with O(V + E) traversal across weighted and unweighted networks.</p>
+            <p>An adjacency-list graph engine for weighted and unweighted networks: BFS in O(V + E), Dijkstra in O(E log V).</p>
             <ul class="points">
-              <li>BFS and binary-heap Dijkstra, O(E log V), with deterministic path reconstruction.</li>
+              <li>Binary-heap Dijkstra with deterministic path reconstruction.</li>
               <li>Modular components and a reproducible Make build.</li>
             </ul>
             <ul class="chips"><li>C++</li><li>Dijkstra</li><li>BFS</li><li>Make</li></ul>
@@ -895,7 +901,7 @@ try {
     <div class="wrap">
       <header class="head" data-reveal>
         <p class="eyebrow">Side builds</p>
-        <h2>Built for my own daily use.</h2>
+        <h2>Built on my own time.</h2>
         <p class="sub">Seven personal projects, some finished and some still in progress. The screens show sample data.</p>
       </header>
       <div class="scenes">
@@ -940,7 +946,7 @@ try {
           <div class="screen"><canvas role="img" data-demo="backtest" aria-label="Animated equity curve with walk-forward windows"></canvas></div>
           <div class="feature-body">
             <div class="feature-head"><h3>Quant Backtest Lab</h3><span class="status">Research</span></div>
-            <p>A paper-trading framework for a trend strategy, with walk-forward validation and trading costs modeled. Results are reported as they are.</p>
+            <p>A paper-trading framework for a trend strategy, with walk-forward validation and trading costs modeled. The screen shows sample data, not results.</p>
             <ul class="chips"><li>Python</li><li>Walk-forward</li><li>Cost modeling</li></ul>
           </div>
         </article>
@@ -1062,7 +1068,9 @@ try {
   </section>
 </main>
 
-<footer><a class="top-link" href="#top">Back to top ↑</a>© 2026 Kia Pousti. All rights reserved. Designed and built by Kia Pousti. The A*, Dijkstra and Tarjan demos on this page run the real algorithms in your browser.<span class="colophon">Set in Bricolage Grotesque and IBM Plex. Hand-written HTML, CSS and JavaScript, with no frameworks.</span></footer>
+<footer>
+  <div class="links"><a href="mailto:kiapousti@gmail.com">Email</a><a href="https://www.linkedin.com/in/kiapousti">LinkedIn</a><a href="https://github.com/kpousti">GitHub</a></div>
+  <a class="top-link" href="#top">Back to top ↑</a>© 2026 Kia Pousti. All rights reserved. Designed and built by Kia Pousti. The A*, Dijkstra and Tarjan demos on this page run the real algorithms in your browser.<span class="colophon">Set in Bricolage Grotesque and IBM Plex. Hand-written HTML, CSS and JavaScript, with no frameworks.</span></footer>
 
 <div class="kb" id="kb" data-pose="hero" hidden>
   <button class="kb-fig" id="kb-fig" type="button" aria-label="Kia-bot. Press for a fact.">
@@ -1086,7 +1094,7 @@ try {
 function safe(part) { try { part(); } catch (e) { if (window.console) console.error(e); } }
 // ---------- The page's colours: Hardwood, the one look since 2026-12-06 (Kia's choice; the colour picker, the four other looks and the ocean backdrop of the first of them are gone). Every colour on the page and in the animations comes from here; the same values are in :root in the stylesheet, for the page without scripts. ----------
 var THEMES = {
-  volt:    { name: 'Hardwood',     scheme: 'dark',  ink: '#130d09', inkRgb: '19,13,9',    panel: '30,21,15',   screen: '#0c0806', panelc: '#1b130d', line: '#3a2a1e', text: '#d8cbbd', dim: '#a59383', bright: '#f8efe4', accent: '#f0792b', accentRgb: '240,121,43',  onAccent: '#130d09', edge: '255,255,255', grain: 0.045,
+  volt:    { name: 'Hardwood',     scheme: 'dark',  ink: '#130d09', inkRgb: '19,13,9',    panel: '27,19,13',   screen: '#0c0806', panelc: '#1b130d', line: '#4a3626', text: '#e2d5c6', dim: '#b3a08e', bright: '#fbf3e9', accent: '#f4843a', accentRgb: '244,132,58',  onAccent: '#130d09', edge: '255,255,255', grain: 0.045,
              demo: { glow: '190,165,140', white: '248,239,228', dim: '150,134,118', palette: ['190,165,140', '240,121,43', '120,200,170', '230,200,120', '248,239,228'] } },
 };
 // Colors the project screens draw with, and the colors the page-wide scenes draw with. applyTheme fills both.
@@ -2520,28 +2528,6 @@ safe(function () {
   window.addEventListener('scroll', queue, { passive: true });
   window.addEventListener('resize', queue);
   update();
-});
-
-// ---------- Hero: a line under the name that changes every week ----------
-safe(function () {
-  var el = document.getElementById('hook');
-  if (!el) return;
-  var hooks = [
-    'Fast graph systems. <em>Practical AI.</em>',
-    'I think in graphs. <em>Then I ship them.</em>',
-    '1.2 million road nodes. <em>One shortest path.</em>',
-    'Math first. <em>Then the code.</em>',
-    'Manual work in. <em>Software out.</em>',
-    'Fast code starts with <em>the right data layout.</em>',
-    'Every demo here runs <em>the real algorithm.</em>',
-    'From Galois theory <em>to A* search.</em>',
-    'Hours saved is <em>my favorite metric.</em>',
-    'Built by hand. <em>No frameworks.</em>',
-    'Routes, agents and <em>anomalies caught early.</em>',
-    'The model caught <em>what the baseline missed.</em>'
-  ];
-  var week = Math.floor(Date.now() / (7 * 24 * 3600 * 1000)); // whole weeks since 1970, so the line turns over every seven days
-  el.innerHTML = hooks[week % hooks.length];
 });
 
 var IOS_LIVE = null; // the one phone demo whose own screen scrolls, if any (see its styles)
