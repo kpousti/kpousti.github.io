@@ -259,13 +259,23 @@ body.nav #map { z-index: 31; }
 .build .screen canvas { height: 240px; }
 .build.wide .screen canvas { height: 330px; }
 /* Side builds as small working iPhone apps. The frame, the status bar and the tab bar are built by script round the same live canvas; every control works, and all of it is sample data. Without script the plain demo screen stays. */
-#builds .build .screen.ios { width: 250px; height: 500px; box-sizing: border-box; margin: 26px auto 22px; padding: 0; border: 9px solid #06080c; border-radius: 42px; overflow: hidden; display: flex; flex-direction: column; background: #000; color: #f2f2f7;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; font-size: 12px; line-height: 1.3; letter-spacing: 0;
-  box-shadow: 0 0 0 1px rgba(var(--edge), 0.28), 0 0 0 3px #161b25, 0 0 0 4px rgba(var(--edge), 0.12), 0 34px 60px -28px rgba(0, 0, 0, 0.85); }
-.ios::before { content: ""; position: absolute; z-index: 3; top: 10px; left: 50%; width: 62px; height: 18px; margin-left: -31px; border-radius: 10px; background: #000; box-shadow: 0 0 0 1px #111; }
-.ios::after { content: ""; position: absolute; z-index: 3; bottom: 6px; left: 50%; width: 84px; height: 4px; margin-left: -42px; border-radius: 2px; background: rgba(255, 255, 255, 0.55); pointer-events: none; }
-.ios-status { flex: none; height: 38px; display: flex; justify-content: space-between; align-items: center; padding: 4px 20px 0 24px; font-weight: 600; font-size: 12px; }
-.ios-status svg { display: block; }
+/* The phone is drawn as the object it is (Kia, 2026-12-10: "make the phone more realistic"): a titanium band with its buttons, a black bezel, glass over the screen, the island with its lens. All of it CSS; the screen inside is live.
+   .ios-device is the body, built by script round the screen; .screen.ios is the display, and its border is the bezel. The display is an iPhone's in proportion: 250 x 540 here for 393 x 852 points. */
+.ios-device { position: relative; z-index: 0; flex: none; width: 272px; box-sizing: border-box; margin: 26px auto 22px; padding: 3px; border-radius: 47px;
+  background: linear-gradient(135deg, #a8a29b 0%, #4c4946 15%, #7b7670 35%, #302f2d 56%, #86817a 80%, #4f4c49 100%); /* the band, catching the light at two corners */
+  box-shadow: 0 0 0 0.5px #0b0a09, 0 46px 70px -36px rgba(0, 0, 0, 0.95), 0 20px 32px -20px rgba(0, 0, 0, 0.75); }
+.ios-device::before { content: ""; position: absolute; z-index: -1; inset: 0 -2.5px; pointer-events: none; /* its buttons: the action button and two volume keys on the left, the side button on the right */
+  background: linear-gradient(#8d8881, #474441) 0 104px / 4px 20px no-repeat, linear-gradient(#8d8881, #474441) 0 146px / 4px 38px no-repeat, linear-gradient(#8d8881, #474441) 0 194px / 4px 38px no-repeat, linear-gradient(#8d8881, #474441) 100% 168px / 4px 62px no-repeat; }
+.ios-device::after { content: ""; position: absolute; z-index: 1; inset: 11px; border-radius: 36px; pointer-events: none; /* glass: one soft reflection across the top corner and the faintest edge; it never takes a tap */
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.02) 22%, rgba(255, 255, 255, 0) 40%); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.05); }
+#builds .build .screen.ios { width: auto; height: 556px; box-sizing: border-box; margin: 0; padding: 0; border: 8px solid #040404; border-radius: 44px; overflow: hidden; display: flex; flex-direction: column; background: #000; color: #f2f2f7;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; font-size: 12px; line-height: 1.3; letter-spacing: 0; }
+.ios::after { content: ""; position: absolute; z-index: 3; bottom: 6px; left: 50%; width: 90px; height: 4px; margin-left: -45px; border-radius: 2px; background: rgba(255, 255, 255, 0.6); pointer-events: none; }
+.ios-status { flex: none; height: 37px; display: grid; grid-template-columns: 1fr 78px 1fr; align-items: center; padding-top: 6px; font-weight: 600; font-size: 12.5px; letter-spacing: -0.01em; }
+.ios-status > span { text-align: center; padding-left: 6px; }
+.ios-status svg { display: block; justify-self: center; margin-right: 5px; }
+.ios-island { display: block; position: relative; height: 23px; border-radius: 12px; background: #000; box-shadow: 0 0 0 0.5px #0e0e10; } /* on a black screen it is known by its lens, as on the phone */
+.ios-island::after { content: ""; position: absolute; right: 8px; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #3b456e 0%, #141a2c 45%, #05060a 75%); }
 .ios-head { flex: none; display: flex; align-items: center; gap: 9px; padding: 4px 14px 9px; }
 .ios-head span { flex: 1; min-width: 0; }
 .ios-head small { display: block; font-size: 9px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #8e8e93; }
@@ -283,13 +293,22 @@ body.nav #map { z-index: 31; }
 .ios-ico { flex: none; width: 26px; height: 26px; border-radius: 7px; display: block; }
 h3 .ios-ico { display: inline-block; width: 22px; height: 22px; border-radius: 6px; vertical-align: -5px; margin-right: 9px; }
 .ios-views { flex: 1; min-height: 0; position: relative; }
-.ios-view { position: absolute; inset: 0; overflow-y: hidden; padding: 0 11px 10px; scrollbar-width: none; } /* a swipe or a wheel that starts on a phone scrolls the page... */
+.ios-view { position: absolute; inset: 0; overflow-y: hidden; padding: 0 12px 10px; scrollbar-width: none; transition: opacity var(--t-fast) var(--ease-out); } /* a swipe or a wheel that starts on a phone scrolls the page... */
 .ios.live .ios-view { overflow-y: auto; overscroll-behavior: contain; } /* ...until the visitor taps inside that phone: then its own screen scrolls, and gives the page back when it leaves the screen */
 .ios-view::-webkit-scrollbar { display: none; }
-.ios-view.off { visibility: hidden; pointer-events: none; }
-#builds .build .screen.ios canvas { height: 150px !important; border-radius: 12px; }
-#builds .build .screen.ios canvas[data-demo="voice"] { height: 84px !important; }
-#builds .build .screen.ios .chat { min-height: 0; padding: 10px 2px 2px; border: 0; background: none; font-size: 11.5px; gap: 6px; }
+.ios-view.off { opacity: 0; visibility: hidden; pointer-events: none; } /* a screen arrives in a short fade; the one it replaces is simply gone */
+#builds .build .screen.ios canvas { height: 166px !important; border-radius: 12px; }
+#builds .build .screen.ios canvas[data-demo="voice"] { height: 76px !important; }
+#builds .build .screen.ios canvas[data-demo="studygame"] { height: 316px !important; }
+#builds .build .screen.ios canvas[data-demo="backtest"] { height: 204px !important; }
+#builds .build .screen.ios .chat { min-height: 0; padding: 6px 0 2px; border: 0; background: none; font-size: 12.5px; line-height: 1.32; gap: 7px; } /* Kia-bot's exchange, as the speech bubbles of a phone: mine on the right, its answer on the left */
+.ios .chat p { max-width: 86%; padding: 7px 11px; border-radius: 16px; }
+.ios .chat p.none { opacity: 0; } /* nothing said yet */
+.ios .chat .q { align-self: flex-end; background: var(--tint); color: #0b0d14; border-bottom-right-radius: 5px; }
+.ios .chat .a { align-self: flex-start; background: #1c1c1e; color: #f2f2f7; border-bottom-left-radius: 5px; }
+.ios .chat .q::before, .ios .chat .a::before { content: none; }
+.ios .chat .tools { align-self: flex-start; max-width: none; padding: 0 5px; border-radius: 0; font-family: inherit; font-size: 10.5px; color: #8e8e93; }
+.ios-view.talk { display: flex; flex-direction: column; } .ios-view.talk > [data-cv] { flex: 1; min-height: 0; display: flex; flex-direction: column; } .ios-view.talk canvas { margin-top: auto; } /* the waveform and the microphone sit at the foot of the screen, under the talk */
 .ios-card { background: #1c1c1e; border-radius: 12px; padding: 2px 11px; margin-top: 8px; }
 .ios-card.pad { padding: 10px 11px; }
 .ios-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; border-top: 0.5px solid #38383a; }
@@ -317,11 +336,13 @@ h3 .ios-ico { display: inline-block; width: 22px; height: 22px; border-radius: 6
 .ios-view input[type="range"] { width: 100%; accent-color: var(--tint); margin: 4px 0 0; }
 .ios-mic { display: grid; place-items: center; width: 46px; height: 46px; margin: 10px auto 2px; border: 0; border-radius: 50%; background: var(--tint); cursor: pointer; }
 .ios-mic.on { box-shadow: 0 0 0 6px rgba(242, 181, 107, 0.25); }
-.ios-tabs { flex: none; display: flex; padding: 6px 6px 18px; border-top: 0.5px solid #38383a; background: #121214; }
+.ios-tabs { flex: none; display: flex; padding: 7px 8px 21px; border-top: 0.5px solid #2c2c2e; background: #0e0e10; }
 .ios-tabs button { flex: 1; padding: 4px 0 2px; border: 0; background: none; color: #8e8e93; font: inherit; font-size: 9.5px; font-weight: 600; cursor: pointer; }
 .ios-tabs button svg { display: block; margin: 0 auto 2px; }
 .ios-tabs button[aria-pressed="true"] { color: var(--tint); }
 .ios button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.ios button, .ios-feat { transition: transform 140ms var(--ease-out); } /* a press is felt: the control gives a little under the finger */
+.ios button:active { transform: scale(0.96); } .ios-feat:active { transform: scale(0.985); }
 .screen-bar {
   display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--line);
   font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.02em; color: var(--text-dim);
@@ -515,21 +536,25 @@ html.kb-first .hud { visibility: hidden; }
 .scene { position: relative; display: flex; align-items: center; min-height: 72vh; padding: 40px 0; }
 .scene > article { width: min(480px, 100%); }
 .scene .chips { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the same list is set under the project's big name: here it stays for screen readers only */
-/* Side builds: what the app does on the left, the phone on the right; picking a row turns the phone to that screen. */
-#builds .scene { padding: 72px 0; }
-#builds .scene > article { width: min(610px, 100%); }
-#builds .sname { width: calc(100% - 660px); }
-#builds .sname b { font-size: clamp(2.4rem, 4.4vw, 4.3rem); }
+/* Side builds are shown by their phones alone (Kia, 2026-12-10: the rendered films beside the phones came out, and no dots stand in for them). Each build is a column: its name, then its card. One column, and two to a row
+   on a phone, two to a row from 901 px (Kia, 2026-12-09: less scrolling). In the card: what the app does on the left and the phone on the right from 1100 px, the list over the phone below that; picking a row turns the phone to that screen. */
+#builds .scene { flex-direction: column; align-items: stretch; justify-content: flex-start; min-height: 0; padding: 48px 0 32px; }
+#builds .scene > article { width: auto; flex: 1; } /* the two cards of a row end level */
+#builds .sname { position: relative; top: auto; left: auto; right: auto; width: auto; margin: 0 0 24px; text-align: left; }
+@media (min-width: 901px) { #builds .sname b { font-size: clamp(2.2rem, 3.6vw, 3rem); } #builds .scenes { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
+  #builds .scene:last-child:nth-child(odd) { grid-column: 1 / -1; width: calc(50% - 16px); justify-self: center; } } /* seven builds: the last stands alone, in the middle */
+@media (min-width: 1100px) { #builds .scenes { column-gap: 44px; } #builds .sname b { white-space: nowrap; } #builds .scene:last-child:nth-child(odd) { width: calc(50% - 22px); } }
 .ios-stage { display: flex; align-items: flex-start; gap: 6px; padding: 0 0 0 18px; } /* the list hangs level with the phone's top, like everything else in the card */
 .ios-feats { flex: 1; min-width: 0; margin: 0; padding: 0; list-style: none; }
-@media (min-width: 901px) { .ios-feats { margin-top: 26px; } } /* the phone's own top margin, so the two start on one line */
+@media (min-width: 1100px) { .ios-feats { margin-top: 26px; } } /* the phone's own top margin, so the two start on one line */
 .ios-feat { display: block; width: 100%; text-align: left; padding: 14px 14px 14px 16px; border: 0; border-left: 2px solid var(--line); background: none; color: var(--text-dim); font: inherit; font-size: 0.94rem; line-height: 1.45; cursor: pointer; }
 .ios-feat b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 1rem; color: var(--text); margin-bottom: 3px; }
+@media (hover: hover) and (pointer: fine) { .ios-feat:hover { background: rgba(var(--edge), 0.03); } }
 .ios-feat[aria-pressed="true"] { border-left-color: var(--accent); background: rgba(var(--edge), 0.05); color: var(--text); }
 .ios-feat[aria-pressed="true"] b { color: var(--bright); }
 .ios-feat:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-#builds .ios-stage .screen.ios { flex: none; margin: 26px 22px 22px 8px; }
-@media (max-width: 900px) { #builds .sname { width: auto; } .ios-stage { display: block; padding: 14px 12px 0; } #builds .ios-stage .screen.ios { margin: 22px auto; } }
+.ios-stage .ios-device { margin: 26px 22px 22px 8px; }
+@media (max-width: 1099px) { .ios-stage { display: block; padding: 14px 12px 0; } .ios-stage .ios-device { margin: 22px auto; } } /* no room for the list beside the phone: it goes over it */
 .scene[data-side="right"] { justify-content: flex-end; }
 .scene .screen canvas, .scene .build.wide .screen canvas { height: 250px; }
 .sname { position: absolute; top: 13vh; width: calc(100% - 540px); pointer-events: none; will-change: transform, opacity; }
@@ -541,7 +566,6 @@ html.kb-first .hud { visibility: hidden; }
 .scene[data-side="left"] .sname .loop { left: auto; right: 0; }
 .sname .loop.on { opacity: 1; }
 .sname.far .loop.on { opacity: 0; }
-.sname .loop.crop { -webkit-mask-size: auto 100%; mask-size: auto 100%; -webkit-mask-position: center; mask-position: center; } /* a 3:2 film shown as its middle square (Market Debrief's dial, a tall piece): the matte is cropped the same way the picture is */
 .head.hasclip { position: relative; }
 .head .loop { position: absolute; right: 0; top: 64px; width: min(46%, 520px); aspect-ratio: 3 / 2; object-fit: cover; opacity: 0; transition: opacity 400ms; pointer-events: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; } /* a chapter's film (Skills): in the heading's open space, where its dots were */
 .head .loop.on { opacity: 1; }
@@ -549,24 +573,10 @@ html.kb-first .hud { visibility: hidden; }
 .head img.loop { transition: none; opacity: 0; } .head img.loop.on { opacity: 1; }
 @media (max-width: 900px) { .head .loop { top: auto; bottom: 0; right: auto; left: 0; width: min(100%, 380px); } }
 .sname .loop.wide { aspect-ratio: 3 / 2; width: min(calc(100% + 2vw), 640px, 80vh); } /* a landscape piece (Mini Maps' string map) */
-.sname .loop.barrel { top: calc(100% + 14px); aspect-ratio: 16 / 9; box-sizing: border-box; border: 1px solid var(--line); border-radius: 8px; } /* Surf Alert's film of the barrel: framed like the cards and not cut out, because the footage has a bright sky, which soft edges only blurred */
-@media (max-width: 900px) { .sname .loop, .scene[data-side="left"] .sname .loop { width: min(48vw, 300px); top: calc(100% + 12px); left: 0; right: auto; } .sname .loop.wide, .scene[data-side="left"] .sname .loop.wide { width: min(66vw, 380px); } .sname .loop.barrel { width: min(100%, 520px); top: calc(100% + 18px); } } /* (on phones every name is on the left, so every loop is too) */ /* square: at 48vw it ends above the card, in the gap the barrel's rule above leaves under the name (measured: 213px at rest on a 390-wide phone) */
+@media (max-width: 900px) { .sname .loop, .scene[data-side="left"] .sname .loop { width: min(48vw, 300px); top: calc(100% + 12px); left: 0; right: auto; } .sname .loop.wide, .scene[data-side="left"] .sname .loop.wide { width: min(66vw, 380px); } } /* (on phones every name is on the left, so every loop is too) */ /* square: at 48vw it ends above the card, in the gap left under the name (measured: 213px at rest on a 390-wide phone) */
 .sname small { display: block; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--accent); margin-bottom: 18px; }
 .sname b { display: block; font-family: var(--font-display); font-weight: 600; font-stretch: 86%; font-size: clamp(3rem, 6.4vw, 6.2rem); line-height: 0.95; letter-spacing: -0.03em; color: var(--bright); text-wrap: balance; }
 .sname span { display: block; margin-top: 20px; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--text-dim); }
-/* Side builds on a wide screen (Kia, 2026-12-09: less scrolling): Agent City keeps its spread, the other six stand two to a row, each a column of name, film and card. Measured at 1617 x 997: the chapter is 5.8 screens, from 7.0.
-   The script's "Scene titles" and "Rendered loops" know this width too (1100). */
-@media (min-width: 1100px) {
-  #builds .scenes { display: grid; grid-template-columns: 1fr 1fr; column-gap: 44px; }
-  #builds .scene:first-child { grid-column: 1 / -1; }
-  #builds .scene:not(:first-child) { flex-direction: column; align-items: stretch; justify-content: flex-start; min-height: 0; padding: 56px 0 36px; }
-  #builds .scene:not(:first-child) > article { width: auto; flex: 1; } /* the two cards of a row end level */
-  #builds .scene:not(:first-child) .sname { position: relative; top: auto; left: auto; right: auto; width: auto; text-align: left; margin-bottom: calc(66.667% + 36px); } /* the gap is the film's place: 3:2 at the column's width */
-  #builds .scene:not(:first-child) .sname b { font-size: 3rem; white-space: nowrap; }
-  #builds .scene:not(:first-child) .sname .loop { left: 0; right: auto; top: calc(100% + 14px); width: 100%; }
-  #builds .scene:not(:first-child) .sname .loop:not(.wide):not(.barrel) { left: 16.667%; width: 66.667%; } /* the square piece (Market Debrief's dial): as tall as its neighbours, in the middle of its column */
-  #builds .scene:not(:first-child) .sname .loop.barrel { margin-top: 5.208%; } /* 16:9 in a 3:2 place: centred in it */
-}
 @media (max-width: 900px) {
   .scene { display: block; min-height: 0; padding: 8vh 0 24px; }
   .scene > article { width: 100%; }
@@ -580,7 +590,7 @@ html.kb-first .hud { visibility: hidden; }
 .kb { position: fixed; z-index: 5; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); transition: opacity 380ms var(--ease-out); }
 .kb.away { opacity: 0; visibility: hidden; transition: opacity 180ms, visibility 0s 180ms; }
 .kb-fig { display: block; position: relative; width: 46px; height: 72px; padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 53.64% 100%; transition: opacity 380ms; -webkit-tap-highlight-color: transparent; } /* the script moves and sizes it during the walk, from the point between its feet (the body's centre line is 53.64% across the pictures' shared box) */
-.kb.gone .kb-fig, .kb.inclip .kb-fig { opacity: 0; transition: opacity 180ms; }
+.kb.gone .kb-fig { opacity: 0; transition: opacity 180ms; }
 .kb-fig:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
 .kb-fig img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 180ms; animation: kb-bob 3.4s var(--ease-in-out) infinite; } /* the poses share one box, so the feet stay put when they swap; the pictures bob, the button stays still */
 .kb[data-pose="hero"] .kb-hero, .kb[data-pose="delighted"] .kb-delighted, .kb[data-pose="curious"] .kb-curious, .kb[data-pose="lost"] .kb-lost, .kb[data-pose="walk"] .kb-walk, .kb[data-pose="tuck"] .kb-tuck { opacity: 1; }
@@ -1379,9 +1389,9 @@ safe(function () {
 
 // ---------- Project demo screens ----------
 safe(function () {
-  var FONT = '11px "IBM Plex Mono", ui-monospace, monospace';
-  function text(ctx, str, x, y, color, align, max) { // max: the room there is; the canvas draws a longer line narrower to fit (a phone screen is 210 wide)
-    ctx.font = FONT; ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle';
+  var FONT = '11px "IBM Plex Mono", ui-monospace, monospace', IOSF = 'system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif'; // IOSF: a drawing inside one of the side builds' phones is lettered as the app round it is (el.ios, set where the phone is built)
+  function text(ctx, str, x, y, color, align, max) { // max: the room there is; the canvas draws a longer line narrower to fit (a phone screen is 226 wide)
+    ctx.font = ctx.canvas.ios ? '500 11px ' + IOSF : FONT; ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle';
     ctx.fillStyle = color; if (max) ctx.fillText(str, x, y, max); else ctx.fillText(str, x, y);
   }
   function dot(ctx, x, y, r, color) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
@@ -1602,7 +1612,7 @@ safe(function () {
       function typer(p) { // split a paragraph into shown and hidden parts so the layout never jumps
         var full = p.textContent, on = document.createElement('span'), off = document.createElement('span'), last = -1;
         off.className = 'off'; p.textContent = ''; on.textContent = full; p.appendChild(on); p.appendChild(off);
-        return { len: full.length, set: function (k) { k = Math.round(k); if (k === last) return; last = k; on.textContent = full.slice(0, k); off.textContent = full.slice(k); } };
+        return { len: full.length, set: function (k) { k = Math.round(k); if (k === last) return; last = k; on.textContent = full.slice(0, k); off.textContent = full.slice(k); p.classList.toggle('none', !k); } }; // none: not a letter of it said yet (inside the phone it is a speech bubble, which is not there until then)
       }
       var chat = el.closest('.build').querySelector('.chat');
       s.q = typer(chat.querySelector('.q')); s.a = typer(chat.querySelector('.a')); s.tools = chat.querySelector('.tools');
@@ -1803,7 +1813,8 @@ safe(function () {
       ctx.fillStyle = '#12233f'; ctx.beginPath(); ctx.moveTo(0, h);
       for (x = 0; x <= w; x += 6) ctx.lineTo(x, h - 16 + Math.sin(x * 0.028 - now * 0.0016) * 3);
       ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
-      // the report
+      // the report (inside the phone the app's own card under this picture says it, so the picture is left clear)
+      if (ctx.canvas.ios) return;
       var pw = Math.min(w - 20, 250);
       ctx.fillStyle = 'rgba(8,16,28,0.86)'; ctx.strokeStyle = rgba(AMBER, 0.9); ctx.lineWidth = 1;
       ctx.beginPath(); ctx.rect(10, 10, pw, 42); ctx.fill(); ctx.stroke();
@@ -1930,21 +1941,22 @@ safe(function () {
     cards: [['Who squared the lune?', 'Hippocrates of Chios'], ['The golden ratio, exactly?', '(1 + √5) / 2'], ['Base of Babylonian numerals?', '60'], ['First to solve the cubic?', 'Scipione del Ferro']],
     draw: function (ctx, w, h, t) {
       var now = REDUCE ? 2600 : t, per = 4200, idx = Math.floor(now / per), u = (now % per) / per, card = this.cards[idx % this.cards.length];
-      var narrow = w < 380, cx = narrow ? w / 2 : w * 0.36, cy = narrow ? h * 0.44 : h * 0.52, cw = Math.min(narrow ? w - 40 : w * 0.56, 300), chh = Math.min(h * 0.5, 130); if (narrow) cy = Math.min(cy, chh / 2 + 6); // a phone screen is 150 tall: the card keeps clear of the XP row
+      var narrow = w < 380, tall = narrow && h > 220, cx = narrow ? w / 2 : w * 0.36, cy = narrow ? h * 0.44 : h * 0.52, cw = tall ? w - 12 : Math.min(narrow ? w - 40 : w * 0.56, 300), chh = tall ? h - 92 : Math.min(h * 0.5, 130); if (narrow) cy = Math.min(cy, chh / 2 + 6); // the card keeps clear of the XP row. tall: in the phone it is a whole flashcard, as tall as the screen allows
       var flip = clamp((u - 0.42) / 0.14, 0, 1), sx = Math.abs(Math.cos(flip * Math.PI)), back = flip > 0.5;
       var slide = u > 0.93 ? (u - 0.93) / 0.07 : u < 0.06 ? (u / 0.06) - 1 : 0; // leaves to the left, arrives from the right
       ctx.save(); ctx.translate(cx - slide * w * 0.5, cy); ctx.globalAlpha = 1 - Math.abs(slide); ctx.scale(Math.max(sx, 0.02), 1);
       ctx.fillStyle = back ? rgba(AMBER, 0.14) : PANELC; ctx.strokeStyle = back ? rgba(AMBER, 1) : rgba(GLOW, 0.8); ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.rect(-cw / 2, -chh / 2, cw, chh); ctx.fill(); ctx.stroke();
+      if (tall && !back) { ctx.fillStyle = '#1c1c1e'; ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 1; } // in the phone the card is one of the app's own
+      ctx.beginPath(); if (tall && ctx.roundRect) ctx.roundRect(-cw / 2, -chh / 2, cw, chh, 14); else ctx.rect(-cw / 2, -chh / 2, cw, chh); ctx.fill(); ctx.stroke();
       if (sx > 0.35) {
         text(ctx, back ? 'answer' : 'flashcard ' + (idx % 4 + 1) + ' of 4', -cw / 2 + 12, -chh / 2 + 16, back ? rgba(AMBER, 1) : rgba(DIM, 1));
-        ctx.font = '500 ' + (cw < 190 ? 12 : cw < 230 ? 13 : 16) + 'px "IBM Plex Sans", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = '500 ' + (tall ? 15 : cw < 190 ? 12 : cw < 230 ? 13 : 16) + 'px ' + (ctx.canvas.ios ? IOSF : '"IBM Plex Sans", sans-serif'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillStyle = rgba(WHITE, 0.97); ctx.fillText(card[back ? 1 : 0], 0, 6, cw - 20);
       }
       ctx.restore(); ctx.globalAlpha = 1;
       // XP: each answered card adds 50, and four cards fill the bar for a new level
       var gain = clamp((u - 0.56) / 0.2, 0, 1), xp = (idx % 4) * 50 + gain * 50, level = 1 + Math.floor(idx / 4) % 9;
-      var bx = narrow ? 20 : w * 0.7, bw = narrow ? w - 40 : w * 0.26, by = narrow ? h - 34 : h * 0.52;
+      var bx = tall ? 6 : narrow ? 20 : w * 0.7, bw = tall ? w - 12 : narrow ? w - 40 : w * 0.26, by = narrow ? h - 34 : h * 0.52;
       text(ctx, 'level ' + level, bx, by - 18, rgba(WHITE, 0.9)); text(ctx, Math.round(xp) + ' / 200 XP', bx + bw, by - 18, rgba(AMBER, 1), 'right');
       box(ctx, bx, by - 5, bw, 10, SCREEN, rgba(GLOW, 0.5)); box(ctx, bx, by - 5, bw * xp / 200, 10, rgba(AMBER, 0.95));
       if (gain > 0 && gain < 1) text(ctx, '+50 XP', bx + bw * xp / 200, by - 36 - gain * 14, rgba(AMBER, 1 - gain * 0.6), 'center');
@@ -2210,18 +2222,17 @@ safe(function () {
       m.querySelector('b').textContent = name; m.querySelector('b').setAttribute('data-text', name);
       m.querySelector('span').textContent = Array.prototype.slice.call(chips, 0, 4).map(function (c) { return c.textContent; }).join('  ·  ');
       sc.insertBefore(m, sc.firstChild);
-      marks.push({ sc: sc, m: m, b: m.querySelector('b'), shown: false, two: id === 'builds' && k > 0 }); // two: on a wide screen it heads its own column (side builds two to a row)
+      if (id === 'projects') marks.push({ sc: sc, m: m, b: m.querySelector('b'), shown: false }); // a side build's name heads its column and rides the page with its card: no drift
     });
   });
   if (REDUCE || !marks.length) return;
   var queued = false;
   function update() {
     queued = false;
-    var H = window.innerHeight, wide = window.innerWidth > 900, cols = window.innerWidth >= 1100;
+    var H = window.innerHeight, wide = window.innerWidth > 900;
     marks.forEach(function (o) {
       var r = o.sc.getBoundingClientRect();
       if (r.bottom < -100 || r.top > H + 100) return;
-      if (cols && o.two) { o.m.style.transform = o.m.style.opacity = ''; o.m.classList.remove('far'); return; } // in its column the name and its film ride the page with the card under them: no drift, so nothing to hide
       var off = (r.top + r.height / 2 - H / 2) / H; // 0 when the scene is centred, about ±1 a screen away
       o.m.style.transform = 'translate3d(0,' + (wide ? off * -90 : off * -30) + 'px,0)';
       o.m.style.opacity = wide ? clamp(1.25 - Math.abs(off) * 1.6, 0, 1) : 1;
@@ -2238,27 +2249,21 @@ safe(function () {
 // comes near, playing without sound while nearly all of it is on screen (the 3D scene counts a project as "at rest" for only a tenth of a screen of scrolling, and on a tall window a project's scene is centred after its model
 // has begun to leave, so the loop goes by its own box). Since 2026-12-09 (Kia: "no dots animations") a project that has a film never draws its dots: the film's still picture stands in its place from the moment the scene comes near,
 // and the film plays over it while it is on screen. With reduced motion the still is all there is. Only if the still or its matte cannot be had do the dots come back. Keyed by the 3D scene's own name for the project.
-// Surf Alert's film of a barreling wave with Kia-bot pulling out of it (blender/film_surf_barrel.py; Kia's ask of 2026-12-06) is one of them since 2026-12-10: framed, not cut out (no matte), and while its picture shows
-// Kia-bot is in it, so the corner is empty (class "inclip"). Until then it gave way to the dotted swell whenever it was not playing. ----------
+// The seven side builds had films too (their own looks, 2026-12-09 and 10) and Surf Alert a film of a barreling wave; Kia took them out on 2026-12-10 ("I really don't like those animations next to the phone and its app"):
+// a side build is shown by its phone alone, and NOFILM keeps its dots away as well. Their files are still in film/ (dial, splitflap, leadtubes, voice, walkforward, agentcity, barrel), unused. ----------
 safe(function () {
-  var LOOPS = { md: { shape: 'candles', cls: ' crop', src: 'film/dial/dial.mp4', small: 'film/dial/dial-small.mp4', poster: 'film/dial/poster.webp', matte: 'film/dial/matte.webp' },
-    mm: { shape: 'wavefront', cls: ' wide', src: 'film/map/map.mp4', small: 'film/map/map-small.mp4', poster: 'film/map/poster.webp', matte: 'film/map/matte.webp' },
+  var LOOPS = { mm: { shape: 'wavefront', cls: ' wide', src: 'film/map/map.mp4', small: 'film/map/map-small.mp4', poster: 'film/map/poster.webp', matte: 'film/map/matte.webp' },
     rec: { shape: 'signal', cls: ' wide', src: 'film/recorder/recorder.mp4', small: 'film/recorder/recorder-small.mp4', poster: 'film/recorder/poster.webp', matte: 'film/recorder/matte.webp' },
-    mg: { shape: 'spiral', cls: ' wide', src: 'film/splitflap/splitflap.mp4', small: 'film/splitflap/splitflap-small.mp4', poster: 'film/splitflap/poster.webp', matte: 'film/splitflap/matte.webp' },
-    la: { shape: 'funnel', cls: ' wide', src: 'film/leadtubes/leadtubes.mp4', small: 'film/leadtubes/leadtubes-small.mp4', poster: 'film/leadtubes/poster.webp', matte: 'film/leadtubes/matte.webp' },
-    kb: { shape: 'voice', cls: ' wide', src: 'film/voice/voice.mp4', small: 'film/voice/voice-small.mp4', poster: 'film/voice/poster.webp', matte: 'film/voice/matte.webp' },
-    qb: { shape: 'histogram', cls: ' wide', src: 'film/walkforward/walkforward.mp4', small: 'film/walkforward/walkforward-small.mp4', poster: 'film/walkforward/poster.webp', matte: 'film/walkforward/matte.webp' },
-    surf: { shape: 'wave', cls: ' barrel', inclip: 1, src: 'film/barrel/barrel.mp4', small: 'film/barrel/barrel-small.mp4', poster: 'film/barrel/poster.webp' },
-    ac: { shape: 'city', cls: ' wide', src: 'film/agentcity/agentcity.mp4', small: 'film/agentcity/agentcity-small.mp4', poster: 'film/agentcity/poster.webp', matte: 'film/agentcity/matte.webp' },
     gears: { shape: 'scc', cls: ' wide', src: 'film/tarjan/tarjan.mp4', small: 'film/tarjan/tarjan-small.mp4', poster: 'film/tarjan/poster.webp', matte: 'film/tarjan/matte.webp' },
     tk: { host: '#contact .head', cls: ' wide', key: { up: 'film/contact/key-up.webp', down: 'film/contact/key-down.webp' }, src: 'film/contact/contact.mp4', small: 'film/contact/contact-small.mp4', poster: 'film/contact/poster.webp', matte: 'film/contact/matte.webp' }, // tk: the Contact chapter's telegraph key, sending K I A as the dots did. key: press and hold on it and you are the operator (two stills from the film's own camera: key down with its lamp lit, key up)
     tools: { host: '#skills .head', cls: ' wide', rows: { n: 8, T: 1.5, still: 1 }, src: 'film/skills/skills.mp4', small: 'film/skills/skills-small.mp4', poster: 'film/skills/poster.webp', matte: 'film/skills/matte.webp' } }; // tools: the Skills chapter's server chassis (2026-12-09). host: a chapter has no project name to hang a film under, so it sits in the heading's open space. rows: the film lights one shelf for each row of the skills table, n rows of T seconds each, as the dots did; the page lights the same row of the table from the film's own clock, and its still shows row `still` lit
   if (!('IntersectionObserver' in window)) return;
-  var syncs = [], kb = document.getElementById('kb'); window.KP_CLIPS = {};
+  var syncs = [], NOFILM = ['ac', 'surf', 'kb', 'qb', 'la', 'md', 'mg']; window.KP_CLIPS = {};
+  NOFILM.forEach(function (k) { window.KP_CLIPS[k] = 1; }); // the side builds: no film, and no dots either
   Object.keys(LOOPS).forEach(function (k) {
     var L = LOOPS[k], sc = document.querySelector(L.host || '.scene[data-shape="' + L.shape + '"]'), nm = L.host ? sc : sc && sc.querySelector('.sname'); if (!nm) return;
     var v = document.createElement('video'), ok = false, seen = false, soon = 0, ready = false, part = 0;
-    function show() { var on = ready && part >= 0.6; v.classList.toggle('on', on); if (L.inclip && kb) kb.classList.toggle('inclip', on); } // its picture shows while most of it is on screen: a film on its way out would otherwise peek from behind the next project's card (the names drift as the page scrolls)
+    function show() { v.classList.toggle('on', ready && part >= 0.6); } // its picture shows while most of it is on screen: a film on its way out would otherwise peek from behind the next project's card (the names drift as the page scrolls)
     window.KP_CLIPS[k] = 1; // this project has a film, so its dots are not drawn
     v.className = 'loop' + (L.cls || ''); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none'; v.tabIndex = -1; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
     nm.classList.add('hasclip'); nm.appendChild(v);
@@ -2291,10 +2296,10 @@ safe(function () {
     }, { threshold: [0.6, 0.85] }).observe(v);
     new IntersectionObserver(function (es, io) { // the matte and the still first: without the matte the film's backdrop would show as a box, and without the still there would be a hole, so if either cannot be had the dots come back
       if (!es[0].isIntersecting) return; io.disconnect();
-      var im = new Image(), po = new Image(), got = L.matte ? 0 : 1, go = function () { if (++got < 2) return;
-        if (L.matte) v.style.webkitMaskImage = v.style.maskImage = 'url(' + L.matte + ')'; v.poster = L.poster; ready = true; show(); if (L.key) { new Image().src = L.key.down; new Image().src = L.key.up; } // the two stills are in hand before the first press
+      var im = new Image(), po = new Image(), got = 0, go = function () { if (++got < 2) return;
+        v.style.webkitMaskImage = v.style.maskImage = 'url(' + L.matte + ')'; v.poster = L.poster; ready = true; show(); if (L.key) { new Image().src = L.key.down; new Image().src = L.key.up; } // the two stills are in hand before the first press
         if (!REDUCE) { v.src = window.innerWidth < 700 ? L.small : L.src; v.preload = 'auto'; v.load(); } }; // reduced motion: the still only, and the film is never fetched
-      im.onload = po.onload = go; im.onerror = po.onerror = function () { if (!(window.innerWidth >= 1100 && sc.matches('#builds .scene:not(:first-child)'))) delete window.KP_CLIPS[k]; }; if (L.matte) im.src = L.matte; po.src = L.poster; // (two to a row there is no free side for dots to stand on: the film's place stays empty)
+      im.onload = po.onload = go; im.onerror = po.onerror = function () { delete window.KP_CLIPS[k]; }; im.src = L.matte; po.src = L.poster;
     }, { rootMargin: '150% 0px' }).observe(sc);
   });
   function all() { syncs.forEach(function (f) { f(); }); }
@@ -2400,19 +2405,20 @@ safe(function () {
     tray: '<path d="M3 12l3-8h10l3 8v6H3zM3 12h5a3 3 0 0 0 6 0h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>', flow: '<path d="M3 11h6M9 11l8-6M9 11l8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="11" r="2.5"/><circle cx="17" cy="5" r="2"/><circle cx="17" cy="17" r="2"/>', shield: '<path d="M11 2l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V5z"/>',
     bolt: '<path d="M12 2L5 12h5l-1 8 7-10h-5z"/>', cards: '<rect x="3" y="6" width="12" height="13" rx="2"/><path d="M7 3h10a2 2 0 0 1 2 2v11" fill="none" stroke="currentColor" stroke-width="1.8"/>', ask: '<circle cx="11" cy="11" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="11" cy="16" r="1.1"/>', bars: '<path d="M4 12h3v7H4zM9.5 7h3v12h-3zM15 3h3v16h-3z"/>' };
   var TAB = { Agents: 'grid', 'Needs you': 'bell', Log: 'list', Today: 'sun', Week: 'cal', Alerts: 'bell', Talk: 'mic', Tools: 'tool', History: 'clock', Chart: 'chart', Folds: 'layers', Costs: 'slide', Inbox: 'tray', Flow: 'flow', Rules: 'shield', Events: 'cal', Signals: 'bolt', Cards: 'cards', Quiz: 'ask', Progress: 'bars' };
-  var SIG = '<svg width="38" height="11" viewBox="0 0 38 11" fill="#f2f2f7" aria-hidden="true"><rect x="0" y="7" width="2.5" height="4" rx="0.6"/><rect x="4" y="5" width="2.5" height="6" rx="0.6"/><rect x="8" y="3" width="2.5" height="8" rx="0.6"/><rect x="12" y="0.5" width="2.5" height="10.5" rx="0.6"/><rect x="20" y="1" width="15" height="9" rx="2.5" fill="none" stroke="#f2f2f7" opacity="0.5"/><rect x="21.5" y="2.5" width="10" height="6" rx="1.2"/></svg>';
+  var SIG = '<svg width="52" height="11" viewBox="0 0 52 11" fill="#f2f2f7" aria-hidden="true"><rect x="0" y="7" width="2.5" height="4" rx="0.6"/><rect x="4" y="5" width="2.5" height="6" rx="0.6"/><rect x="8" y="3" width="2.5" height="8" rx="0.6"/><rect x="12" y="0.5" width="2.5" height="10.5" rx="0.6"/><g fill="none" stroke="#f2f2f7" stroke-width="1.7" stroke-linecap="round"><path d="M19.5 4.2a7.2 7.2 0 0 1 10 0"/><path d="M21.6 6.5a4.2 4.2 0 0 1 5.8 0"/></g><circle cx="24.5" cy="9" r="1.2"/><rect x="34" y="1" width="15" height="9" rx="2.5" fill="none" stroke="#f2f2f7" opacity="0.5"/><rect x="35.5" y="2.5" width="12" height="6" rx="1.2"/><rect x="49.8" y="3.8" width="1.4" height="3.4" rx="0.7" opacity="0.5"/></svg>'; // signal, Wi-Fi, battery
   document.querySelectorAll('#builds .scene').forEach(function (sc) {
     var A = APPS[sc.getAttribute('data-shape')], screen = sc.querySelector('.screen'), cv = screen && screen.querySelector('canvas');
     if (!A || !cv) return;
     var chat = screen.querySelector('.chat'), h3 = sc.querySelector('h3'), tabs = '', views = '';
     A.tabs.forEach(function (t, k) { tabs += '<button aria-pressed="' + (k ? 'false' : 'true') + '"><svg viewBox="0 0 22 22" width="21" height="21" fill="currentColor" aria-hidden="true">' + TI[TAB[t]] + '</svg>' + t + '</button>'; views += '<div class="ios-view' + (k ? ' off' : '') + '">' + A.views[k] + '</div>'; });
     var wrap = document.createElement('div'); wrap.style.display = 'contents';
-    wrap.innerHTML = '<div class="ios-status"><span>9:41</span>' + SIG + '</div><div class="ios-head">' + A.ico + '<span><small>Sample data</small><b>' + A.name + '</b></span><i class="ios-me">KP</i></div><div class="ios-views">' + views + '</div><nav class="ios-tabs" aria-label="' + A.name + ' sections">' + tabs + '</nav>';
-    var slot = wrap.querySelector('[data-cv]'); slot.appendChild(cv); if (chat) slot.appendChild(chat);
+    wrap.innerHTML = '<div class="ios-status"><span>9:41</span><i class="ios-island"></i>' + SIG + '</div><div class="ios-head">' + A.ico + '<span><small>Sample data</small><b>' + A.name + '</b></span><i class="ios-me">KP</i></div><div class="ios-views">' + views + '</div><nav class="ios-tabs" aria-label="' + A.name + ' sections">' + tabs + '</nav>';
+    var slot = wrap.querySelector('[data-cv]'); cv.ios = true; if (chat) { slot.appendChild(chat); slot.parentNode.classList.add('talk'); } slot.appendChild(cv); // ios: its labels are lettered as the app's are. A build with an exchange (Kia-bot): the talk first, the waveform under it
     screen.appendChild(wrap); screen.classList.add('ios'); screen.style.setProperty('--tint', A.tint);
     var stage = document.createElement('div'), list = document.createElement('ul'); stage.className = 'ios-stage'; list.className = 'ios-feats'; // beside the phone: one row per screen; picking a row turns the phone to it
     list.innerHTML = A.tabs.map(function (t, k) { return '<li><button class="ios-feat" aria-pressed="' + (k ? 'false' : 'true') + '"><b>' + t + '</b>' + A.feat[k] + '</button></li>'; }).join('');
-    screen.parentNode.insertBefore(stage, screen); stage.appendChild(list); stage.appendChild(screen);
+    var dev = document.createElement('div'); dev.className = 'ios-device'; // the phone's body: its band, buttons and glass (see its styles)
+    screen.parentNode.insertBefore(stage, screen); stage.appendChild(list); stage.appendChild(dev); dev.appendChild(screen);
     var fh = sc.querySelector('.feature-head'); if (fh) { fh.classList.add('app-head'); stage.parentNode.insertBefore(fh, stage); } // the app's icon and name lead the card, the way an app page does
     var fb = list.querySelectorAll('.ios-feat');
     list.addEventListener('click', function (e) { var b = e.target.closest('.ios-feat'); if (b) show(Array.prototype.indexOf.call(fb, b)); });
@@ -2737,7 +2743,7 @@ safe(function () {
   var OUT = null, outT = 0, outDone = {};
   function tryOut() {
     clearTimeout(outT);
-    if (OUT || ACT || SHOW || REDUCE || window.KP_PAUSED || first || kb.hidden || kb.classList.contains('away') || kb.classList.contains('inclip') || !bubble.hidden || document.hidden) return;
+    if (OUT || ACT || SHOW || REDUCE || window.KP_PAUSED || first || kb.hidden || kb.classList.contains('away') || !bubble.hidden || document.hidden) return;
     if (performance.now() - moved < 1000) { outT = setTimeout(tryOut, 500); return; }
     ['kbCity', 'kbSurf'].some(function (name) {
       var A = window[name]; if (outDone[name] || !A || !A.here()) return false;
@@ -2808,7 +2814,6 @@ safe(function () {
   }
 
   fig.addEventListener('click', function () {
-    if (kb.classList.contains('inclip')) return; // it is in Surf Alert's film and the corner is empty: nothing here to press
     if (OUT) { endOut(); return; } // out in the page: a press brings it home
     if (ACT) { endAct(); return; }
     if (SHOW) { stop(); return; }
