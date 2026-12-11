@@ -733,7 +733,7 @@ try {
     </div>
   </section>
 
-  <section class="reel" data-film="turbine" data-frames="120" data-frames-p="80" aria-hidden="true"><div class="fly-stage"><canvas class="film" width="1920" height="1080"></canvas></div></section>
+  <section class="reel" data-film="turbine" data-frames="120" data-frames-p="80" data-rate="30" data-rate-p="20" aria-hidden="true"><div class="fly-stage"><canvas class="film" width="1920" height="1080"></canvas></div></section>
   <section class="chapter" id="experience" data-shape="turbine" data-size="0.52">
     <div class="wrap">
       <header class="head" data-reveal>
@@ -3998,12 +3998,12 @@ import * as THREE from './vendor/three.module.min.js';
     if (document.readyState === 'complete') filmStart(); else window.addEventListener('load', filmStart);
   }
   // ----- An even beat for a film playing itself. The page's glide asks here as it starts: where this film's own stretch of the page lies, how many pictures it has, and how many it moves on at each screen refresh.
-  // hz is the refresh rate the glide measured. A film is only even at a rate that divides into the screen's, so the rate aimed for (30 pictures a second for the first film, 120 for a section film, and twice that back up the page) becomes
+  // hz is the refresh rate the glide measured. A film is only even at a rate that divides into the screen's, so the rate aimed for (30 pictures a second for the first film, 120 for a section film unless its data-rate names another: the turbine chase is an action to be watched and asks for 30, 20 on a phone; and twice that back up the page) becomes
   // one picture for a whole number of refreshes, or a whole number of pictures a refresh. Scrolled by hand a film follows the scrollbar exactly as before. -----
   window.KP_BEAT = function (el, down, hz) {
     var F = el === flyEl ? (FILM.ok ? FILM : null) : REELS.filter(function (R) { return R.el === el && R.img[0]; })[0];
     if (!F) return null;
-    var rate = (el === flyEl ? 30 : 120) * (down ? 1 : 2), r = el.getBoundingClientRect(), y0 = window.scrollY + r.top, span = (r.height - H) * (el === flyEl ? 1 : 0.7);
+    var rate = (el === flyEl ? 30 : F.rate) * (down ? 1 : 2), r = el.getBoundingClientRect(), y0 = window.scrollY + r.top, span = (r.height - H) * (el === flyEl ? 1 : 0.7);
     return span < 10 ? null : { y0: y0, y1: y0 + span, n: F.n, ppr: hz >= rate ? 1 / Math.round(hz / rate) : Math.round(rate / hz), slow: el === flyEl && down ? FILM.in : 0, ppr2: 1 / Math.max(1, Math.round(hz / 20)) }; // slow: on the way down the opening's own pictures (Kia-bot becoming the ball) go by at 20 a second, not 30: at 30 the change was over in 1.4 s
   };
   function playX(el) { var P = window.KP_PLAY; return P && P.el === el ? P : null; } // a film playing itself says which picture it is on
@@ -4080,14 +4080,14 @@ import * as THREE from './vendor/three.module.min.js';
   // over its last picture. Then, over the last quarter and still pinned, the picture dissolves into the chapter that has come up behind it, drifting a little in a way of its own (OUT). The chapter's heading
   // has arrived behind the picture by then, on sight like any heading, so it comes through with its chapter; it is never hidden a second time (doing that made it show, vanish and rise again). All of it follows the scrollbar, and all of it is the canvas's opacity and transform, which the browser changes without drawing anything again. -----
   var OUT = { // each film's own drift as it dissolves (e: 0 to 1)
-    turbine: function (e) { return 'scale(' + (1 + 0.16 * e).toFixed(4) + ')'; }, // on into the blades
+    turbine: function (e) { return 'scale(' + (1 + 0.16 * e).toFixed(4) + ')'; }, // on toward the light Kia-bot has stopped to face
     route: function (e) { return 'translate3d(0,' + (-6 * e).toFixed(2) + 'vh,0) scale(' + (1 + 0.05 * e).toFixed(4) + ')'; }, // up and away, the way the route ran
     phone: function (e) { return 'scale(' + (1 - 0.08 * e).toFixed(4) + ')'; }, // set back down
     armillary: function (e) { return 'rotate(' + (4 * e).toFixed(2) + 'deg) scale(' + (1 + 0.12 * e).toFixed(4) + ')'; }, // still turning
     lamp: function (e) { return 'scale(' + (1 + 0.1 * e).toFixed(4) + ')'; } // toward the light
   };
   if (CINE) Array.prototype.forEach.call(document.querySelectorAll('.reel'), function (el) {
-    var c = el.querySelector('canvas'), name = el.getAttribute('data-film'), R = { el: el, cv: c, ctx: c.getContext('2d'), n: +el.getAttribute(PHONE ? 'data-frames-p' : 'data-frames') || (PHONE ? 80 : 120), dir: './film/' + name + (PHONE ? '/p/' : '/d/'), img: [], next: 0, on: false, at: -1, a: 0, tf: '', ca: 0, out: OUT[name] || OUT.lamp, dim: name === 'lamp' };
+    var c = el.querySelector('canvas'), name = el.getAttribute('data-film'), R = { el: el, cv: c, ctx: c.getContext('2d'), n: +el.getAttribute(PHONE ? 'data-frames-p' : 'data-frames') || (PHONE ? 80 : 120), dir: './film/' + name + (PHONE ? '/p/' : '/d/'), img: [], next: 0, on: false, at: -1, a: 0, tf: '', ca: 0, out: OUT[name] || OUT.lamp, dim: name === 'lamp', rate: +el.getAttribute(PHONE ? 'data-rate-p' : 'data-rate') || 120 }; // rate: pictures a second when the page plays the film by itself. A camera move goes by in a second (120); a film with an action in it (Kia-bot running the turbine's blades) names a slower one, so that it lasts four seconds
     var ch = el.nextElementSibling, cur = ch && ch.querySelector('.curtain'); if (!cur) return; // a film hands over to the chapter after it: no chapter, no film
     if (PHONE) { c.width = 720; c.height = 1280; }
     R.card = document.createElement('div'); R.card.className = 'reel-card'; R.card.innerHTML = '<p>' + cur.querySelector('p').innerHTML + '</p>'; c.parentNode.appendChild(R.card); // the chapter's name, over the film's last picture
