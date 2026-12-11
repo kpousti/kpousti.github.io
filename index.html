@@ -754,7 +754,7 @@ try {
     </div>
   </section>
 
-  <section class="reel" data-film="turbine" data-frames="120" data-frames-p="80" data-rate="30" data-rate-p="20" aria-hidden="true"><div class="fly-stage"><canvas class="film" width="1920" height="1080"></canvas></div></section>
+  <section class="reel" data-film="turbine" data-frames="210" data-frames-p="140" data-rate="30" data-rate-p="20" aria-hidden="true"><div class="fly-stage"><canvas class="film" width="1920" height="1080"></canvas></div></section>
   <section class="chapter" id="experience" data-shape="turbine" data-size="0.52">
     <div class="wrap">
       <header class="head" data-reveal>
@@ -3996,7 +3996,7 @@ import * as THREE from './vendor/three.module.min.js';
     if (document.readyState === 'complete') filmStart(); else window.addEventListener('load', filmStart);
   }
   // ----- An even beat for a film playing itself. The page's glide asks here as it starts: where this film's own stretch of the page lies, how many pictures it has, and how many it moves on at each screen refresh.
-  // hz is the refresh rate the glide measured. A film is only even at a rate that divides into the screen's, so the rate aimed for (30 pictures a second for the first film, 120 for a section film unless its data-rate names another: the turbine chase is an action to be watched and asks for 30, 20 on a phone; and twice that back up the page) becomes
+  // hz is the refresh rate the glide measured. A film is only even at a rate that divides into the screen's, so the rate aimed for (30 pictures a second for the first film, 120 for a section film unless its data-rate names another: the turbine run is an action to be watched and asks for 30, 20 on a phone; and twice that back up the page) becomes
   // one picture for a whole number of refreshes, or a whole number of pictures a refresh. Scrolled by hand a film follows the scrollbar exactly as before. -----
   window.KP_BEAT = function (el, down, hz) {
     var F = el === flyEl ? (FILM.ok ? FILM : null) : REELS.filter(function (R) { return R.el === el && R.img[0]; })[0];
@@ -4085,7 +4085,7 @@ import * as THREE from './vendor/three.module.min.js';
     lamp: function (e) { return 'scale(' + (1 + 0.1 * e).toFixed(4) + ')'; } // toward the light
   };
   if (CINE) Array.prototype.forEach.call(document.querySelectorAll('.reel'), function (el) {
-    var c = el.querySelector('canvas'), name = el.getAttribute('data-film'), R = { el: el, cv: c, ctx: c.getContext('2d'), n: +el.getAttribute(PHONE ? 'data-frames-p' : 'data-frames') || (PHONE ? 80 : 120), dir: './film/' + name + (PHONE ? '/p/' : '/d/'), img: [], next: 0, on: false, at: -1, a: 0, tf: '', ca: 0, out: OUT[name] || OUT.lamp, dim: name === 'lamp', rate: +el.getAttribute(PHONE ? 'data-rate-p' : 'data-rate') || 120 }; // rate: pictures a second when the page plays the film by itself. A camera move goes by in a second (120); a film with an action in it (Kia-bot running the turbine's blades) names a slower one, so that it lasts four seconds
+    var c = el.querySelector('canvas'), name = el.getAttribute('data-film'), R = { el: el, cv: c, ctx: c.getContext('2d'), n: +el.getAttribute(PHONE ? 'data-frames-p' : 'data-frames') || (PHONE ? 80 : 120), dir: './film/' + name + (PHONE ? '/p/' : '/d/'), img: [], next: 0, on: false, at: -1, a: 0, tf: '', ca: 0, out: OUT[name] || OUT.lamp, dim: name === 'lamp', rate: +el.getAttribute(PHONE ? 'data-rate-p' : 'data-rate') || 120 }; // rate: pictures a second when the page plays the film by itself. A camera move goes by in a second (120); a film with an action in it (Kia-bot running through the turbine) names a slower one, so that it lasts seven seconds
     var ch = el.nextElementSibling, cur = ch && ch.querySelector('.curtain'); if (!cur) return; // a film hands over to the chapter after it: no chapter, no film
     if (PHONE) { c.width = 720; c.height = 1280; }
     R.card = document.createElement('div'); R.card.className = 'reel-card'; R.card.innerHTML = '<p>' + cur.querySelector('p').innerHTML + '</p>'; c.parentNode.appendChild(R.card); // the chapter's name, over the film's last picture
