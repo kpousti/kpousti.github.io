@@ -541,17 +541,21 @@ html.kb-first .hud { visibility: hidden; }
 .scene { position: relative; display: flex; align-items: center; min-height: 72vh; padding: 40px 0; }
 .scene > article { width: min(480px, 100%); }
 .scene .chips { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the same list is set under the project's big name: here it stays for screen readers only */
-/* Side builds are shown by their phones alone (Kia, 2026-12-10: the rendered films beside the phones came out, and no dots stand in for them). Each build is a column: its name, then its card. One column, and two to a row
-   on a phone, two to a row from 901 px (Kia, 2026-12-09: less scrolling). In the card: what the app does on the left and the phone on the right from 1100 px, the list over the phone below that; picking a row turns the phone to that screen. */
-#builds .scene { flex-direction: column; align-items: stretch; justify-content: flex-start; min-height: 0; padding: 48px 0 32px; }
-#builds .scene > article { width: auto; flex: 1; } /* the two cards of a row end level */
-#builds .sname { position: relative; top: auto; left: auto; right: auto; width: auto; margin: 0 0 24px; text-align: left; }
-@media (min-width: 901px) { #builds .sname b { font-size: clamp(2.2rem, 3.6vw, 3rem); } #builds .scenes { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
-  #builds .scene:last-child:nth-child(odd) { grid-column: 1 / -1; width: calc(50% - 16px); justify-self: center; } } /* seven builds: the last stands alone, in the middle */
-@media (min-width: 1100px) { #builds .scenes { column-gap: 44px; } #builds .sname b { white-space: nowrap; } #builds .scene:last-child:nth-child(odd) { width: calc(50% - 22px); } }
+/* Side builds are shown by their phones alone (Kia, 2026-12-10: the rendered films beside the phones came out, and no dots stand in for them). One build to a row, as the projects are: on a wide screen the card
+   stands on its side of the page and the name on the other, level with the card's middle, and the sides switch from one build to the next (Kia, 2026-12-12: two to a row "looks so bad", back to one under the other,
+   switching sides). Up to 900 px the name heads its card. In the card: what the app does on the left and the phone on the right from 901 px, the list over the phone below that; picking a row turns the phone to that screen. */
+#builds .scene { min-height: 0; padding: 48px 0 32px; }
+#builds .sname { margin: 0 0 24px; }
+@media (min-width: 901px) {
+  #builds .scene { padding: 44px 0; }
+  #builds .scene > article { width: 540px; } /* wider than a project's card: the list stands beside the phone */
+  #builds .sname { position: static; width: calc(100% - 600px); margin: 0 auto 0 0; } /* the name takes the far side by its own margin, so the cards keep their sides with the script off */
+  #builds .scene[data-side="left"] .sname { order: 1; margin: 0 0 0 auto; }
+  #builds .sname b { font-size: clamp(2rem, 3.9vw, 4rem); }
+}
 .ios-stage { display: flex; align-items: flex-start; gap: 6px; padding: 0 0 0 18px; } /* the list hangs level with the phone's top, like everything else in the card */
 .ios-feats { flex: 1; min-width: 0; margin: 0; padding: 0; list-style: none; }
-@media (min-width: 1100px) { .ios-feats { margin-top: 26px; } } /* the phone's own top margin, so the two start on one line */
+@media (min-width: 901px) { .ios-feats { margin-top: 26px; } } /* the phone's own top margin, so the two start on one line */
 .ios-feat { display: block; width: 100%; text-align: left; padding: 14px 14px 14px 16px; border: 0; border-left: 2px solid var(--line); background: none; color: var(--text-dim); font: inherit; font-size: 0.94rem; line-height: 1.45; cursor: pointer; }
 .ios-feat b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 1rem; color: var(--text); margin-bottom: 3px; }
 @media (hover: hover) and (pointer: fine) { .ios-feat:hover { background: rgba(var(--edge), 0.03); } }
@@ -559,7 +563,7 @@ html.kb-first .hud { visibility: hidden; }
 .ios-feat[aria-pressed="true"] b { color: var(--bright); }
 .ios-feat:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .ios-stage .ios-device { margin: 26px 22px 22px 8px; }
-@media (max-width: 1099px) { .ios-stage { display: block; padding: 14px 12px 0; } .ios-stage .ios-device { margin: 22px auto; } } /* no room for the list beside the phone: it goes over it */
+@media (max-width: 900px) { .ios-stage { display: block; padding: 14px 12px 0; } .ios-stage .ios-device { margin: 22px auto; } } /* the name heads the card here, and the list goes over the phone */
 .scene[data-side="right"] { justify-content: flex-end; }
 .scene .screen canvas, .scene .build.wide .screen canvas { height: 250px; }
 .sname { position: absolute; top: 13vh; width: calc(100% - 540px); pointer-events: none; will-change: transform, opacity; }
@@ -2232,7 +2236,7 @@ safe(function () {
       m.querySelector('b').textContent = name; m.querySelector('b').setAttribute('data-text', name);
       m.querySelector('span').textContent = Array.prototype.slice.call(chips, 0, 4).map(function (c) { return c.textContent; }).join('  ·  ');
       sc.insertBefore(m, sc.firstChild);
-      if (id === 'projects') marks.push({ sc: sc, m: m, b: m.querySelector('b'), shown: false }); // a side build's name heads its column and rides the page with its card: no drift
+      marks.push({ sc: sc, m: m, b: m.querySelector('b'), shown: false, rides: id === 'builds' }); // rides: up to 900 px a side build's name heads its card and rides the page with it, with no drift
     });
   });
   if (REDUCE || !marks.length) return;
@@ -2241,6 +2245,7 @@ safe(function () {
     queued = false;
     var H = window.innerHeight, wide = window.innerWidth > 900;
     marks.forEach(function (o) {
+      if (o.rides && !wide) { o.m.style.transform = o.m.style.opacity = ''; return; }
       var r = o.sc.getBoundingClientRect();
       if (r.bottom < -100 || r.top > H + 100) return;
       var off = (r.top + r.height / 2 - H / 2) / H; // 0 when the scene is centred, about ±1 a screen away
