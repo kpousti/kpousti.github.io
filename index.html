@@ -573,20 +573,12 @@ html.kb-first .hud { visibility: hidden; }
 .sname { position: absolute; top: 13vh; width: calc(100% - 540px); pointer-events: none; will-change: transform, opacity; }
 .scene[data-side="left"] .sname { right: 0; text-align: right; }
 .scene[data-side="right"] .sname { left: 0; }
-@media (max-width: 900px) { .sname.hasclip { position: relative; margin-bottom: calc(70px + 54vw); } } /* phones and tablets: the gap under the name is a little deeper where a film hangs there */
-/* A project's rendered loop (Market Debrief's dial): under the build's name, where its dots are. No frame and no backdrop: the piece is cut out of the film by a matte (set in the script), because no browser shows a film's dark backdrop in quite the page's colour (Safari 18,10,8 and Chrome 19,9,5 for the page's 19,13,9, measured 2026-12-08), and that showed as a faint box. */
-.sname .loop { position: absolute; left: 0; top: calc(100% + 8px); width: calc(100% + 2vw); aspect-ratio: 1 / 1; object-fit: cover; opacity: 0; transition: opacity 400ms; pointer-events: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
-.scene[data-side="left"] .sname .loop { left: auto; right: 0; }
-.sname .loop.on { opacity: 1; }
-.sname.far .loop.on { opacity: 0; }
 .head.hasclip { position: relative; }
-.head .loop { position: absolute; right: 0; top: 64px; width: min(46%, 520px); aspect-ratio: 3 / 2; object-fit: cover; opacity: 0; transition: opacity 400ms; pointer-events: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; } /* a chapter's film (Skills): in the heading's open space, where its dots were */
+.head .loop { position: absolute; right: 0; top: 64px; width: min(46%, 520px); aspect-ratio: 3 / 2; object-fit: cover; opacity: 0; transition: opacity 400ms; pointer-events: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; } /* a chapter's film (Skills, Contact): in the heading's open space, where its dots were. No frame and no backdrop: the piece is cut out of the film by a matte (set in the script), because no browser shows a film's dark backdrop in quite the page's colour (Safari 18,10,8 and Chrome 19,9,5 for the page's 19,13,9, measured 2026-12-08), and that showed as a faint box */
 .head .loop.on { opacity: 1; }
 .head .loop.key { pointer-events: auto; cursor: pointer; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } /* Contact's telegraph key can be pressed */
 .head img.loop { transition: none; opacity: 0; } .head img.loop.on { opacity: 1; }
 @media (max-width: 900px) { .head .loop { top: auto; bottom: 0; right: auto; left: 0; width: min(100%, 380px); } }
-.sname .loop.wide { aspect-ratio: 3 / 2; width: min(calc(100% + 2vw), 640px, 80vh); } /* a landscape piece (Mini Maps' string map) */
-@media (max-width: 900px) { .sname .loop, .scene[data-side="left"] .sname .loop { width: min(48vw, 300px); top: calc(100% + 12px); left: 0; right: auto; } .sname .loop.wide, .scene[data-side="left"] .sname .loop.wide { width: min(66vw, 380px); } } /* (on phones every name is on the left, so every loop is too) */ /* square: at 48vw it ends above the card, in the gap left under the name (measured: 213px at rest on a 390-wide phone) */
 .sname small { display: block; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--accent); margin-bottom: 18px; }
 .sname b { display: block; font-family: var(--font-display); font-weight: 600; font-stretch: 86%; font-size: clamp(3rem, 6.4vw, 6.2rem); line-height: 0.95; letter-spacing: -0.03em; color: var(--bright); text-wrap: balance; }
 .sname span { display: block; margin-top: 20px; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--text-dim); }
@@ -2275,7 +2267,6 @@ safe(function () {
       var off = (r.top + r.height / 2 - H / 2) / H; // 0 when the scene is centred, about ±1 a screen away
       o.m.style.transform = 'translate3d(0,' + (wide ? off * -90 : off * -30) + 'px,0)';
       o.m.style.opacity = wide ? clamp(1.25 - Math.abs(off) * 1.6, 0, 1) : 1;
-      o.m.classList.toggle('far', wide && Math.abs(off) > 0.3); // its film shows only while the project is near the middle of the screen: the names drift up to 90px, and a film still showing as its project leaves would peek out from behind the next project's card
     });
   }
   function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
@@ -2284,26 +2275,24 @@ safe(function () {
   update();
 });
 
-// ---------- Rendered loops: a project's dots give way to a short loop made in Blender (Market Debrief's brass dial and Mini Maps' string map, Kia's picks of 2026-12-08). Under the build's name, asked for when its scene
-// comes near, playing without sound while nearly all of it is on screen (the 3D scene counts a project as "at rest" for only a tenth of a screen of scrolling, and on a tall window a project's scene is centred after its model
-// has begun to leave, so the loop goes by its own box). Since 2026-12-09 (Kia: "no dots animations") a project that has a film never draws its dots: the film's still picture stands in its place from the moment the scene comes near,
-// and the film plays over it while it is on screen. With reduced motion the still is all there is. Only if the still or its matte cannot be had do the dots come back. Keyed by the 3D scene's own name for the project.
-// The seven side builds had films too (their own looks, 2026-12-09 and 10) and Surf Alert a film of a barreling wave; Kia took them out on 2026-12-10 ("I really don't like those animations next to the phone and its app"):
-// a side build is shown by its phone alone, and NOFILM keeps its dots away as well. Their files are still in film/ (dial, splitflap, leadtubes, voice, walkforward, agentcity, barrel), unused.
-// Three projects had films under their names (Mini Maps' map board, Industrial AI Notebook's chart recorder, TheAlgorithms' gear dish); Kia took them out on 2026-12-12 (pale pieces on the dark page: "doesn't fit the background",
-// "boring"). Those projects are shown by their name and their card's live demo; NOFILM keeps their dots away too. Files still in film/ (map, recorder, tarjan), unused. What is left here: the Skills and Contact chapters' films. ----------
+// ---------- Rendered loops: a short film made in Blender, cut out by a matte, in a chapter's heading (Skills' server chassis, Contact's telegraph key). Asked for when its chapter comes near and playing without sound
+// while nearly all of it is on screen; its still picture stands in place from the moment the chapter comes near, and with reduced motion the still is all there is. A scene with a film never draws its 3D dots
+// (Kia, 2026-12-09: "no dots animations"); only if the still or its matte cannot be had do the dots come back. Keyed by the 3D scene's own name for the scene.
+// Films hung under names too, until Kia took them out: the seven side builds' on 2026-12-10 ("I really don't like those animations next to the phone and its app": a side build is shown by its phone alone) and three projects'
+// on 2026-12-12 (Mini Maps' map board, Industrial AI Notebook's chart recorder, TheAlgorithms' gear dish: pale pieces that "did not fit the background"; asked whether to remake them to match, he said "Leave them off": those
+// projects are their name and their card's live demo). NOFILM keeps all those scenes' dots away as well. The old files are still in film/ (dial, splitflap, leadtubes, voice, walkforward, agentcity, barrel, map, recorder, tarjan), unused. ----------
 safe(function () {
-  var LOOPS = { tk: { host: '#contact .head', cls: ' wide', key: { up: 'film/contact/key-up.webp', down: 'film/contact/key-down.webp' }, src: 'film/contact/contact.mp4', small: 'film/contact/contact-small.mp4', poster: 'film/contact/poster.webp', matte: 'film/contact/matte.webp' }, // tk: the Contact chapter's telegraph key, sending K I A as the dots did. key: press and hold on it and you are the operator (two stills from the film's own camera: key down with its lamp lit, key up)
-    tools: { host: '#skills .head', cls: ' wide', rows: { n: 8, T: 1.5, still: 1 }, src: 'film/skills/skills.mp4', small: 'film/skills/skills-small.mp4', poster: 'film/skills/poster.webp', matte: 'film/skills/matte.webp' } }; // tools: the Skills chapter's server chassis (2026-12-09). host: a chapter has no project name to hang a film under, so it sits in the heading's open space. rows: the film lights one shelf for each row of the skills table, n rows of T seconds each, as the dots did; the page lights the same row of the table from the film's own clock, and its still shows row `still` lit
+  var LOOPS = { tk: { host: '#contact .head', key: { up: 'film/contact/key-up.webp', down: 'film/contact/key-down.webp' }, src: 'film/contact/contact.mp4', small: 'film/contact/contact-small.mp4', poster: 'film/contact/poster.webp', matte: 'film/contact/matte.webp' }, // tk: the Contact chapter's telegraph key, sending K I A as the dots did. key: press and hold on it and you are the operator (two stills from the film's own camera: key down with its lamp lit, key up)
+    tools: { host: '#skills .head', rows: { n: 8, T: 1.5, still: 1 }, src: 'film/skills/skills.mp4', small: 'film/skills/skills-small.mp4', poster: 'film/skills/poster.webp', matte: 'film/skills/matte.webp' } }; // tools: the Skills chapter's server chassis (2026-12-09). host: the chapter heading whose open space the film sits in. rows: the film lights one shelf for each row of the skills table, n rows of T seconds each, as the dots did; the page lights the same row of the table from the film's own clock, and its still shows row `still` lit
   if (!('IntersectionObserver' in window)) return;
   var syncs = [], NOFILM = ['ac', 'surf', 'kb', 'qb', 'la', 'md', 'mg', 'mm', 'rec', 'gears']; window.KP_CLIPS = {};
   NOFILM.forEach(function (k) { window.KP_CLIPS[k] = 1; }); // the side builds and three of the projects: no film, and no dots either
   Object.keys(LOOPS).forEach(function (k) {
-    var L = LOOPS[k], sc = document.querySelector(L.host || '.scene[data-shape="' + L.shape + '"]'), nm = L.host ? sc : sc && sc.querySelector('.sname'); if (!nm) return;
+    var L = LOOPS[k], nm = document.querySelector(L.host); if (!nm) return;
     var v = document.createElement('video'), ok = false, seen = false, soon = 0, ready = false, part = 0;
-    function show() { v.classList.toggle('on', ready && part >= 0.6); } // its picture shows while most of it is on screen: a film on its way out would otherwise peek from behind the next project's card (the names drift as the page scrolls)
-    window.KP_CLIPS[k] = 1; // this project has a film, so its dots are not drawn
-    v.className = 'loop' + (L.cls || ''); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none'; v.tabIndex = -1; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+    function show() { v.classList.toggle('on', ready && part >= 0.6); } // its picture shows while most of it is on screen
+    window.KP_CLIPS[k] = 1; // this scene has a film, so its dots are not drawn
+    v.className = 'loop'; v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none'; v.tabIndex = -1; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
     nm.classList.add('hasclip'); nm.appendChild(v);
     function sync() { // playing exactly while it can play, nearly all of it is on screen, and nothing has paused the page; paused, it holds its picture
       var on = ok && seen && !L.keying && !window.KP_PAUSED && !document.hidden;
@@ -2338,7 +2327,7 @@ safe(function () {
         v.style.webkitMaskImage = v.style.maskImage = 'url(' + L.matte + ')'; v.poster = L.poster; ready = true; show(); if (L.key) { new Image().src = L.key.down; new Image().src = L.key.up; } // the two stills are in hand before the first press
         if (!REDUCE) { v.src = window.innerWidth < 700 ? L.small : L.src; v.preload = 'auto'; v.load(); } }; // reduced motion: the still only, and the film is never fetched
       im.onload = po.onload = go; im.onerror = po.onerror = function () { delete window.KP_CLIPS[k]; }; im.src = L.matte; po.src = L.poster;
-    }, { rootMargin: '150% 0px' }).observe(sc);
+    }, { rootMargin: '150% 0px' }).observe(nm);
   });
   function all() { syncs.forEach(function (f) { f(); }); }
   window.addEventListener('kp-pause', all); document.addEventListener('visibilitychange', all);
