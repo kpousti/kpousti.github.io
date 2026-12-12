@@ -301,6 +301,15 @@ h3 .ios-ico { display: inline-block; width: 22px; height: 22px; border-radius: 6
 #builds .build .screen.ios canvas[data-demo="voice"] { height: 76px !important; }
 #builds .build .screen.ios canvas[data-demo="studygame"] { height: 316px !important; }
 #builds .build .screen.ios canvas[data-demo="backtest"] { height: 204px !important; }
+/* A screen's own film in place of its drawing (Dawn Patrol: Kia-bot in the barrel; Kia, 2026-12-11). The same box as the drawing, which stays if the film's still cannot be had. */
+#builds .build .screen.ios .ios-clip { display: none; width: 100%; height: 166px; object-fit: cover; border-radius: 12px; background: #000; }
+#builds .build .screen.ios [data-cv].filmed .ios-clip { display: block; }
+#builds .build .screen.ios [data-cv].filmed canvas { display: none; }
+/* The Kia-bot app's launch screen (script: kbPhone): black, under the status bar. The portal opens on it, Kia-bot walks in, and it lifts off the app. */
+.ios-launch { position: absolute; z-index: 3; inset: 37px 0 0; background: #000; overflow: hidden; transition: opacity 380ms var(--ease-out); }
+.ios-launch.off { opacity: 0; }
+.ios-launch .kb-big { left: 44%; top: 47%; height: 168px; }
+#builds .build .screen.ios .ios-launch canvas { width: auto !important; height: 134% !important; border-radius: 0; } /* the portal is a canvas too: not the size and corners of an app's drawing */
 #builds .build .screen.ios .chat { min-height: 0; padding: 6px 0 2px; border: 0; background: none; font-size: 12.5px; line-height: 1.32; gap: 7px; } /* Kia-bot's exchange, as the speech bubbles of a phone: mine on the right, its answer on the left */
 .ios .chat p { max-width: 86%; padding: 7px 11px; border-radius: 16px; }
 .ios .chat p.none { opacity: 0; } /* nothing said yet */
@@ -430,6 +439,10 @@ footer { padding: 0 24px 96px; text-align: left; max-width: 1128px; margin: 0 au
 .reel.live .fly-stage { display: block; height: 100vh; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 76px); mask-image: linear-gradient(to bottom, transparent 0, #000 76px); } /* a soft top edge while the film rises with the page; once pinned, that band is behind the tab bar */
 .reel-card { position: absolute; inset: 0; opacity: 0; background: linear-gradient(to bottom, rgba(var(--ink-rgb), 0.86) 0, rgba(var(--ink-rgb), 0.78) 34%, rgba(var(--ink-rgb), 0) 62%); } /* a veil behind the name only: the lower part of the picture stays as it was filmed */
 .reel-card p { left: 0; width: 100%; }
+/* Skip: the way out of a film that holds the scroll while it plays (see "caught and held" in the script). Bottom left: the right-hand corner is Kia-bot's. */
+.film-skip { position: fixed; z-index: 6; left: max(16px, env(safe-area-inset-left)); bottom: calc(16px + env(safe-area-inset-bottom)); min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line); background: rgba(var(--ink-rgb), 0.62); color: var(--text); font: 500 13px var(--font-body, inherit); cursor: pointer; }
+.film-skip:hover { border-color: var(--accent); color: var(--accent); }
+.film-skip:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 /* The ending: open space after the last rows, where the parts come back together as the turbine the page opened on. Script gives it its height; without it there is no gap. */
 /* Pinned scene after the hero: the page holds still while one giant word fills the screen and the city model crosses in front of it. Script turns that on (.live); without it, or with reduced motion,
    the two lines are ordinary text, one under the other, and both can be read. */
@@ -754,7 +767,7 @@ try {
     </div>
   </section>
 
-  <section class="reel" data-film="turbine" data-frames="210" data-frames-p="140" data-rate="30" data-rate-p="20" aria-hidden="true"><div class="fly-stage"><canvas class="film" width="1920" height="1080"></canvas></div></section>
+  <section class="reel" data-film="turbine" data-frames="210" data-frames-p="140" data-rate="30" data-rate-p="20" data-hold aria-hidden="true"><div class="fly-stage"><canvas class="film" width="1920" height="1080"></canvas></div></section>
   <section class="chapter" id="experience" data-shape="turbine" data-size="0.52">
     <div class="wrap">
       <header class="head" data-reveal>
@@ -1280,8 +1293,17 @@ safe(function () {
 safe(function () {
   if (REDUCE) return;
   var lastY = window.scrollY, dir = 1, movedAt = 0, inputAt = -1e9, touching = false, carry = 0, wAt = -1e9, wAbs = 0, wPeak = 0, wFall = 0, gDown = true, vel = 0, tickAt = 0; // inputAt starts long ago: a page opened or reloaded inside a film must not move by itself
-  function input() { inputAt = performance.now(); carry = 0; window.KP_PLAY = null; }
-  function hold() { inputAt = -1e9; carry = 0; window.KP_PLAY = null; } // stops it, and leaves it stopped until the visitor scrolls again
+  // Caught and held (Kia, 2026-12-11: "automatic ... it'll just play through", and scrolling does nothing until the film ends). A film with an action to watch says so (data-hold: Kia-bot's run through the turbine).
+  // The first time a visitor scrolls down into it the page takes over, from a moving scroll too; the film plays from its first picture to its last; and until the page has landed on the next chapter a wheel, a finger
+  // and the scrolling keys do nothing. The ways out: the Skip button, Escape, and anything that is not scrolling (a tab, a button, the Tab key). Once a visit: after that it is a film like the others.
+  var held = null, heldTo = 0, skip = document.createElement('button');
+  skip.type = 'button'; skip.className = 'film-skip'; skip.textContent = 'Skip'; skip.setAttribute('aria-label', 'Skip the film'); skip.hidden = true; document.body.appendChild(skip);
+  function stay(e) { if (e.cancelable && e.touches.length < 2) e.preventDefault(); } // one finger does not scroll a held film (two still zoom)
+  function free() { if (!held) return; held = null; skip.hidden = true; window.removeEventListener('touchmove', stay, { passive: false }); }
+  function input() { if (held) return; inputAt = performance.now(); carry = 0; window.KP_PLAY = null; }
+  function hold() { inputAt = -1e9; carry = 0; window.KP_PLAY = null; free(); } // stops it, and leaves it stopped until the visitor scrolls again
+  function skipIt() { var to = heldTo; if (!held) return; hold(); go(to, null, 0, 2); } // on to the chapter at twice the page's own glide, the rest of the film going by with it
+  skip.addEventListener('click', skipIt);
   window.addEventListener('touchmove', input, { passive: true });
   // A wheel or a trackpad (Kia, 2026-12-07: "once they start I want them to go through at a normal pace; as of now they only go if I scroll the whole time"). One push of the fingers on a trackpad goes on sending wheel
   // events for a second or two while the page coasts, each a little smaller than the last. Only a new push is the visitor taking over: one after a pause, one larger than the last, or one the other way.
@@ -1289,24 +1311,33 @@ safe(function () {
   window.addEventListener('wheel', function (e) {
     var now = performance.now(), a = Math.abs(e.deltaY), fresh = now - wAt > 140 || a > wAbs * 1.4 + 3;
     wFall = fresh ? 0 : a <= wAbs ? wFall + 1 : 0; wPeak = fresh ? a : Math.max(wPeak, a); wAt = now; wAbs = a; // wFall: how many events in a row have been no larger than the one before (a coasting tail falls steadily; fingers on the pad do not)
+    if (held) { if (!e.ctrlKey && e.cancelable) e.preventDefault(); return; } // (a pinch on a trackpad is a wheel with Ctrl: zooming stays the visitor's)
     if (carry && !fresh && (e.deltaY > 0) === gDown) { if (e.cancelable) e.preventDefault(); inputAt = now; return; }
     input();
   }, { passive: false });
-  window.addEventListener('keydown', function (e) { if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/.test(e.key)) input(); else hold(); }, { passive: true }); // keys that scroll count as scrolling; Tab and the rest stop it and must not set the page moving under someone using the keyboard
-  window.addEventListener('pointerdown', hold, { passive: true }); // a mouse click stops a film that is playing itself (a finger sets it going again when it lifts: its touch events come after this)
-  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a, button')) hold(); }, true); // a tab, a button or the map: the page goes where that says, and a film must not carry it off on the way
+  window.addEventListener('keydown', function (e) {
+    var scrolls = /^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/.test(e.key);
+    if (held && e.target === skip) return; // Enter or Space on the Skip button: the button's own click
+    if (held && e.key === 'Escape') skipIt(); else if (held && scrolls) e.preventDefault(); else if (scrolls) input(); else hold();
+  }); // keys that scroll count as scrolling; Tab and the rest stop it and must not set the page moving under someone using the keyboard
+  window.addEventListener('pointerdown', function (e) { if (held && (e.target === skip || !(e.target.closest && e.target.closest('a, button')))) return; hold(); }, { passive: true }); // a mouse click stops a film that is playing itself (a finger sets it going again when it lifts: its touch events come after this)
+  document.addEventListener('click', function (e) { if (e.target !== skip && e.target.closest && e.target.closest('a, button')) hold(); }, true); // a tab, a button or the map: the page goes where that says, and a film must not carry it off on the way
   window.addEventListener('touchstart', function () { touching = true; input(); }, { passive: true });
   ['touchend', 'touchcancel'].forEach(function (ev) { window.addEventListener(ev, function () { touching = false; input(); }, { passive: true }); });
   var gaps = [], seen = 0; // the last thirty gaps between frames: the screen's refresh as this browser gives it to the page
-  function go(to, el, v0) { // el: the film this glide plays; v0: the speed the page is already moving at, when a film takes over from a coasting push
-    var H = window.innerHeight, pace = (window.innerWidth < 700 ? 0.8 : 0.65) * H * (to < window.scrollY ? 1.5 : 1), id = carry = performance.now(), last = id, pos = window.scrollY, v = Math.min(pace, Math.abs(v0 || 0)), base = v; gDown = to >= pos; // px a second; quicker going back up, where there is no film to keep pace with
+  var shift = 0; window.KP_SHIFT = function (d) { shift += d; }; // the page above became d px longer and the scroll position was moved with it (the first film settling to its length once its pictures are in): a glide in progress moves its marks the same way. Without this a film playing itself at that moment went on from where the page used to be, a screen out
+  function go(to, el, v0, quick) { // el: the film this glide plays; v0: the speed the page is already moving at, when a film takes over from a coasting push; quick: so many times the usual pace (Skip)
+    var H = window.innerHeight, pace = (window.innerWidth < 700 ? 0.8 : 0.65) * H * (to < window.scrollY ? 1.5 : 1) * (quick || 1), id = carry = performance.now(), last = id, pos = window.scrollY, v = Math.min(pace, Math.abs(v0 || 0)), base = v; gDown = to >= pos; shift = 0; // px a second; quicker going back up, where there is no film to keep pace with
     var down = to >= pos, T = gaps.slice().sort(function (a, b) { return a - b; })[gaps.length >> 1] || 1000 / 60, beat = el && window.KP_BEAT ? window.KP_BEAT(el, down, 1000 / T) : null; // the film's stretch of the page and its beat (see KP_BEAT); nothing if its pictures are not there, and then the page glides as it always did
+    var hd = !!beat && down && !el.watched && el.hasAttribute('data-hold') && pos < beat.y1 - 1; // caught and held (see above); not a film whose pictures have not come, and not one already past its last picture
+    if (hd) { el.watched = 1; held = el; heldTo = to; skip.hidden = false; window.addEventListener('touchmove', stay, { passive: false }); v = Math.abs(v0 || 0); } // v: caught at speed, the page slows to its pace over a few tenths of a second instead of stopping short
     if (beat && down && to < beat.y1) beat.y1 = to; // the first film ends where "graphs" is pinned; where a phone's toolbars make a screen shorter than 100vh that is a few pixels early, and the film must not carry the page past it
     (function step(now) {
       if (carry !== id) return; // the visitor took over
+      if (shift) { pos += shift; to += shift; heldTo += shift; if (beat) { beat.y0 += shift; beat.y1 += shift; } shift = 0; }
       var dt = Math.min(50, now - last) / 1000, left = to - pos, d = Math.abs(left); last = now;
       if (d < 0.75) { lastY = to; window.scrollTo(0, to); hold(); return; } // landed: nothing more moves until the visitor does
-      if (beat && beat.x === undefined && pos > beat.y0 - 1 && pos < beat.y1 + 1) beat.x = Math[down ? 'ceil' : 'floor']((pos - beat.y0) / (beat.y1 - beat.y0) * (beat.n - 1) - (down ? 0.001 : -0.001)); // the film's own stretch begins, from the next whole picture the way it is going (so the page never steps back)
+      if (beat && beat.x === undefined && pos > beat.y0 - 1 && pos < beat.y1 + 1) beat.x = hd ? 0 : Math[down ? 'ceil' : 'floor']((pos - beat.y0) / (beat.y1 - beat.y0) * (beat.n - 1) - (down ? 0.001 : -0.001)); // the film's own stretch begins, from the next whole picture the way it is going (so the page never steps back)
       if (beat && beat.x !== undefined && !beat.done) { // a dropped refresh counts double, so the film keeps its time
         var ppr = beat.x < beat.slow ? beat.ppr2 : beat.ppr;
         beat.x = clamp(beat.x + (down ? 1 : -1) * ppr * Math.max(1, Math.round(dt * 1000 / T)), 0, beat.n - 1); beat.done = down ? beat.x >= beat.n - 1 : beat.x <= 0;
@@ -1325,20 +1356,23 @@ safe(function () {
     var y = window.scrollY, H = window.innerHeight;
     if (y !== lastY) { if (!carry) { dir = y > lastY ? 1 : -1; vel = 0.5 * vel + 0.5 * (y - lastY) / Math.max(4, now - tickAt) * 1000; } lastY = y; movedAt = now; } else if (now - movedAt > 80) vel = 0;
     tickAt = now;
-    var coast = now - wAt < 200 && now - movedAt < 48 && wFall >= 8 && wAbs < 0.6 * wPeak && Math.abs(vel) < 0.65 * H && (vel > 0) === (dir > 0); // the page is coasting on a trackpad's last push and is already slower than a film plays: the film takes over from that speed, without the page stopping first
-    if (carry || touching || now - inputAt > 5000 || now < (window.KP_WAIT || 0) || (!coast && (now - movedAt < 48 || now - inputAt < 48))) return; // KP_WAIT: Kia-bot is folding and on its way into the first film's hopper (the hand-over); the film waits those six tenths of a second
+    var tail = now - wAt < 200 && now - movedAt < 48 && wFall >= 8 && wAbs < 0.6 * wPeak && (vel > 0) === (dir > 0), coast = tail && Math.abs(vel) < 0.65 * H, still = now - movedAt >= 48 && now - inputAt >= 48; // tail: the page is coasting on a trackpad's last push. coast: and it is already slower than a film plays: the film takes over from that speed, without the page stopping first
+    var fling = dir > 0 && !still && (tail || (now - inputAt >= 48 && now - wAt > 200)); // the page is travelling down with nobody's fingers on it (a trackpad's tail at any speed, a phone's page after the finger has left): a held film catches that too
+    if (carry || touching || now - inputAt > 5000 || now < (window.KP_WAIT || 0) || (!still && !coast && !fling)) return; // KP_WAIT: Kia-bot is folding and on its way into the first film's hopper (the hand-over); the film waits those six tenths of a second
     var fly = document.querySelector('.fly.live'), thru = document.getElementById('thru'), reels = document.querySelectorAll('.reel.live'), to = null, el = null, r, k, tt, sh, nx;
-    if (fly && thru) { // the first film: from where the home screen has all but left, to where the giant words are pinned
+    if (fly && thru && (still || coast)) { // the first film: from where the home screen has all but left, to where the giant words are pinned
       r = fly.getBoundingClientRect(); tt = thru.getBoundingClientRect().top;
       if (r.top < (dir > 0 ? 0.9 : 0.3) * H && tt > 2) to = dir > 0 ? y + tt : (y + r.top - H < 0.2 * H ? 0 : y + r.top - H); // down: the first giant word. Up: the home screen (on a phone its lower half, where the board stands)
     }
     if (to !== null) el = fly;
     for (k = 0; to === null && k < reels.length; k++) {
       r = reels[k].getBoundingClientRect(); sh = reels[k].firstElementChild.offsetHeight; nx = reels[k].nextElementSibling;
+      var hd = dir > 0 && !reels[k].watched && reels[k].hasAttribute('data-hold'), bt = hd && window.KP_BEAT ? window.KP_BEAT(reels[k], true, 60) : null;
+      if (hd ? !bt || bt.got * 2 < bt.n || (!still && !coast && -r.top >= 0.7 * (r.height - sh)) : !still && !coast) continue; // a film to be held takes over only once every second picture of it has arrived (coarse first: see reelOrder), so it never plays as a slide show; until then the page waits, and the scroll stays the visitor's. A moving page is caught only by such a film, and only before its last picture
       if (r.top < (dir > 0 ? 0.55 : 0.3) * H && r.bottom > sh + 2) to = dir > 0 ? (nx && nx.id && window.KP_AIM ? window.KP_AIM(nx) : y + r.bottom - sh + 8) : y + r.top - 0.62 * H; // the film has most of the screen, or is pinned. Down: where a tab click lands the chapter. Up: far enough that the film is off the screen
       if (to !== null) el = reels[k];
     }
-    if (to !== null) go(Math.round(to), el, coast ? vel : 0);
+    if (to !== null) go(Math.round(to), el, still ? 0 : vel);
   })(0);
 });
 
@@ -2372,7 +2406,7 @@ safe(function () {
       CV + sec('Agents') + card(['inbox', 'jobs', 'ideas', 'coach', 'markets', 'builder'].map(function (n, k) { return row(n, k % 3 === 2 ? 'idle' : 'ran this morning', sw(k !== 2), n[0].toUpperCase()); }).join('')),
       '<p class="ios-sub" data-empty style="padding:14px 4px">Nothing needs you right now.</p>' + ['<b>jobs</b><small class="ios-sub">One listing matches your filters.</small>', '<b>inbox</b><small class="ios-sub">A reply is drafted and waiting.</small>', '<b>markets</b><small class="ios-sub">A pullback crossed a tier.</small>'].map(function (t) { return card(t + '<div class="ios-btns"><button class="ios-btn" data-dismiss>Open</button><button class="ios-btn ghost" data-dismiss>Later</button></div>', true); }).join(''),
       sec('This morning') + card(['markets filed its report', 'inbox sorted new mail', 'jobs checked listings', 'coach planned the day', 'builder ran its checks'].map(function (t, k) { return row(t, 'sample · ' + (6 + k) + ':30 AM'); }).join(''))] },
-    wave: { feat: ["The morning report: height, period and wind.", "The swell for the days ahead.", "One notification, and only above the height I set."], name: 'Dawn Patrol', tint: '#4aa3ff', ico: ico('#4aa3ff', '<circle cx="18" cy="8" r="3.2"/><path d="M3 17c3-4.5 6-4.5 9 0s6 4 11-1v7H3z"/>'), tabs: ['Today', 'Week', 'Alerts'], views: [
+    wave: { feat: ["The morning report: height, period and wind.", "The swell for the days ahead.", "One notification, and only above the height I set."], name: 'Dawn Patrol', clip: { src: 'film/barrel/barrel-small.mp4', poster: 'film/barrel/poster.webp', alt: 'Kia-bot surfing a wave' }, tint: '#4aa3ff', ico: ico('#4aa3ff', '<circle cx="18" cy="8" r="3.2"/><path d="M3 17c3-4.5 6-4.5 9 0s6 4 11-1v7H3z"/>'), tabs: ['Today', 'Week', 'Alerts'], views: [
       CV + card('<span class="ios-big">3 to 4 ft</span><small class="ios-sub">14 s · offshore wind · sample report</small><div class="ios-btns">' + chip('Worth the paddle') + '</div>', true) + sec('Conditions') + card(row('Best window', '', '<b>6:30 to 8</b>') + row('Tide', 'sample', '<b>Rising</b>')),
       sec('Next seven days') + card(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(function (d, k) { var w = [55, 70, 40, 30, 62, 85, 48][k]; return row('<b>' + d + '</b>', '', '<span class="ios-bar" style="max-width:120px"><i style="width:' + w + '%"></i></span>'); }).join('')) + '<p class="ios-sub" style="padding:8px 4px">Sample swell heights.</p>',
       sec('Notification') + card(row('Morning alert', 'One notification, only if it is worth it', sw(true)) + row('Send at', '', step(390, 'time', 15)) + row('Only above', '', step(3, 'ft', 1)))] },
@@ -2414,6 +2448,16 @@ safe(function () {
     var wrap = document.createElement('div'); wrap.style.display = 'contents';
     wrap.innerHTML = '<div class="ios-status"><span>9:41</span><i class="ios-island"></i>' + SIG + '</div><div class="ios-head">' + A.ico + '<span><small>Sample data</small><b>' + A.name + '</b></span><i class="ios-me">KP</i></div><div class="ios-views">' + views + '</div><nav class="ios-tabs" aria-label="' + A.name + ' sections">' + tabs + '</nav>';
     var slot = wrap.querySelector('[data-cv]'); cv.ios = true; if (chat) { slot.appendChild(chat); slot.parentNode.classList.add('talk'); } slot.appendChild(cv); // ios: its labels are lettered as the app's are. A build with an exchange (Kia-bot): the talk first, the waveform under it
+    if (A.clip) (function () { // the screen's own film where its drawing was (Kia, 2026-12-11: "then surfing video"): its still as soon as that is in, the film over it while the phone is on screen and nothing is paused. With reduced motion the still alone; if the still cannot be had, the drawing
+      var v = document.createElement('video'), po = new Image(), near = false;
+      v.className = 'ios-clip'; v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none'; v.tabIndex = -1; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('role', 'img'); v.setAttribute('aria-label', A.clip.alt); v.poster = A.clip.poster;
+      slot.insertBefore(v, cv);
+      function sync() { var on = near && !REDUCE && !window.KP_PAUSED && !document.hidden && slot.classList.contains('filmed'); if (!on) { v.pause(); return; } if (!v.getAttribute('src')) v.src = A.clip.src; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } // (a phone saving power refuses to play: its still stays)
+      po.onload = function () { slot.classList.add('filmed'); sync(); };
+      v.addEventListener('error', function () { slot.classList.remove('filmed'); });
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { var e = es[es.length - 1]; if (e.isIntersecting && !po.src) po.src = A.clip.poster; near = e.intersectionRatio >= 0.4; sync(); }, { threshold: [0, 0.4] }).observe(screen); // the still is asked for as the phone's first edge comes on screen, the film once two fifths of it are: neither by a visitor who never gets here
+      window.addEventListener('kp-pause', sync); document.addEventListener('visibilitychange', sync);
+    })();
     screen.appendChild(wrap); screen.classList.add('ios'); screen.style.setProperty('--tint', A.tint);
     var stage = document.createElement('div'), list = document.createElement('ul'); stage.className = 'ios-stage'; list.className = 'ios-feats'; // beside the phone: one row per screen; picking a row turns the phone to it
     list.innerHTML = A.tabs.map(function (t, k) { return '<li><button class="ios-feat" aria-pressed="' + (k ? 'false' : 'true') + '"><b>' + t + '</b>' + A.feat[k] + '</button></li>'; }).join('');
@@ -2655,14 +2699,20 @@ safe(function () {
   // The home screen opens on Kia-bot (Kia, 2026-12-06: "start with the kia-bot, then it turns into a ball, and from there it goes down the galton board"):
   // it stands large where the board will be and the board waits unseen. When it is in view and the page is still, it folds, the board fades in, and the act goes on as below, ending with the small one unrolling in its corner.
   var first = null;
-  if (!REDUCE && window.scrollY < 40 && !(window.KP_BACK >= 40) && window.innerWidth >= 780) { // not on phones (Kia's choice, 2026-12-06): there the first screen is all words. From 780 px to 999 (the app's own browser pane, a tablet) Kia-bot comes in beside the words, smaller, and the board, which is further down the page there, is not held back
+  if (!REDUCE && window.scrollY < 40 && !(window.KP_BACK >= 40)) { // phones too since 2026-12-11 (Kia: "add in the beginning portal to the iPhone too"; from 2026-12-06 until then their first screen was all words): there it comes in small, beside the name (see seatP). From 780 px to 999 (the app's own browser pane, a tablet) Kia-bot comes in beside the words, smaller, and the board, which is further down the page there, is not held back
     first = document.createElement('div'); first.className = 'kb-big out wait'; first.setAttribute('aria-hidden', 'true'); first.inAt = 0; // out: unseen until its pictures have loaded; wait: the standing picture comes once it has walked in
     first.innerHTML = '<img src="kiabot/big.webp" alt="" decoding="async">' +
-      '<span class="kb-in"><span><span><img src="kiabot/walk.webp" alt="" decoding="async"></span></span></span><span class="kb-tuck"><img src="kiabot/tuck.webp" alt="" decoding="async"></span>';
+      '<span class="kb-in"><span><span><img src="kiabot/walk.webp" alt="" decoding="async"></span></span></span>' + (window.innerWidth >= 1000 ? '<span class="kb-tuck"><img src="kiabot/tuck.webp" alt="" decoding="async"></span>' : ''); // the fold's pictures only where it folds (computers): elsewhere it stands until it is scrolled away
     first.wide = window.innerWidth >= 1000; document.querySelector('.hero').appendChild(first); if (first.wide) document.documentElement.classList.add('kb-first');
     if (window.KP_CINE) { // computers: the film lies behind the home screen and its first picture is Kia-bot standing (64.6% to 79.4% across, 27% to 77% down a 1920 x 1080 picture cropped to cover the screen). The large Kia-bot walks in to exactly there
       var seat = function () { if (!first) return; var vw = window.innerWidth, vh = window.innerHeight, sc = Math.max(vw / 1920, vh / 1080), h = 0.5 * 1080 * sc / 0.96, w = h * 232 / 360; first.style.height = h.toFixed(1) + 'px'; first.style.left = (vw / 2 + 0.22 * 1920 * sc + (0.5 - WALK.mid) * w).toFixed(1) + 'px'; first.style.top = (vh / 2 + 0.02 * 1080 * sc).toFixed(1) + 'px'; };
       seat(); window.addEventListener('resize', seat);
+    }
+    first.phone = window.innerWidth < 780;
+    if (first.phone) { // phones: in the pocket to the right of the name, as tall as fits there (93 px at most, 70 on a 320 px screen) with 8 px between the name and it and its portal 6 px inside the screen's edge. Set off the name's own letters, since the words are centred in the screen's height and the name's size follows its width
+      var seatP = function () { if (!first) return; var hr = first.parentNode.getBoundingClientRect(), rg = document.createRange(); rg.selectNodeContents(first.parentNode.querySelector('h1')); var nm = rg.getBoundingClientRect(), vw = window.innerWidth, h = clamp((vw - nm.right - 14) / 1.092, 56, 93); // 1.092: from its box's left edge to its portal's right edge, in heights (the box is 0.644 wide, the portal's middle 1.05 boxes across and the portal 0.83 wide)
+        first.style.height = h.toFixed(1) + 'px'; first.style.left = (vw - 6 - 0.77 * h).toFixed(1) + 'px'; first.style.top = (nm.top + nm.height / 2 - 2 - hr.top).toFixed(1) + 'px'; };
+      seatP(); window.addEventListener('resize', seatP); if (document.fonts && document.fonts.ready) document.fonts.ready.then(seatP);
     }
     var pics = [first.firstChild, first.querySelector('.kb-in img')], left = pics.length, enter = function () { // both pictures are in: the portal opens, once the tab is being looked at
       var f = first; if (!f || f.inAt) return;
@@ -2721,6 +2771,33 @@ safe(function () {
       gl.uniform1f(uT, t); gl.uniform1f(uO, Math.max(o, 0)); gl.drawArrays(gl.TRIANGLES, 0, 3); requestAnimationFrame(draw);
     })(t0);
   }
+  // ----- A third act out in the page (Kia, 2026-12-11: "add in the beginning portal to the iPhone app too"): in Side builds the Kia-bot app opens the way the page does. Once a visit, when most of its phone is on screen
+  // and the page is still, a black launch screen comes over the app (under the status bar), the portal opens on it, Kia-bot walks in, the portal closes behind it and the launch screen lifts. Started and ended with the other two
+  // (see "Two acts out in the page"): the corner is empty meanwhile, and a scroll, a press, Escape or Pause ends it. -----
+  (function () {
+    var scr = document.querySelector('#builds .scene[data-shape="voice"] .screen'), L = null, pics = null;
+    if (!scr) return;
+    function end(tell) { var l = L; if (!l) return; L = null; l.t.forEach(clearTimeout); l.el.classList.add('off'); setTimeout(function () { l.el.remove(); }, 400); if (tell) l.done(); }
+    window.kbPhone = {
+      here: function () { var r = scr.getBoundingClientRect(); return scr.classList.contains('ios') && Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 56) > 0.85 * r.height; },
+      ready: function () { if (!pics) pics = ['kiabot/big.webp', 'kiabot/walk.webp'].map(function (u) { var im = new Image(); im.src = u; return im; }); return pics.every(function (im) { return im.complete && im.naturalWidth > 0; }); },
+      on: function () { return !!L; }, stop: function () { end(false); },
+      go: function (done) {
+        var el = document.createElement('div'), f = document.createElement('div'); el.className = 'ios-launch off'; el.setAttribute('aria-hidden', 'true'); f.className = 'kb-big wait';
+        f.innerHTML = '<img src="kiabot/big.webp" alt="" decoding="async"><span class="kb-in"><span><span><img src="kiabot/walk.webp" alt="" decoding="async"></span></span></span>';
+        el.appendChild(f); scr.appendChild(el); L = { el: el, done: done, t: [] }; void el.offsetWidth; el.classList.remove('off'); // the launch screen comes up in a short fade
+        L.t.push(setTimeout(function () {
+          portal(f, function (ok) {
+            if (!L || L.el !== el) return;
+            if (!ok) { f.classList.remove('wait'); L.t.push(setTimeout(function () { end(true); }, 1400)); return; } // no portal to walk through: it is simply there for a moment
+            f.classList.add('walk');
+            L.t.push(setTimeout(function () { f.classList.remove('wait', 'walk'); f.classList.add('thru'); }, 2040));
+            L.t.push(setTimeout(function () { end(true); }, 3300)); // the portal closed 0.65 s ago; it has turned to face you
+          });
+        }, 300));
+      }
+    };
+  })();
   // Computers: once it has walked in, the film behind the home screen takes Kia-bot over (KP_HERE): the film's first picture is Kia-bot standing in the same place, and there it waves (16 pictures, round and round).
   // From then on Kia-bot IS the film: a scroll plays it turning into the gold ball and dropping into the board, and a scroll back up plays that backwards. Until the film's pictures are all in, the large one simply stands.
   function filmHas() { // true if the film has it
@@ -2735,7 +2812,7 @@ safe(function () {
     if (first) { var f = first; first = null; f.classList.add('out'); setTimeout(function () { f.remove(); }, 400); }
     if (document.readyState === 'complete') kb.hidden = false;
   }
-  function fold(n) { tuckPic.style.transform = 'translateX(' + (-10 * n) + '%)'; if (first) first.querySelector('.kb-tuck img').style.transform = tuckPic.style.transform; }
+  function fold(n) { tuckPic.style.transform = 'translateX(' + (-10 * n) + '%)'; var t = first && first.querySelector('.kb-tuck img'); if (t) t.style.transform = tuckPic.style.transform; }
   function endAct() { endOut(); if (!ACT) return; ACT = null; ball.hidden = true; fold(0); pose('hero'); home(); }
   // ----- Two acts out in the page (2026-12-06): Kia-bot walks the route that A* has just found in About's city (window.kbCity), and surfs the swell in Surf Alert (window.kbSurf). The 3D scene draws it there.
   // Each plays once a visit, by itself, when its scene is on screen and the page has been still for a moment. The corner is empty while it is out, so there is one Kia-bot at all times; a scroll, a press,
@@ -2745,7 +2822,7 @@ safe(function () {
     clearTimeout(outT);
     if (OUT || ACT || SHOW || REDUCE || window.KP_PAUSED || first || kb.hidden || kb.classList.contains('away') || !bubble.hidden || document.hidden) return;
     if (performance.now() - moved < 1000) { outT = setTimeout(tryOut, 500); return; }
-    ['kbCity', 'kbSurf'].some(function (name) {
+    ['kbCity', 'kbPhone', 'kbSurf'].some(function (name) {
       var A = window[name]; if (outDone[name] || !A || !A.here()) return false;
       if (!A.ready()) { outT = setTimeout(tryOut, 250); return true; } // its scene is on screen but the moment is not there yet (its pictures are still coming, or the swell's next crest is): ask again shortly
       outDone[name] = 1; OUT = { A: A, sy: window.scrollY }; kb.classList.add('gone');
@@ -2823,7 +2900,7 @@ safe(function () {
     tell(fact());
   });
   window.addEventListener('scroll', function () { if (!bubble.hidden && Math.abs(window.scrollY - saidAt) > innerHeight / 3) hush(); if (SHOW && Math.abs(window.scrollY - SHOW.y) > 8) stop(); if (first && window.KP_CINE && window.scrollY > 2) filmHas(); /* computers: the film shows Kia-bot from the first pixel of scroll, so the large one goes at once */ if (first && first.wide && !first.go && first.inAt && performance.now() > first.inAt) { if (window.scrollY > 2) { first.go = 1; if (window.kbFilm && window.kbFilm()) handover(); else { first.old = 1; tryAct(); } } } if (ACT && !ACT.open && Math.abs(window.scrollY - ACT.sy) > 8) endAct(); if (OUT && Math.abs(window.scrollY - OUT.sy) > 8) endOut(); moved = performance.now(); if (!first) { clearTimeout(still); still = setTimeout(tryAct, 1200); } clearTimeout(outT); outT = setTimeout(tryOut, 1300); }, { passive: true }); // scrolling on closes the fact and ends the walk or the ball act; once the page is still again, the act may play
-  window.addEventListener('resize', function () { stop(); endAct(); if (first && (innerWidth < 780 || (innerWidth >= 1000) !== first.wide)) home(); });
+  window.addEventListener('resize', function () { stop(); endAct(); if (first && ((innerWidth < 780) !== first.phone || (innerWidth >= 1000) !== first.wide)) home(); }); // the opening is given up when the window changes kind (a phone's toolbars coming and going also resize it: that is not such a change)
   window.addEventListener('kp-pause', function () { if (window.KP_PAUSED) { stop(); endAct(); if (window.KP_CINE && first) filmSoon(); else home(); } else { clearTimeout(outT); outT = setTimeout(tryOut, 1200); } }); // Pause: the walk or the ball's ride ends, and the opening is given up // a window made narrow while the large Kia-bot is up: the opening is for wide windows only
   document.addEventListener('visibilitychange', function () { if (document.hidden) { stop(); endAct(); } }); // a tab put away: the walk and its sound end
   document.addEventListener('pointerdown', function (e) { if (!kb.contains(e.target)) { hush(); stop(); endAct(); } });
@@ -4002,15 +4079,15 @@ import * as THREE from './vendor/three.module.min.js';
     var F = el === flyEl ? (FILM.ok ? FILM : null) : REELS.filter(function (R) { return R.el === el && R.img[0]; })[0];
     if (!F) return null;
     var rate = (el === flyEl ? 30 : F.rate) * (down ? 1 : 2), r = el.getBoundingClientRect(), y0 = window.scrollY + r.top, span = (r.height - H) * (el === flyEl ? 1 : 0.7);
-    return span < 10 ? null : { y0: y0, y1: y0 + span, n: F.n, ppr: hz >= rate ? 1 / Math.round(hz / rate) : Math.round(rate / hz), slow: el === flyEl && down ? FILM.in : 0, ppr2: 1 / Math.max(1, Math.round(hz / 20)) }; // slow: on the way down the opening's own pictures (Kia-bot becoming the ball) go by at 20 a second, not 30: at 30 the change was over in 1.4 s
+    return span < 10 ? null : { y0: y0, y1: y0 + span, n: F.n, got: F.got, ppr: hz >= rate ? 1 / Math.round(hz / rate) : Math.round(rate / hz), slow: el === flyEl && down ? FILM.in : 0, ppr2: 1 / Math.max(1, Math.round(hz / 20)) }; // slow: on the way down the opening's own pictures (Kia-bot becoming the ball) go by at 20 a second, not 30: at 30 the change was over in 1.4 s
   };
   function playX(el) { var P = window.KP_PLAY; return P && P.el === el ? P : null; } // a film playing itself says which picture it is on
   function film(fl, tt, tb, span) { // every frame: fl is how far through the fly-through the page is; tt, tb: the top and bottom of the giant words' section on screen; span: the film's stretch of scroll. Answers how much of the screen the film has (0 to 1)
     if (!FILM.ctx) return 0;
     if (FILM.loaded && !FILM.ok && (fl <= 0.002 || fl >= 1)) FILM.ok = true;
     if (FILM.ok && !FILM.cut && (fl <= 0 || tb < 0)) { // the giant words move up under the film's last screen, only while neither is on screen: above it nothing moves; below it the page is put back where it was, so the reader sees no jump (whether or not the browser does that itself)
-      FILM.cut = true; flyEl.classList.add('cut');
-      if (fl > 0) { var dy = thru.getBoundingClientRect().top - tt; if (Math.abs(dy) > 1) window.scrollBy(0, dy); }
+      FILM.cut = true; var yWas = window.scrollY; flyEl.classList.add('cut');
+      if (fl > 0) { var dy = thru.getBoundingClientRect().top - tt; if (Math.abs(dy) > 1) window.scrollBy(0, dy); if (window.KP_SHIFT) window.KP_SHIFT(window.scrollY - yWas); } // KP_SHIFT: a film playing itself further down is told (measured off the scroll position, since some browsers move it themselves)
       return 0;
     }
     FILM.out = FILM.cut ? 1 - smooth(tt / Math.max(1, (1 - FILM.j / (FILM.n - 1)) * span)) : smooth((fl - 0.955) / 0.045); // with the words behind it, the film dissolves into them over its last pictures, done exactly as they are pinned; without, it hands back to the live board
@@ -4085,7 +4162,7 @@ import * as THREE from './vendor/three.module.min.js';
     lamp: function (e) { return 'scale(' + (1 + 0.1 * e).toFixed(4) + ')'; } // toward the light
   };
   if (CINE) Array.prototype.forEach.call(document.querySelectorAll('.reel'), function (el) {
-    var c = el.querySelector('canvas'), name = el.getAttribute('data-film'), R = { el: el, cv: c, ctx: c.getContext('2d'), n: +el.getAttribute(PHONE ? 'data-frames-p' : 'data-frames') || (PHONE ? 80 : 120), dir: './film/' + name + (PHONE ? '/p/' : '/d/'), img: [], next: 0, on: false, at: -1, a: 0, tf: '', ca: 0, out: OUT[name] || OUT.lamp, dim: name === 'lamp', rate: +el.getAttribute(PHONE ? 'data-rate-p' : 'data-rate') || 120 }; // rate: pictures a second when the page plays the film by itself. A camera move goes by in a second (120); a film with an action in it (Kia-bot running through the turbine) names a slower one, so that it lasts seven seconds
+    var c = el.querySelector('canvas'), name = el.getAttribute('data-film'), R = { el: el, cv: c, ctx: c.getContext('2d'), n: +el.getAttribute(PHONE ? 'data-frames-p' : 'data-frames') || (PHONE ? 80 : 120), dir: './film/' + name + (PHONE ? '/p/' : '/d/'), img: [], got: 0, next: 0, on: false, at: -1, a: 0, tf: '', ca: 0, out: OUT[name] || OUT.lamp, dim: name === 'lamp', rate: +el.getAttribute(PHONE ? 'data-rate-p' : 'data-rate') || 120 }; // rate: pictures a second when the page plays the film by itself. A camera move goes by in a second (120); a film with an action in it (Kia-bot running through the turbine) names a slower one, so that it lasts seven seconds
     var ch = el.nextElementSibling, cur = ch && ch.querySelector('.curtain'); if (!cur) return; // a film hands over to the chapter after it: no chapter, no film
     if (PHONE) { c.width = 720; c.height = 1280; }
     R.card = document.createElement('div'); R.card.className = 'reel-card'; R.card.innerHTML = '<p>' + cur.querySelector('p').innerHTML + '</p>'; c.parentNode.appendChild(R.card); // the chapter's name, over the film's last picture
@@ -4103,14 +4180,14 @@ import * as THREE from './vendor/three.module.min.js';
   // shortcut: a film the visitor has already passed keeps fetching and shares the line with the one ahead, so on a slow line (10 Mbit/s) at a brisk scroll the heaviest film can still run behind for part of its play; stop a passed film's fetches if slow lines turn out to matter
   function reelGet(R, again) { // eight at a time, coarse first: over the internet a film is in step with the scrollbar on a few of its pictures within a second and gains the rest as they arrive (fetched in order and four at a time, a brisk scroll left it up to fifty pictures behind; the live site answers a batch in about a third of a second whatever its size)
     if (!R.on || (again === undefined && R.next >= R.n)) return; var i = again === undefined ? (R.ord || (R.ord = reelOrder(R.n)))[R.next++] : again, im = new Image(); im.decoding = 'async';
-    im.onload = function () { if (R.on) { R.img[i] = im; reelGet(R); } }; im.onerror = function () { if (R.on) reelGet(R, again === undefined ? i : undefined); }; // a picture the server refused is asked for once more, then passed over (its neighbour stands in); one refusal used to stop the whole film loading
+    im.onload = function () { if (R.on) { R.img[i] = im; R.got++; reelGet(R); } }; im.onerror = function () { if (R.on) reelGet(R, again === undefined ? i : undefined); }; // a picture the server refused is asked for once more, then passed over (its neighbour stands in); one refusal used to stop the whole film loading
     im.src = R.dir + ('000' + (i + 1)).slice(-4) + '.webp';
   }
   function reels(lag) { // every frame: plays whichever section film is on screen. Answers how much of the screen a film has (0 to 1)
     for (var k = 0, most = 0; k < REELS.length; k++) {
       var R = REELS[k], r = R.el.getBoundingClientRect(), a = 0, tf = '', q;
       if (!R.on && r.bottom > -2 * H && r.top < 3 * H) { R.on = true; for (q = 0; q < 8; q++) reelGet(R); }
-      else if (R.on && (r.bottom < -4 * H || r.top > 5 * H)) { R.on = false; R.img = []; R.next = 0; R.at = -1; }
+      else if (R.on && (r.bottom < -4 * H || r.top > 5 * H)) { R.on = false; R.img = []; R.got = 0; R.next = 0; R.at = -1; }
       if (R.img[0] && r.top < H && r.bottom > 0) {
         var pr = clamp(-r.top / Math.max(1, r.height - H), 0, 1), p = pr, P = playX(R.el), i = P ? Math.floor(P.x + 1e-6) : Math.round(clamp(p / 0.7, 0, 1) * (R.n - 1)); // how far through its travel, by the scrollbar itself: a film answers the finger at once
         var v = smooth(clamp(1 - r.top / (0.8 * H), 0, 1)), u = smooth(seg(pr, 0.76, 1)), ca = smooth((pr - 0.56) / 0.1) * (1 - smooth((pr - 0.78) / 0.1)); // v: how far it has come up and in; u: how far it has dissolved into its chapter; ca: the chapter's name over its last picture
