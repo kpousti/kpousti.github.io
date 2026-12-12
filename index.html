@@ -544,6 +544,7 @@ html.kb-first .hud { visibility: hidden; }
 /* Each chapter headline is followed by open space, where that chapter's shape has a clear moment before the cards arrive. */
 .chapter > .wrap > .head:first-child { min-height: 54vh; }
 @media (max-width: 900px) { .chapter > .wrap > .head:first-child { min-height: 70vh; } } /* phones: the headline wraps to more lines, so the model needs more room under it */
+#contact > .wrap > .head:first-child { min-height: 0; } /* Contact has no model and no film (2026-12-12): its rows follow the headline at once */
 
 /* One project per screen: the card on one side, its name set large on the other, like a magazine spread. */
 .scene { position: relative; display: flex; align-items: center; min-height: 72vh; padding: 40px 0; }
@@ -574,10 +575,8 @@ html.kb-first .hud { visibility: hidden; }
 .scene[data-side="left"] .sname { right: 0; text-align: right; }
 .scene[data-side="right"] .sname { left: 0; }
 .head.hasclip { position: relative; }
-.head .loop { position: absolute; right: 0; top: 64px; width: min(46%, 520px); aspect-ratio: 3 / 2; object-fit: cover; opacity: 0; transition: opacity 400ms; pointer-events: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; } /* a chapter's film (Skills, Contact): in the heading's open space, where its dots were. No frame and no backdrop: the piece is cut out of the film by a matte (set in the script), because no browser shows a film's dark backdrop in quite the page's colour (Safari 18,10,8 and Chrome 19,9,5 for the page's 19,13,9, measured 2026-12-08), and that showed as a faint box */
+.head .loop { position: absolute; right: 0; top: 64px; width: min(46%, 520px); aspect-ratio: 3 / 2; object-fit: cover; opacity: 0; transition: opacity 400ms; pointer-events: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; } /* a chapter's film (Skills): in the heading's open space, where its dots were. No frame and no backdrop: the piece is cut out of the film by a matte (set in the script), because no browser shows a film's dark backdrop in quite the page's colour (Safari 18,10,8 and Chrome 19,9,5 for the page's 19,13,9, measured 2026-12-08), and that showed as a faint box */
 .head .loop.on { opacity: 1; }
-.head .loop.key { pointer-events: auto; cursor: pointer; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } /* Contact's telegraph key can be pressed */
-.head img.loop { transition: none; opacity: 0; } .head img.loop.on { opacity: 1; }
 @media (max-width: 900px) { .head .loop { top: auto; bottom: 0; right: auto; left: 0; width: min(100%, 380px); } }
 .sname small { display: block; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--accent); margin-bottom: 18px; }
 .sname b { display: block; font-family: var(--font-display); font-weight: 600; font-stretch: 86%; font-size: clamp(3rem, 6.4vw, 6.2rem); line-height: 0.95; letter-spacing: -0.03em; color: var(--bright); text-wrap: balance; }
@@ -2275,18 +2274,18 @@ safe(function () {
   update();
 });
 
-// ---------- Rendered loops: a short film made in Blender, cut out by a matte, in a chapter's heading (Skills' server chassis, Contact's telegraph key). Asked for when its chapter comes near and playing without sound
+// ---------- Rendered loops: a short film made in Blender, cut out by a matte, in a chapter's heading (Skills' server chassis). Asked for when its chapter comes near and playing without sound
 // while nearly all of it is on screen; its still picture stands in place from the moment the chapter comes near, and with reduced motion the still is all there is. A scene with a film never draws its 3D dots
 // (Kia, 2026-12-09: "no dots animations"); only if the still or its matte cannot be had do the dots come back. Keyed by the 3D scene's own name for the scene.
 // Films hung under names too, until Kia took them out: the seven side builds' on 2026-12-10 ("I really don't like those animations next to the phone and its app": a side build is shown by its phone alone) and three projects'
 // on 2026-12-12 (Mini Maps' map board, Industrial AI Notebook's chart recorder, TheAlgorithms' gear dish: pale pieces that "did not fit the background"; asked whether to remake them to match, he said "Leave them off": those
-// projects are their name and their card's live demo). NOFILM keeps all those scenes' dots away as well. The old files are still in film/ (dial, splitflap, leadtubes, voice, walkforward, agentcity, barrel, map, recorder, tarjan), unused. ----------
+// projects are their name and their card's live demo). The Contact heading had a telegraph key that sent K I A and could be keyed by a press; it went the same day ("the contact animation ... the flashing light").
+// NOFILM keeps all those scenes' dots away as well. The old files are still in film/ (dial, splitflap, leadtubes, voice, walkforward, agentcity, barrel, map, recorder, tarjan, contact), unused. ----------
 safe(function () {
-  var LOOPS = { tk: { host: '#contact .head', key: { up: 'film/contact/key-up.webp', down: 'film/contact/key-down.webp' }, src: 'film/contact/contact.mp4', small: 'film/contact/contact-small.mp4', poster: 'film/contact/poster.webp', matte: 'film/contact/matte.webp' }, // tk: the Contact chapter's telegraph key, sending K I A as the dots did. key: press and hold on it and you are the operator (two stills from the film's own camera: key down with its lamp lit, key up)
-    tools: { host: '#skills .head', rows: { n: 8, T: 1.5, still: 1 }, src: 'film/skills/skills.mp4', small: 'film/skills/skills-small.mp4', poster: 'film/skills/poster.webp', matte: 'film/skills/matte.webp' } }; // tools: the Skills chapter's server chassis (2026-12-09). host: the chapter heading whose open space the film sits in. rows: the film lights one shelf for each row of the skills table, n rows of T seconds each, as the dots did; the page lights the same row of the table from the film's own clock, and its still shows row `still` lit
+  var LOOPS = { tools: { host: '#skills .head', rows: { n: 8, T: 1.5, still: 1 }, src: 'film/skills/skills.mp4', small: 'film/skills/skills-small.mp4', poster: 'film/skills/poster.webp', matte: 'film/skills/matte.webp' } }; // tools: the Skills chapter's server chassis (2026-12-09). host: the chapter heading whose open space the film sits in. rows: the film lights one shelf for each row of the skills table, n rows of T seconds each, as the dots did; the page lights the same row of the table from the film's own clock, and its still shows row `still` lit
   if (!('IntersectionObserver' in window)) return;
-  var syncs = [], NOFILM = ['ac', 'surf', 'kb', 'qb', 'la', 'md', 'mg', 'mm', 'rec', 'gears']; window.KP_CLIPS = {};
-  NOFILM.forEach(function (k) { window.KP_CLIPS[k] = 1; }); // the side builds and three of the projects: no film, and no dots either
+  var syncs = [], NOFILM = ['ac', 'surf', 'kb', 'qb', 'la', 'md', 'mg', 'mm', 'rec', 'gears', 'tk']; window.KP_CLIPS = {};
+  NOFILM.forEach(function (k) { window.KP_CLIPS[k] = 1; }); // the side builds, three of the projects and Contact: no film, and no dots either
   Object.keys(LOOPS).forEach(function (k) {
     var L = LOOPS[k], nm = document.querySelector(L.host); if (!nm) return;
     var v = document.createElement('video'), ok = false, seen = false, soon = 0, ready = false, part = 0;
@@ -2295,17 +2294,10 @@ safe(function () {
     v.className = 'loop'; v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none'; v.tabIndex = -1; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
     nm.classList.add('hasclip'); nm.appendChild(v);
     function sync() { // playing exactly while it can play, nearly all of it is on screen, and nothing has paused the page; paused, it holds its picture
-      var on = ok && seen && !L.keying && !window.KP_PAUSED && !document.hidden;
+      var on = ok && seen && !window.KP_PAUSED && !document.hidden;
       if (on) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { ok = false; }); } else v.pause();
     }
     syncs.push(sync);
-    if (L.key) (function () { // the visitor keys it: while a press is held the key is down and the lamp lit, between presses it is up, and two and a half seconds after the last press the film takes over again (the dots' own rule)
-      var kim = new Image(), kT = 0;
-      kim.className = v.className + ' key'; kim.alt = ''; kim.setAttribute('aria-hidden', 'true'); kim.draggable = false; nm.appendChild(kim); v.classList.add('key');
-      function up() { if (!L.keying) return; kim.src = L.key.up; clearTimeout(kT); kT = setTimeout(function () { kim.classList.remove('on'); L.keying = false; sync(); }, 2500); }
-      function down(e) { if (!v.classList.contains('on')) return; e.preventDefault(); clearTimeout(kT); L.keying = true; v.pause(); kim.style.webkitMaskImage = kim.style.maskImage = v.style.maskImage; kim.src = L.key.down; kim.classList.add('on'); }
-      [v, kim].forEach(function (el) { el.addEventListener('pointerdown', down); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('pointerleave', up); });
-    })();
     function rows() { // the table's row that the film is lighting, read from the film's clock every frame while it is on screen; pointing at a row holds the film on that row
       var K = window.KP_SK, R = L.rows;
       if (!seen) { if (K) K.mark(-1, false); return; }
@@ -2324,7 +2316,7 @@ safe(function () {
     new IntersectionObserver(function (es, io) { // the matte and the still first: without the matte the film's backdrop would show as a box, and without the still there would be a hole, so if either cannot be had the dots come back
       if (!es[0].isIntersecting) return; io.disconnect();
       var im = new Image(), po = new Image(), got = 0, go = function () { if (++got < 2) return;
-        v.style.webkitMaskImage = v.style.maskImage = 'url(' + L.matte + ')'; v.poster = L.poster; ready = true; show(); if (L.key) { new Image().src = L.key.down; new Image().src = L.key.up; } // the two stills are in hand before the first press
+        v.style.webkitMaskImage = v.style.maskImage = 'url(' + L.matte + ')'; v.poster = L.poster; ready = true; show();
         if (!REDUCE) { v.src = window.innerWidth < 700 ? L.small : L.src; v.preload = 'auto'; v.load(); } }; // reduced motion: the still only, and the film is never fetched
       im.onload = po.onload = go; im.onerror = po.onerror = function () { delete window.KP_CLIPS[k]; }; im.src = L.matte; po.src = L.poster;
     }, { rootMargin: '150% 0px' }).observe(nm);
