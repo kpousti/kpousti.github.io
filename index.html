@@ -21,20 +21,13 @@
 <meta name="twitter:image" content="https://kiapousti.com/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0e17'/%3E%3Cpath d='M7 24 L12 15 L19 18 L25 8' fill='none' stroke='%23f0b656' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='7' cy='24' r='2.6' fill='%23f0b656'/%3E%3Ccircle cx='25' cy='8' r='2.6' fill='none' stroke='%23f0b656' stroke-width='1.8'/%3E%3C/svg%3E">
-<link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/ibm-plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="preload" href="textures/studio.jpg" as="image" crossorigin>
 <link rel="preload" href="textures/wear-wide.jpg" as="image" crossorigin media="(min-width: 1000px)">
 <link rel="preload" href="textures/wear.jpg" as="image" crossorigin media="(max-width: 999px)">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Kia Pousti","url":"https://kiapousti.com/","jobTitle":"Developer","worksFor":{"@type":"Organization","name":"Solar Turbines"},"alumniOf":{"@type":"CollegeOrUniversity","name":"University of California, San Diego"},"sameAs":["https://github.com/kpousti","https://www.linkedin.com/in/kiapousti"]}</script>
 <style>
-/* Fonts are served from this site: no third-party request, and the two files the first screen needs are preloaded. */
-@font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage-grotesque.woff2") format("woff2"); font-weight: 200 800; font-stretch: 75% 100%; font-style: normal; font-display: swap; }
-@font-face { font-family: "IBM Plex Sans"; src: url("fonts/ibm-plex-sans-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "IBM Plex Sans"; src: url("fonts/ibm-plex-sans-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
-@font-face { font-family: "IBM Plex Mono"; src: url("fonts/ibm-plex-mono-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "IBM Plex Mono"; src: url("fonts/ibm-plex-mono-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+/* Type is the reader's own system face (San Francisco on Apple devices, Segoe UI or Roboto elsewhere) since 2026-12-12: no font file is asked for. Until then the page set its own Bricolage Grotesque and IBM Plex; the files are still in fonts/, unused. */
 /* Layout idea: the page is a drawing sheet. A flat bar ruled off at the top, then chapters stacked down the page, each opened by a title block.
    Content sits between hairlines like the rows of a parts list, with small part numbers. Nothing glows and nothing blurs.
    The one bright thing on each screen is the 3D model (built in Blender), which always has clear space of its own. */
@@ -54,9 +47,9 @@
   /* Text colors inside the dark project screens (they stay dark in every theme). */
   --s-text: #d9e2ef; --s-dim: #9fb0c9; --s-bright: #f3f7fd; --s-line: #2a3852; --s-accent: #f0b656;
   --glow: 98, 152, 255;  /* cursor light and scene color, as r,g,b; JS retints it per chapter */
-  --font-display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
-  --font-body: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; /* only for numbers that tick (.hud) */
   --bar-h: 64px;
   /* Motion: one entrance curve, one two-way curve, three durations. */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -666,6 +659,184 @@ html.kb-first .hud { visibility: hidden; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* ==========================================================================================
+   The current-iOS look (2026-12-12). Kia: "it looks like iOS 6, this website needs to update to iOS 27 ... only change the font, the angles
+   around pictures, like instead of squared-off pictures it's curved". Everything from here to the end of the stylesheet overrides the
+   drawing-sheet rules above (squared 4 px frames, hairline rules, monospace labels, a condensed display face) with the system face, a small
+   scale of generous radii, soft separators, grouped lists and pill controls. Type, corners, surfaces and spacing only: no wording, no colour
+   value, no animation. It was designed and judged as one block against before/after pictures at three sizes (.pw-browsers/fixes/ios/), so it
+   is kept as one block; to go back to the drawing sheet, remove it and restore the three font variables in :root.
+   ========================================================================================== */
+/* ---------- 1. Tokens ---------- */
+:root {
+  /* Radii: one small scale. Nested corners are the parent's minus the gap between them (20 - 6 = 14). */
+  --r-xl: 28px;   /* large frames: the projects stage */
+  --r-lg: 20px;   /* cards, grouped lists, the speech bubble */
+  --r-md: 14px;   /* media inside a card, rows, inset panels */
+  --r-sm: 10px;   /* small controls that are not pills */
+  --r-pill: 999px;
+  /* Surfaces: the panel colour, and separators as a faint white rather than the hard rule colour. */
+  --sep: rgba(var(--edge), 0.08);
+  --fill: rgba(var(--edge), 0.05);       /* tags and secondary buttons (iOS "tertiary fill"); 0.05 keeps --text-dim on it above 7:1 inside a card */
+  --fill-hover: rgba(var(--edge), 0.1);
+  --card-edge: 0 0 0 1px rgba(var(--edge), 0.05); /* the faintest outline, so a card still reads on a bright film */
+  /* Spacing scale: 4 8 12 16 20 24 32 48 96. Card padding 20/24, gutters 20. */
+  --pad-card: 24px;
+}
+
+/* ---------- 2. Base type ---------- */
+body { line-height: 1.5; letter-spacing: 0; }
+a:focus-visible { border-radius: 6px; }
+h1, h2, h3, .hero-role, .stats .num, .thru-line b, .curtain b, .reel-card b, .sname b, .proof b, .wins strong, .beyond b, .inside-head, .ios-feat b { font-stretch: 100%; }
+h1 { font-weight: 700; letter-spacing: -0.035em; line-height: 1; }
+.hero h1 { font-size: clamp(3.2rem, 13vw, 7.25rem); }
+@media (min-width: 1000px) { .hero h1 { font-size: clamp(3.4rem, 7.6vw, 7.25rem); } }
+h2 { font-weight: 700; letter-spacing: -0.028em; line-height: 1.07; max-width: 20ch; font-size: clamp(2rem, 4.8vw, 3.4rem); }
+h3 { font-weight: 600; letter-spacing: -0.012em; line-height: 1.25; }
+.sub { font-size: 1.12rem; line-height: 1.45; }
+.hero-role { font-weight: 600; letter-spacing: -0.02em; }
+.hero-pitch { line-height: 1.5; }
+/* Eyebrows and labels: the system face in the secondary colour, not monospace. */
+.eyebrow { font-family: var(--font-body); font-size: 15px; font-weight: 600; letter-spacing: -0.005em; margin-bottom: 16px; }
+.chapter > .wrap > .head:first-child .eyebrow::after { font-weight: 400; font-variant-numeric: tabular-nums; }
+.when { font-family: var(--font-body); font-size: 14px; font-weight: 500; letter-spacing: 0; }
+.status, .app-as { font-family: var(--font-body); letter-spacing: 0; }
+.cue { font-family: var(--font-body); font-size: 13px; font-weight: 500; letter-spacing: 0; }
+
+/* ---------- 3. Top bar: translucent, blurred, a soft separator; its controls are pills ---------- */
+.bar { background: rgba(var(--ink-rgb), 0.9); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: 0.5px solid rgba(var(--edge), 0.1); }
+.mark { font-weight: 600; font-size: 1.06rem; letter-spacing: -0.015em; }
+.tabs a { font-size: 14px; font-weight: 500; }
+.bar-cta, .bar-map { position: relative; min-height: 34px; border: 0; border-radius: var(--r-pill); background: var(--fill); font: 600 13px var(--font-body); }
+.bar-cta { padding: 8px 16px; }
+.bar-map { padding: 8px 14px; }
+.bar-cta:hover, .bar-map:hover:not(:disabled) { background: var(--fill-hover); }
+.bar-cta::after, .bar-map::after { content: ""; position: absolute; inset: -5px -2px; } /* 44 px to tap, nothing moved */
+@media (max-width: 900px) { .bar-map { padding: 8px 10px; } }
+
+/* ---------- 4. Home ---------- */
+.btn { padding: 14px 26px; border: 0; border-radius: var(--r-pill); background: var(--fill); font-weight: 600; letter-spacing: -0.01em; }
+.btn:hover { background: var(--fill-hover); }
+.btn.primary { border: 0; }
+.links { gap: 8px; }
+.links a { padding: 8px 14px; border-bottom: 0; border-radius: var(--r-pill); background: var(--fill); font-weight: 500; }
+.links a::after { inset: -4px -2px; } /* the old larger tap area, trimmed to the pill */
+.links a:hover { background: var(--fill-hover); }
+.proof { border-top: 0.5px solid var(--sep); gap: 14px 32px; }
+.proof b { font-weight: 600; letter-spacing: -0.01em; }
+.hud { border-radius: var(--r-md); font-variant-numeric: tabular-nums; }
+
+/* ---------- 5. Chapter heads: no rule over the title, just space ---------- */
+.head { border-top: 0; padding-top: 0; }
+
+/* ---------- 6. Grouped lists: one rounded panel, rows parted by hairlines ----------
+   The hairlines are each row's own shadow on its top and left side; the panel clips the ones on its outer edge, so the same rule works at 1, 2, 3 or 4 columns. */
+.glass { border-top: 0; }
+.stats, .wins, .skill-grid, .contact-cards { gap: 0; column-gap: 0; border-radius: var(--r-lg); background: rgb(var(--panel)); overflow: hidden; box-shadow: var(--card-edge); }
+.stats li, .wins li, .skill-grid li, .contact-cards li { box-shadow: 0 -1px 0 0 var(--sep), -1px 0 0 0 var(--sep); }
+.stats li::before, .wins li::before, .skill-grid li::before, .contact-cards a::before { font-family: var(--font-body); font-size: 13px; font-weight: 500; color: var(--text-dim); }
+/* About: the prose is plain text; the numbers are a grouped list */
+.prose { padding-top: 0; }
+.stats li { padding: 18px 20px; grid-template-columns: 24px minmax(0, 5fr) minmax(0, 6fr); }
+.stats .num { font-weight: 700; letter-spacing: -0.025em; font-size: clamp(1.45rem, 2.1vw, 1.75rem); } /* SF is wider than the condensed face: "0.22 → 0.47" needs the room */
+@media (max-width: 700px) { .stats li { grid-template-columns: 24px minmax(0, 1fr); } }
+/* Experience: the wins. The part number moves to the cell's trailing corner, so it no longer takes a line of its own */
+.wins li { position: relative; padding: 20px; }
+.wins li::before { position: absolute; top: 20px; right: 20px; margin: 0; line-height: 1.5; }
+.wins b { padding-right: 28px; }
+.wins b { font-family: var(--font-body); font-weight: 600; font-size: 13px; letter-spacing: 0; }
+.wins strong { font-weight: 600; font-size: 1.1rem; letter-spacing: -0.012em; }
+/* Skills */
+.skill-grid li { padding: 16px 20px; }
+.skill-grid b { font-family: var(--font-body); font-weight: 600; font-size: 15px; letter-spacing: -0.005em; }
+@media (max-width: 700px) { /* phones: the label over its line, as an iOS subtitle row, instead of a 4-line column beside a fixed label column */
+  .skill-grid li { display: block; position: relative; padding: 14px 16px 14px 48px; }
+  .skill-grid li::before { position: absolute; left: 16px; top: 15px; }
+  .skill-grid b { display: block; margin-bottom: 2px; }
+}
+/* Contact */
+.contact-cards a { position: relative; padding: 18px 20px; min-height: 44px; }
+.contact-cards a::before { position: absolute; top: 18px; right: 20px; margin: 0; line-height: 1.5; } /* the part number, trailing */
+.contact-cards a:hover { background: rgba(var(--edge), 0.03); }
+.contact-cards span { font-family: var(--font-body); font-size: 13px; font-weight: 600; letter-spacing: 0; margin-bottom: 4px; }
+.contact-cards strong { font-weight: 600; letter-spacing: -0.01em; }
+
+/* ---------- 7. Cards: the job, the degree, the projects, the side builds ---------- */
+.xp .job, .xp .edu, .feature, .build { border: 0; border-radius: var(--r-lg); background: rgb(var(--panel)); overflow: hidden; box-shadow: var(--card-edge); }
+.xp .job { border-bottom: 0; }
+.job-text { padding: var(--pad-card) 28px var(--pad-card) var(--pad-card); }
+.xp .edu { padding: var(--pad-card); }
+/* A demo screen inside a card sits 6 px in, with corners 6 px tighter than the card's */
+.job .screen, .feature > .screen, .build > .screen { margin: 6px; border: 0; border-radius: var(--r-md); overflow: hidden; }
+.feature > .screen, .build > .screen { margin-bottom: 0; }
+.screen-bar { border-bottom: 0.5px solid var(--sep); font-family: var(--font-body); font-size: 12px; font-weight: 500; letter-spacing: 0; padding: 9px 14px; }
+.screen-bar b { font-weight: 600; }
+.feature-body p, .xp p.body, .points { line-height: 1.5; }
+/* "View code" and "View PR": tinted pills */
+.feature-head a { position: relative; padding: 6px 13px; margin: 0; border: 0; border-radius: var(--r-pill); background: rgba(var(--accent-rgb), 0.12); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+.feature-head a::after { content: ""; position: absolute; inset: -6px -2px; } /* 44 px to tap */
+.feature-head a:hover { background: rgba(var(--accent-rgb), 0.2); }
+/* Inside Route Engine: an inset panel */
+.inside { margin-top: 20px; padding: 16px; border-top: 0; border-radius: var(--r-md); background: rgba(var(--edge), 0.035); }
+.inside-head { font-weight: 600; letter-spacing: -0.01em; }
+.inside-head span { font-family: var(--font-body); font-size: 12px; font-weight: 500; letter-spacing: 0; }
+.inside li b { font-family: var(--font-body); font-size: 12px; font-weight: 600; letter-spacing: 0; }
+/* Tags: pills in place of a dotted line of monospace words */
+.chips { gap: 6px; }
+.chips li { padding: 3px 10px; border-radius: var(--r-pill); background: var(--fill); font-family: var(--font-body); font-size: 12.5px; font-weight: 500; line-height: 1.6; }
+.chips li:not(:last-child)::after { content: none; }
+.status { padding: 3px 10px; border-radius: var(--r-pill); background: var(--fill); font-size: 12px; font-weight: 600; }
+.app-head { align-items: center; }
+.app-head .status { margin-top: 0; }
+.app-as { font-size: 13px; font-weight: 500; margin-top: 2px; }
+/* The projects' stage frame (wide screens) */
+.stage { border: 0; border-radius: var(--r-xl); box-shadow: var(--card-edge); }
+.stage span { font-family: var(--font-body); font-size: 12px; font-weight: 500; letter-spacing: 0; }
+
+/* ---------- 8. Side builds: the list beside each phone, as iOS rows ---------- */
+.ios-stage { padding-left: 14px; }
+.ios-feat { border-left: 0; border-radius: var(--r-md); padding: 13px 14px; }
+.ios-feat + .ios-feat, .ios-feats li + li { margin-top: 2px; }
+.ios-feat b { font-weight: 600; letter-spacing: -0.01em; }
+.ios-feat[aria-pressed="true"] { background: rgba(var(--edge), 0.07); }
+.ios-feat:focus-visible { outline-offset: 0; }
+
+/* ---------- 9. Big names: the giant words, film and curtain titles, project and build names ---------- */
+.thru-line small, .curtain small, .reel-card small, .sname small { font-family: var(--font-body); font-size: 15px; font-weight: 600; letter-spacing: -0.005em; }
+.thru-line b { font-weight: 700; letter-spacing: -0.045em; font-size: clamp(4.5rem, 22vw, 22rem); }
+.curtain b, .reel-card b { font-weight: 700; letter-spacing: -0.035em; font-size: clamp(2.9rem, 10vw, 8rem); }
+.sname b { font-weight: 700; letter-spacing: -0.035em; line-height: 1; font-size: clamp(2.6rem, 5vw, 5rem); }
+@media (min-width: 901px) { #builds .sname b { font-size: clamp(2rem, 3.4vw, 3.5rem); } }
+@media (max-width: 900px) { .sname b { font-size: clamp(2.3rem, 9.5vw, 3.6rem); } }
+.sname .loop.barrel { border: 0; border-radius: var(--r-lg); box-shadow: var(--card-edge); } /* Surf Alert's framed film beside its build (wide screens) */
+.sname span { font-family: var(--font-body); font-size: 14px; font-weight: 500; letter-spacing: 0; }
+
+/* ---------- 10. Away from the keyboard: picture cards, the picture clipped to the card ---------- */
+.beyond { gap: 20px; }
+.beyond li { padding: 0 20px 20px; border-radius: var(--r-lg); background: rgb(var(--panel)); overflow: hidden; box-shadow: var(--card-edge); }
+.mini { width: calc(100% + 40px); max-width: none; margin: 0 -20px 16px; border: 0; border-radius: 0; }
+.beyond b { font-weight: 600; letter-spacing: -0.012em; }
+@media (max-width: 700px) { .beyond { gap: 12px; } .beyond li { padding: 0 14px 16px; } .mini { width: calc(100% + 28px); margin: 0 -14px 12px; } }
+
+/* ---------- 11. Footer ---------- */
+footer .links { border-top: 0.5px solid var(--sep); }
+.top-link { margin: 0 0 12px; padding: 8px 14px; border-radius: var(--r-pill); background: rgba(var(--accent-rgb), 0.12); font-family: var(--font-body); font-size: 13px; font-weight: 600; letter-spacing: 0; }
+.bar-pause { margin: 0 0 16px; padding: 8px 14px; border-radius: var(--r-pill); background: var(--fill); font: 600 13px var(--font-body); letter-spacing: 0; } /* "Pause motion": moved from the bar to the footer by the main session on 2026-12-12; a neutral pill under the tinted "Back to top" */
+.bar-pause:hover { background: var(--fill-hover); }
+.bar-pause[aria-pressed="true"] { background: rgba(var(--accent-rgb), 0.12); }
+.colophon { font-family: var(--font-body); font-size: 12px; letter-spacing: 0; }
+
+/* ---------- 12. Floating pieces: the route map, the film's Skip, the skip link, Kia-bot's bubble ---------- */
+.navmap button { padding: 7px 14px 7px 26px; border: 0.5px solid rgba(var(--edge), 0.14); border-radius: var(--r-pill); background: rgba(var(--panel), 0.82); -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%); font: 600 13px var(--font-body); box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.7); }
+.navmap button::before { left: 11px; }
+.navmap .navclose { padding: 8px 16px; }
+.navread { font: 500 13px var(--font-body); font-variant-numeric: tabular-nums; }
+.film-skip { border: 0.5px solid rgba(var(--edge), 0.16); border-radius: var(--r-pill); padding: 0 20px; -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%); font: 600 14px var(--font-body); }
+.skip { border-radius: var(--r-pill); padding: 10px 18px; font-weight: 600; }
+.kb-bubble { border: 0.5px solid rgba(var(--edge), 0.1); border-radius: var(--r-lg); padding: 14px 16px 15px; box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.8); }
+.kb-bubble b { font-family: var(--font-body); font-size: 13px; font-weight: 600; letter-spacing: 0; margin-bottom: 4px; }
+.kb-fig:focus-visible { border-radius: var(--r-sm); }
 </style>
 <script>
 // Play the opening on every load (Kia, 2026-12-07: "every time you reload the page"; until then once a day on the live site), and never for visitors who ask for reduced motion.
@@ -1068,7 +1239,7 @@ try {
 
 <footer>
   <div class="links"><a href="mailto:kiapousti@gmail.com">Email</a><a href="https://www.linkedin.com/in/kiapousti">LinkedIn</a><a href="https://github.com/kpousti">GitHub</a></div>
-  <a class="top-link" href="#top">Back to top ↑</a><button type="button" class="bar-pause" aria-pressed="false" style="visibility:hidden">Pause motion</button>© 2026 Kia Pousti. All rights reserved. Designed and built by Kia Pousti. The A*, Dijkstra and Tarjan demos on this page run the real algorithms in your browser.<span class="colophon">Set in Bricolage Grotesque and IBM Plex. Hand-written HTML, CSS and JavaScript, with no frameworks.</span></footer>
+  <a class="top-link" href="#top">Back to top ↑</a><button type="button" class="bar-pause" aria-pressed="false" style="visibility:hidden">Pause motion</button>© 2026 Kia Pousti. All rights reserved. Designed and built by Kia Pousti. The A*, Dijkstra and Tarjan demos on this page run the real algorithms in your browser.<span class="colophon">Set in your device's own typeface. Hand-written HTML, CSS and JavaScript, with no frameworks.</span></footer>
 
 <div class="kb" id="kb" data-pose="hero" hidden>
   <button class="kb-fig" id="kb-fig" type="button" aria-label="Kia-bot. Press for a fact.">
@@ -1413,9 +1584,9 @@ safe(function () {
 
 // ---------- Project demo screens ----------
 safe(function () {
-  var FONT = '11px "IBM Plex Mono", ui-monospace, monospace', IOSF = 'system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif'; // IOSF: a drawing inside one of the side builds' phones is lettered as the app round it is (el.ios, set where the phone is built)
+  var IOSF = 'system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif', FONT = '500 11px ' + IOSF; // IOSF: a drawing inside one of the side builds' phones is lettered as the app round it is (el.ios, set where the phone is built)
   function text(ctx, str, x, y, color, align, max) { // max: the room there is; the canvas draws a longer line narrower to fit (a phone screen is 226 wide)
-    ctx.font = ctx.canvas.ios ? '500 11px ' + IOSF : FONT; ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle';
+    ctx.font = FONT; ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle';
     ctx.fillStyle = color; if (max) ctx.fillText(str, x, y, max); else ctx.fillText(str, x, y);
   }
   function dot(ctx, x, y, r, color) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
@@ -1788,7 +1959,7 @@ safe(function () {
         if (bd.hub) {
           var need = 1 + Math.floor(now / 2600) % 3, top = apex[1] - 22;
           ctx.strokeStyle = rgba(AMBER, 0.9); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(apex[0], apex[1]); ctx.lineTo(apex[0], top + 10); ctx.stroke();
-          ctx.fillStyle = SCREEN; ctx.strokeStyle = rgba(AMBER, 1); ctx.beginPath(); ctx.rect(apex[0] - 46, top - 12, 92, 22); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = SCREEN; ctx.strokeStyle = rgba(AMBER, 1); ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(apex[0] - 46, top - 12, 92, 22, 7); else ctx.rect(apex[0] - 46, top - 12, 92, 22); ctx.fill(); ctx.stroke();
           text(ctx, 'needs you: ' + need, apex[0], top - 0.5, rgba(AMBER, 1), 'center');
           if (arrivals) ring(ctx, base[0], base[1] - tw * 0.1, tw * (0.5 + 0.25 * Math.abs(Math.sin(now * 0.005))), rgba(AMBER, 0.5), 1.2); // a report just landed
         } else if (w >= 430) text(ctx, bd.name, base[0], base[1] + 13, rgba(WHITE, 0.8), 'center');
@@ -1841,7 +2012,7 @@ safe(function () {
       if (ctx.canvas.ios) return;
       var pw = Math.min(w - 20, 250);
       ctx.fillStyle = 'rgba(8,16,28,0.86)'; ctx.strokeStyle = rgba(AMBER, 0.9); ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.rect(10, 10, pw, 42); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(10, 10, pw, 42, 10); else ctx.rect(10, 10, pw, 42); ctx.fill(); ctx.stroke();
       text(ctx, '6:30 AM · clean · sample report', 19, 23, rgba(AMBER, 1), 'left', pw - 18);
       text(ctx, '3 to 4 ft · 14 s · offshore wind', 19, 40, rgba(WHITE, 0.95), 'left', pw - 18);
     }
@@ -1923,7 +2094,7 @@ safe(function () {
     ctx.stroke();
   }
   function box(ctx, x, y, w, h, fill, stroke) {
-    ctx.beginPath(); ctx.rect(x, y, w, h);
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, 6); else ctx.rect(x, y, w, h); // rounded like the cards round it (2026-12-12)
     if (fill) { ctx.fillStyle = fill; ctx.fill(); }
     if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.2; ctx.stroke(); }
   }
@@ -1974,7 +2145,7 @@ safe(function () {
       ctx.beginPath(); if (tall && ctx.roundRect) ctx.roundRect(-cw / 2, -chh / 2, cw, chh, 14); else ctx.rect(-cw / 2, -chh / 2, cw, chh); ctx.fill(); ctx.stroke();
       if (sx > 0.35) {
         text(ctx, back ? 'answer' : 'flashcard ' + (idx % 4 + 1) + ' of 4', -cw / 2 + 12, -chh / 2 + 16, back ? rgba(AMBER, 1) : rgba(DIM, 1));
-        ctx.font = '500 ' + (tall ? 15 : cw < 190 ? 12 : cw < 230 ? 13 : 16) + 'px ' + (ctx.canvas.ios ? IOSF : '"IBM Plex Sans", sans-serif'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = '500 ' + (tall ? 15 : cw < 190 ? 12 : cw < 230 ? 13 : 16) + 'px ' + IOSF; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillStyle = rgba(WHITE, 0.97); ctx.fillText(card[back ? 1 : 0], 0, 6, cw - 20);
       }
       ctx.restore(); ctx.globalAlpha = 1;
@@ -2101,7 +2272,7 @@ safe(function () {
         var y = gy - 22 - k * 24, x = cx - bw / 2 + r[2] * (k ? 1 : 0);
         box(ctx, x, y, bw - r[2] * 2, 21, rgba(r[1], 0.14), rgba(r[1], 1));
         ctx.fillStyle = rgba(r[1], 0.9); ctx.fillRect(x + 5, y, 3, 21); // spine band
-        ctx.font = '500 ' + fs + 'px "IBM Plex Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = rgba(WHITE, 0.95);
+        ctx.font = '600 ' + fs + 'px ' + IOSF; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = rgba(WHITE, 0.95);
         ctx.fillText(r[0], cx + 3, y + 11);
       });
       var by = gy - 48 - 22, pw = 26, ph = 22, u = (now % 3000) / 3000, a = clamp(u / 0.6, 0, 1) * Math.PI; // small open book
@@ -2685,7 +2856,7 @@ safe(function () {
     }
     first.phone = window.innerWidth < 780;
     if (first.phone) { // phones: in the pocket to the right of the name, as tall as fits there (93 px at most, 70 on a 320 px screen) with 8 px between the name and it and its portal 6 px inside the screen's edge. Set off the name's own letters, since the words are centred in the screen's height and the name's size follows its width
-      var seatP = function () { if (!first) return; var hr = first.parentNode.getBoundingClientRect(), rg = document.createRange(); rg.selectNodeContents(first.parentNode.querySelector('h1')); var nm = rg.getBoundingClientRect(), vw = window.innerWidth, h = clamp((vw - nm.right - 14) / 1.092, 56, 93); // 1.092: from its box's left edge to its portal's right edge, in heights (the box is 0.644 wide, the portal's middle 1.05 boxes across and the portal 0.83 wide)
+      var seatP = function () { if (!first) return; var hr = first.parentNode.getBoundingClientRect(), rg = document.createRange(); rg.selectNodeContents(first.parentNode.querySelector('h1')); var nm = rg.getBoundingClientRect(), vw = window.innerWidth, hook = document.querySelector('.hero-role'), room = hook ? 2 * (hook.getBoundingClientRect().top - 6 - nm.top - nm.height / 2) : 93, h = clamp(Math.min((vw - nm.right - 14) / 1.092, room), 56, 93); // room: it stands centred on the name's line, so it is no taller than twice the way down to the line under the name (the system face sets the name lower than the old condensed one did) // 1.092: from its box's left edge to its portal's right edge, in heights (the box is 0.644 wide, the portal's middle 1.05 boxes across and the portal 0.83 wide)
         first.style.height = h.toFixed(1) + 'px'; first.style.left = (vw - 6 - 0.77 * h).toFixed(1) + 'px'; first.style.top = (nm.top + nm.height / 2 - 2 - hr.top).toFixed(1) + 'px'; };
       seatP(); window.addEventListener('resize', seatP); if (document.fonts && document.fonts.ready) document.fonts.ready.then(seatP);
     }
