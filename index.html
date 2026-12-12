@@ -767,7 +767,7 @@ try {
     </div>
   </section>
 
-  <section class="reel" data-film="turbine" data-frames="210" data-frames-p="140" data-rate="30" data-rate-p="20" data-hold aria-hidden="true"><div class="fly-stage"><canvas class="film" width="1920" height="1080"></canvas></div></section>
+  <section class="reel" data-film="turbine" data-frames="210" data-frames-p="210" data-rate="30" data-rate-p="30" data-hold aria-hidden="true"><div class="fly-stage"><canvas class="film" width="1920" height="1080"></canvas></div></section>
   <section class="chapter" id="experience" data-shape="turbine" data-size="0.52">
     <div class="wrap">
       <header class="head" data-reveal>
@@ -4073,7 +4073,7 @@ import * as THREE from './vendor/three.module.min.js';
     if (document.readyState === 'complete') filmStart(); else window.addEventListener('load', filmStart);
   }
   // ----- An even beat for a film playing itself. The page's glide asks here as it starts: where this film's own stretch of the page lies, how many pictures it has, and how many it moves on at each screen refresh.
-  // hz is the refresh rate the glide measured. A film is only even at a rate that divides into the screen's, so the rate aimed for (30 pictures a second for the first film, 120 for a section film unless its data-rate names another: the turbine run is an action to be watched and asks for 30, 20 on a phone; and twice that back up the page) becomes
+  // hz is the refresh rate the glide measured. A film is only even at a rate that divides into the screen's, so the rate aimed for (30 pictures a second for the first film, 120 for a section film unless its data-rate names another: the turbine film is an action to be watched and asks for 30; and twice that back up the page) becomes
   // one picture for a whole number of refreshes, or a whole number of pictures a refresh. Scrolled by hand a film follows the scrollbar exactly as before. -----
   window.KP_BEAT = function (el, down, hz) {
     var F = el === flyEl ? (FILM.ok ? FILM : null) : REELS.filter(function (R) { return R.el === el && R.img[0]; })[0];
