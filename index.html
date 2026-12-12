@@ -595,6 +595,11 @@ html.kb-first .hud { visibility: hidden; }
   .scene > article { width: 100%; }
   .sname { position: static; width: auto; margin: 0 0 calc(22px + 54vw); text-align: left !important; } /* the gap is where this project's 3D model sits */
   .sname b { font-size: clamp(2.5rem, 11vw, 4rem); }
+  #projects .scene:not([data-shape="roads"]) .sname { margin-bottom: 24px; } /* no model and no film under these three names (2026-12-12): the card follows at once. Route Engine alone keeps its gap, for the city */
+}
+@media (min-width: 901px) { /* the same three on a wide screen: nothing hangs under the name, so it stands level with the middle of its card instead of at the top of an empty half. The name takes the far side by its own margin, so the cards stay where they are with the script off */
+  #projects .scene:not([data-shape="roads"]) .sname { position: static; margin-right: auto; }
+  #projects .scene[data-side="left"]:not([data-shape="roads"]) .sname { order: 1; margin-right: 0; margin-left: auto; }
 }
 
 /* ---------- Kia-bot: a small figure in the corner of the screen. A press tells a fact about the chapter on screen; the fourth press, and every tenth after it,
@@ -2284,16 +2289,15 @@ safe(function () {
 // has begun to leave, so the loop goes by its own box). Since 2026-12-09 (Kia: "no dots animations") a project that has a film never draws its dots: the film's still picture stands in its place from the moment the scene comes near,
 // and the film plays over it while it is on screen. With reduced motion the still is all there is. Only if the still or its matte cannot be had do the dots come back. Keyed by the 3D scene's own name for the project.
 // The seven side builds had films too (their own looks, 2026-12-09 and 10) and Surf Alert a film of a barreling wave; Kia took them out on 2026-12-10 ("I really don't like those animations next to the phone and its app"):
-// a side build is shown by its phone alone, and NOFILM keeps its dots away as well. Their files are still in film/ (dial, splitflap, leadtubes, voice, walkforward, agentcity, barrel), unused. ----------
+// a side build is shown by its phone alone, and NOFILM keeps its dots away as well. Their files are still in film/ (dial, splitflap, leadtubes, voice, walkforward, agentcity, barrel), unused.
+// Three projects had films under their names (Mini Maps' map board, Industrial AI Notebook's chart recorder, TheAlgorithms' gear dish); Kia took them out on 2026-12-12 (pale pieces on the dark page: "doesn't fit the background",
+// "boring"). Those projects are shown by their name and their card's live demo; NOFILM keeps their dots away too. Files still in film/ (map, recorder, tarjan), unused. What is left here: the Skills and Contact chapters' films. ----------
 safe(function () {
-  var LOOPS = { mm: { shape: 'wavefront', cls: ' wide', src: 'film/map/map.mp4', small: 'film/map/map-small.mp4', poster: 'film/map/poster.webp', matte: 'film/map/matte.webp' },
-    rec: { shape: 'signal', cls: ' wide', src: 'film/recorder/recorder.mp4', small: 'film/recorder/recorder-small.mp4', poster: 'film/recorder/poster.webp', matte: 'film/recorder/matte.webp' },
-    gears: { shape: 'scc', cls: ' wide', src: 'film/tarjan/tarjan.mp4', small: 'film/tarjan/tarjan-small.mp4', poster: 'film/tarjan/poster.webp', matte: 'film/tarjan/matte.webp' },
-    tk: { host: '#contact .head', cls: ' wide', key: { up: 'film/contact/key-up.webp', down: 'film/contact/key-down.webp' }, src: 'film/contact/contact.mp4', small: 'film/contact/contact-small.mp4', poster: 'film/contact/poster.webp', matte: 'film/contact/matte.webp' }, // tk: the Contact chapter's telegraph key, sending K I A as the dots did. key: press and hold on it and you are the operator (two stills from the film's own camera: key down with its lamp lit, key up)
+  var LOOPS = { tk: { host: '#contact .head', cls: ' wide', key: { up: 'film/contact/key-up.webp', down: 'film/contact/key-down.webp' }, src: 'film/contact/contact.mp4', small: 'film/contact/contact-small.mp4', poster: 'film/contact/poster.webp', matte: 'film/contact/matte.webp' }, // tk: the Contact chapter's telegraph key, sending K I A as the dots did. key: press and hold on it and you are the operator (two stills from the film's own camera: key down with its lamp lit, key up)
     tools: { host: '#skills .head', cls: ' wide', rows: { n: 8, T: 1.5, still: 1 }, src: 'film/skills/skills.mp4', small: 'film/skills/skills-small.mp4', poster: 'film/skills/poster.webp', matte: 'film/skills/matte.webp' } }; // tools: the Skills chapter's server chassis (2026-12-09). host: a chapter has no project name to hang a film under, so it sits in the heading's open space. rows: the film lights one shelf for each row of the skills table, n rows of T seconds each, as the dots did; the page lights the same row of the table from the film's own clock, and its still shows row `still` lit
   if (!('IntersectionObserver' in window)) return;
-  var syncs = [], NOFILM = ['ac', 'surf', 'kb', 'qb', 'la', 'md', 'mg']; window.KP_CLIPS = {};
-  NOFILM.forEach(function (k) { window.KP_CLIPS[k] = 1; }); // the side builds: no film, and no dots either
+  var syncs = [], NOFILM = ['ac', 'surf', 'kb', 'qb', 'la', 'md', 'mg', 'mm', 'rec', 'gears']; window.KP_CLIPS = {};
+  NOFILM.forEach(function (k) { window.KP_CLIPS[k] = 1; }); // the side builds and three of the projects: no film, and no dots either
   Object.keys(LOOPS).forEach(function (k) {
     var L = LOOPS[k], sc = document.querySelector(L.host || '.scene[data-shape="' + L.shape + '"]'), nm = L.host ? sc : sc && sc.querySelector('.sname'); if (!nm) return;
     var v = document.createElement('video'), ok = false, seen = false, soon = 0, ready = false, part = 0;
