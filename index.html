@@ -78,7 +78,7 @@ p, li { text-wrap: pretty; }
 
 a { color: inherit; text-decoration: none; }
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
-summary:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } /* the page's orange in place of the browser's own ring; a button keeps its own corners */
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } /* the page's orange in place of the browser's own ring; a button keeps its own corners */
 [tabindex="-1"]:focus { outline: none; } /* a section that a link has moved the focus to: it is not a control, so it gets no ring */
 ::selection { background: var(--accent); color: var(--on-accent); }
 
@@ -162,15 +162,6 @@ h1 {
 /* Proof under the name: three facts that are stated elsewhere on the page, where a skimming reader sees them first. */
 .proof { list-style: none; display: flex; flex-wrap: wrap; gap: 14px 34px; margin: 30px 0 0; padding: 18px 0 0; border-top: 1px solid var(--line); max-width: 640px; font-size: 13px; color: var(--text-dim); }
 .proof b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 15px; color: var(--bright); margin-bottom: 2px; }
-/* Quick answers: plain disclosure rows, open and close without script. */
-.faq { border-bottom: 1px solid var(--line); }
-.faq details { border-top: 1px solid var(--line); }
-.faq summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 2px; cursor: pointer; list-style: none; font-family: var(--font-display); font-weight: 600; font-size: 1.12rem; color: var(--bright); }
-.faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: ""; flex: none; width: 9px; height: 9px; border-right: 1.5px solid var(--text-dim); border-bottom: 1.5px solid var(--text-dim); transform: rotate(45deg); transition: transform 0.2s; }
-.faq details[open] summary::after { transform: rotate(-135deg); }
-.faq p { margin: 0 2px 22px; max-width: 62ch; color: var(--text); }
-.faq a { color: var(--accent); border-bottom: 1px solid currentColor; }
 .cue { margin-top: 56px; display: inline-flex; flex-direction: column; gap: 8px; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--text-dim); }
 .cue::after { content: ""; width: 1px; height: 32px; background: var(--line); }
 
@@ -1025,17 +1016,6 @@ try {
         <li data-reveal><a class="glass" href="https://www.linkedin.com/in/kiapousti"><span>LinkedIn</span><strong>linkedin.com/in/kiapousti</strong></a></li>
         <li data-reveal><a class="glass" href="https://github.com/kpousti"><span>GitHub</span><strong>github.com/kpousti</strong></a></li>
       </ul>
-      <header class="head" data-reveal style="margin-top:112px;margin-bottom:24px">
-        <p class="eyebrow">Quick answers</p>
-        <h2>Before you ask.</h2>
-      </header>
-      <div class="faq" data-reveal>
-        <details open><summary>Where are you based?</summary><p>San Diego, CA.</p></details>
-        <details><summary>What do you do now?</summary><p>I am a developer at Solar Turbines, a Caterpillar company, in its IT rotational program.</p></details>
-        <details><summary>What work do you enjoy most?</summary><p>Graph algorithms, routing and data layouts.</p></details>
-        <details><summary>Are the demos on this page real?</summary><p>The A*, Dijkstra and Tarjan demos run the real algorithms in your browser. The side build screens show sample data.</p></details>
-        <details><summary>How do I reach you?</summary><p><a href="mailto:kiapousti@gmail.com">Email is the fastest way to reach me.</a></p></details>
-      </div>
       <header class="head" data-reveal style="margin-top:112px;margin-bottom:40px">
         <p class="eyebrow">Off the clock</p>
         <h2>Away from the keyboard.</h2>
