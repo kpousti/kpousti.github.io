@@ -517,6 +517,12 @@ html.kb-first .hud { visibility: hidden; }
   .hero h1 { font-size: clamp(3.7rem, 9vw, 8.6rem); }
 }
 
+/* Looks to try: the test bar (see the script). It exists only with ?themes in the address, so a visitor never gets it. */
+.looks { position: fixed; z-index: 98; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 4px; max-width: calc(100vw - 24px); overflow-x: auto; padding: 5px; background: rgb(var(--panel)); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); }
+.looks button { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 11px; border: 0; border-radius: 6px; background: none; color: var(--text-dim); font: 500 12.5px/1 var(--font-mono); white-space: nowrap; cursor: pointer; }
+.looks button::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--sw); box-shadow: 0 0 0 3px var(--sb), 0 0 0 4px rgba(var(--edge), 0.25); }
+.looks button[aria-pressed="true"] { background: rgba(var(--edge), 0.09); color: var(--bright); }
+@media (max-width: 600px) { .looks { left: 10px; right: 78px; transform: none; max-width: none; } } /* clear of Kia-bot's corner */
 /* Dark project screens keep light text in every theme. */
 .screen, .chat, .mini { --text: var(--s-text); --text-dim: var(--s-dim); --bright: var(--s-bright); --line: var(--s-line); --accent: var(--s-accent); color: var(--s-text); }
 
@@ -1082,10 +1088,20 @@ try {
 // ---------- Shared helpers ----------
 // Each part of the page below runs inside safe(): a fault in one part is reported and the parts after it still run (before, one error stopped everything after it in this script).
 function safe(part) { try { part(); } catch (e) { if (window.console) console.error(e); } }
-// ---------- The page's colours: Hardwood, the one look since 2026-12-06 (Kia's choice; the colour picker, the four other looks and the ocean backdrop of the first of them are gone). Every colour on the page and in the animations comes from here; the same values are in :root in the stylesheet, for the page without scripts. ----------
+// ---------- The page's colours: Hardwood, the one look a visitor gets since 2026-12-06 (Kia's choice; the colour picker, the four other looks of that time and the ocean backdrop of the first of them are gone). Every colour on the page and in the animations comes from here; the same values are in :root in the stylesheet, for the page without scripts. ----------
 var THEMES = {
   volt:    { name: 'Hardwood',     scheme: 'dark',  ink: '#130d09', inkRgb: '19,13,9',    panel: '27,19,13',   screen: '#0c0806', panelc: '#1b130d', line: '#4a3626', text: '#e2d5c6', dim: '#b3a08e', bright: '#fbf3e9', accent: '#f4843a', accentRgb: '244,132,58',  onAccent: '#130d09', edge: '255,255,255', grain: 0.045,
              demo: { glow: '190,165,140', white: '248,239,228', dim: '150,134,118', palette: ['190,165,140', '240,121,43', '120,200,170', '230,200,120', '248,239,228'] } },
+  // Candidate looks, for Kia to compare (2026-12-12, "let's test a few themes"): reached only through the test bar below. Each is three choices in the way the best product sites build a look (a base, one accent,
+  // and how much contrast), with every text colour at 7:1 or better on the page and on panels, as Hardwood is. The films keep their own dark, warm pictures in all of them.
+  graphite: { name: 'Graphite',    scheme: 'dark',  ink: '#0c0c0d', inkRgb: '12,12,13',   panel: '22,22,24',   screen: '#070708', panelc: '#161618', line: '#34343a', text: '#dededa', dim: '#a6a6a2', bright: '#fafaf7', accent: '#f2f2ee', accentRgb: '242,242,238', onAccent: '#0c0c0d', edge: '255,255,255', grain: 0.04, // black and white: the only colour on the page is in the work itself
+             demo: { accent: '244,132,58', glow: '176,176,172', white: '246,246,242', dim: '140,140,137', palette: ['176,176,172', '244,132,58', '120,200,170', '230,200,120', '246,246,242'] } },
+  midnight: { name: 'Midnight',    scheme: 'dark',  ink: '#0a0e17', inkRgb: '10,14,23',   panel: '17,23,36',   screen: '#06090f', panelc: '#111724', line: '#2a3852', text: '#d9e2ef', dim: '#9fb0c9', bright: '#f3f7fd', accent: '#f0b656', accentRgb: '240,182,86',  onAccent: '#0a0e17', edge: '255,255,255', grain: 0.045, // blue-black and gold: Kia-bot's own colours
+             demo: { glow: '150,175,215', white: '238,244,252', dim: '122,140,168', palette: ['150,175,215', '240,182,86', '110,205,185', '232,140,96', '238,244,252'] } },
+  blueprint: { name: 'Blueprint',  scheme: 'dark',  ink: '#0c2038', inkRgb: '12,32,56',   panel: '17,42,71',   screen: '#081729', panelc: '#112a47', line: '#2f5078', text: '#e3ecf7', dim: '#a9bdd6', bright: '#f7fbff', accent: '#ffa257', accentRgb: '255,162,87',  onAccent: '#0c2038', edge: '255,255,255', grain: 0.03, // the drawing sheet taken literally: blueprint blue, pale lines, orange for what matters
+             demo: { glow: '165,195,230', white: '240,246,253', dim: '130,152,182', palette: ['165,195,230', '255,162,87', '120,215,195', '240,214,130', '240,246,253'] } },
+  terminal: { name: 'Terminal',    scheme: 'dark',  ink: '#0a0c0a', inkRgb: '10,12,10',   panel: '17,21,18',   screen: '#050605', panelc: '#111512', line: '#2a352c', text: '#d8e2da', dim: '#9aab9e', bright: '#f0f7f1', accent: '#63de8c', accentRgb: '99,222,140',  onAccent: '#06120a', edge: '255,255,255', grain: 0.045, // a trading terminal: near-black and phosphor green
+             demo: { glow: '150,190,160', white: '236,246,238', dim: '120,142,126', palette: ['150,190,160', '99,222,140', '240,190,90', '120,170,240', '236,246,238'] } },
 };
 // Colors the project screens draw with, and the colors the page-wide scenes draw with. applyTheme fills both.
 var GLOW, AMBER, WHITE, DIM, PALETTE, SCREEN, PANELC, PAGE = {}, THEME_KEY = 'volt';
@@ -1103,6 +1119,20 @@ function applyTheme(key) {
   var meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', t.ink);
 }
 applyTheme('volt');
+// ---------- Looks to try: with ?themes in the address (or ?themes=midnight) a small bar at the bottom of the window switches between the looks above, on any part of the page, and remembers the pick until the tab is closed.
+// It is a test tool for Kia, not part of the page: without ?themes nothing here runs and the page is Hardwood. ----------
+safe(function () {
+  var q = /[?&]themes(?:=([a-z]+))?(?:&|$)/.exec(location.search), key; if (!q) return;
+  try { key = q[1] || sessionStorage.getItem('kp-look'); } catch (e) { key = q[1]; }
+  if (THEMES[key]) applyTheme(key);
+  var bar = document.createElement('div'); bar.className = 'looks'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Looks to try');
+  Object.keys(THEMES).forEach(function (k) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = THEMES[k].name; b.style.setProperty('--sw', THEMES[k].accent); b.style.setProperty('--sb', THEMES[k].ink); b.setAttribute('aria-pressed', String(k === THEME_KEY));
+    b.addEventListener('click', function () { applyTheme(k); try { sessionStorage.setItem('kp-look', k); } catch (e) {} [].forEach.call(bar.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); }); });
+    bar.appendChild(b);
+  });
+  document.body.appendChild(bar);
+});
 var REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var KPNET = navigator.connection || {}; window.KP_CINE = !REDUCE && window.innerWidth >= 1000 && !KPNET.saveData && !/2g|3g/.test(KPNET.effectiveType || ''); // computers with the opening film: the film lies behind the home screen and opens on Kia-bot (see "The opening film"); decided once, at load
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
