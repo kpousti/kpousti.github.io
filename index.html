@@ -585,6 +585,8 @@ html.kb-first .hud { visibility: hidden; }
 .sname .kbs .kbs-say { left: 56%; right: auto; top: 8%; bottom: auto; width: 44%; max-width: 270px; pointer-events: auto; text-align: left; }
 #builds .kbs .kbs-say b { margin: 0 0 4px; font: 600 13px/1.5 var(--font-body); letter-spacing: 0; color: var(--accent); text-wrap: wrap; }
 .sname .kbs .kbs-say span { display: inline; font: inherit; letter-spacing: 0; color: inherit; }
+.kbs-cv { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kbs .kb-big.chg > img { opacity: 0; animation: none; } /* while it is changing, or a ball, the canvas has it */
 .kb.staged .kb-fig { opacity: 0; pointer-events: none; transition: opacity 180ms; }
 @media (max-width: 900px) { .kbs { display: none; } }
 .sname small { display: block; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--accent); margin-bottom: 18px; }
@@ -617,7 +619,7 @@ html.kb-first .hud { visibility: hidden; }
 .kb-walk, .kb-tuck { position: absolute; inset: 0; overflow: hidden; opacity: 0; } /* the walk: twelve pictures side by side in one file, stepped past this window. The tuck (folding into a ball): ten, stepped by the script */
 .kb-fig.left .kb-walk { transform: scaleX(-1); transform-origin: 53.64% 50%; } /* walking left: the same pictures, mirrored about the body's centre line */
 .kb-walk img, .kb-tuck img { inset: 0 auto auto 0; width: 1200%; opacity: 1; transition: none; animation: none; }
-.kb-tuck img { width: 1000%; }
+.kb-tuck img { width: 2000%; } /* twenty frames since 2026-12-12 (ten before) */
 .kb-fig .kb-tuck { transition: opacity 0s 180ms; } /* unrolled, it stays for the 180 ms the resting picture takes to come up under it: its first picture is that same picture, so nothing flickers */
 .kb[data-pose="tuck"] .kb-tuck { transition: none; }
 /* Kia-bot large, where the board will be: the home screen's first picture. Put there by the script; gone once it has folded into its ball. */
@@ -647,8 +649,8 @@ html.kb-first .hud { visibility: hidden; }
 .kb-ball { position: fixed; left: 0; top: 0; z-index: 5; overflow: hidden; border-radius: 50%; pointer-events: none; } /* Kia-bot as a ball, moved by the script: the tuck's last picture, cut to the ball */
 .kb-ball img { position: absolute; max-width: none; transition: opacity 350ms; }
 /* ...and the ball turns to gold (Kia, 2026-12-07): the folded Kia-bot fades off a polished gold ball, lit from the upper left with light coming back up from below */
-.kb-ball { background: radial-gradient(circle at 36% 30%, #fffbe3 0, #fbe08a 9%, #e9b23c 30%, #b57a16 58%, #6b430a 82%, #2e1b04 100%); }
-.kb-ball::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 68% 78%, rgba(255, 214, 130, 0.5) 0, rgba(255, 214, 130, 0) 36%); }
+.kb-ball { background: radial-gradient(circle at 36% 30%, #ffffff 0, #eef2f7 9%, #b4bdc9 30%, #717b89 58%, #353c47 82%, #0d1117 100%); } /* steel since 2026-12-12 (Kia: "a normal ball"): the board's own balls are steel, and Kia-bot's is one of them */
+.kb-ball::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 60% 76%, rgba(255, 228, 200, 0.55) 0, rgba(255, 228, 200, 0) 30%); } /* the warm window the heap's balls all reflect */
 .kb-ball.gold img { opacity: 0; }
 .kb[data-pose="walk"] .kb-walk img { animation: kb-step var(--kb-cycle, 0.4s) steps(12) infinite; }
 @keyframes kb-step { to { transform: translateX(-100%); } }
@@ -2867,7 +2869,7 @@ safe(function () {
   if (!REDUCE && window.scrollY < 40 && !(window.KP_BACK >= 40)) { // phones too since 2026-12-11 (Kia: "add in the beginning portal to the iPhone too"; from 2026-12-06 until then their first screen was all words): there it comes in small, beside the name (see seatP). From 780 px to 999 (the app's own browser pane, a tablet) Kia-bot comes in beside the words, smaller, and the board, which is further down the page there, is not held back
     first = document.createElement('div'); first.className = 'kb-big out wait'; first.setAttribute('aria-hidden', 'true'); first.inAt = 0; // out: unseen until its pictures have loaded; wait: the standing picture comes once it has walked in
     first.innerHTML = '<img src="kiabot/big.webp" alt="" decoding="async">' +
-      '<span class="kb-in"><span><span><img src="kiabot/walk.webp" alt="" decoding="async"></span></span></span>' + (window.innerWidth >= 1000 ? '<span class="kb-tuck"><img src="kiabot/tuck.webp" alt="" decoding="async"></span>' : ''); // the fold's pictures only where it folds (computers): elsewhere it stands until it is scrolled away
+      '<span class="kb-in"><span><span><img src="kiabot/walk.webp" alt="" decoding="async"></span></span></span>' + (window.innerWidth >= 1000 ? '<span class="kb-tuck"><img src="kiabot/fold.webp" alt="" decoding="async"></span>' : ''); // the fold's pictures only where it folds (computers): elsewhere it stands until it is scrolled away
     first.wide = window.innerWidth >= 1000; document.querySelector('.hero').appendChild(first); if (first.wide) document.documentElement.classList.add('kb-first');
     if (window.KP_CINE) { // computers: the film lies behind the home screen and its first picture is Kia-bot standing (64.6% to 79.4% across, 27% to 77% down a 1920 x 1080 picture cropped to cover the screen). The large Kia-bot walks in to exactly there
       var seat = function () { if (!first) return; var vw = window.innerWidth, vh = window.innerHeight, sc = Math.max(vw / 1920, vh / 1080), h = 0.5 * 1080 * sc / 0.96, w = h * 232 / 360; first.style.height = h.toFixed(1) + 'px'; first.style.left = (vw / 2 + 0.22 * 1920 * sc + (0.5 - WALK.mid) * w).toFixed(1) + 'px'; first.style.top = (vh / 2 + 0.02 * 1080 * sc).toFixed(1) + 'px'; };
@@ -2942,10 +2944,10 @@ safe(function () {
   var stage = (function () {
     var sc = document.querySelector('#builds .scene[data-shape="voice"]'), nm = sc && sc.querySelector('.sname');
     if (!nm || window.innerWidth <= 900 || !('IntersectionObserver' in window)) return null;
-    var SELF = ['I am Kia-bot: a hands-free voice agent for the car.', 'Say "Hey Siri, Kia bot" and a phone shortcut sends the question to a FastAPI backend.', 'There, Claude picks a tool: the surf forecast or the calendar.', 'I answer out loud, in one to three short sentences.', 'I never guess. If a tool is down, I say so.', 'The app beside me shows sample data.', 'I was modelled in Blender, like the films on this page.'];
+    var SELF = ['I am Kia-bot: a hands-free voice agent for the car. Press me again.', 'Say "Hey Siri, Kia bot" and a phone shortcut sends the question to a FastAPI backend.', 'There, Claude picks a tool: the surf forecast or the calendar.', 'I answer out loud, in one to three short sentences.', 'I never guess. If a tool is down, I say so.', 'The app beside me shows sample data.', 'I was modelled in Blender, like the films on this page.'];
     var st = document.createElement('div'), n = -1, came = false, seen = false;
     st.className = 'kbs';
-    st.innerHTML = '<button type="button" class="kbs-fig" aria-label="Kia-bot. Press for a fact about it."><span class="kb-big wait"><img src="kiabot/big.webp" alt="" loading="lazy" decoding="async"><span class="kb-in"><span><span>' + (REDUCE ? '' : '<img src="kiabot/walk.webp" alt="" decoding="async">') + '</span></span></span></span></button><p class="kb-bubble kbs-say" role="status" hidden><b>Kia-bot</b><span></span></p>'; // with reduced motion it only stands: the walk's picture is never asked for, and the standing one only once the stage is near
+    st.innerHTML = '<button type="button" class="kbs-fig" aria-label="Kia-bot. Press for a fact about it; press again and it folds into a ball."><span class="kb-big wait"><img src="kiabot/change/0001.webp" alt="" loading="lazy" decoding="async"><span class="kb-in"><span><span>' + (REDUCE ? '' : '<img src="kiabot/walk.webp" alt="" decoding="async">') + '</span></span></span></span></button><p class="kb-bubble kbs-say" role="status" hidden><b>Kia-bot</b><span></span></p>'; // with reduced motion it only stands: the walk's picture is never asked for, and the standing one only once the stage is near
     nm.removeAttribute('aria-hidden'); [].forEach.call(nm.children, function (c) { c.setAttribute('aria-hidden', 'true'); }); // the name is a copy of the card's heading, kept from screen readers; Kia-bot is not
     nm.appendChild(st);
     var fig = st.querySelector('.kbs-fig'), f = st.querySelector('.kb-big'), say = st.querySelector('.kbs-say'), pics = f.querySelectorAll('img');
@@ -2958,9 +2960,30 @@ safe(function () {
     }
     new IntersectionObserver(function (es) {
       seen = es[es.length - 1].intersectionRatio >= 0.6; kb.classList.toggle('staged', seen);
-      if (seen) { hush(); enter(); } else say.hidden = true;
+      if (seen) { hush(); enter(); } else { say.hidden = true; if (CH.ball && !CH.busy) { CH.ball = false; f.classList.remove('chg'); } } // left as a ball and scrolled away: it is itself again when the visitor comes back
     }, { threshold: [0.6] }).observe(st);
-    fig.addEventListener('click', function () { if (!came || f.classList.contains('wait')) return; n = (n + 1) % SELF.length; say.lastChild.textContent = SELF[n]; say.hidden = false; });
+    // Its change on a press (Kia, 2026-12-12: "like Michael Bay ... super intricate small parts transform for 3-5 seconds and then once you click again it goes back to normal with a fact"). The first press tells a fact
+    // and asks for the change's pictures (kiabot/change: 107 see-through pictures of 464 x 720, 3.1 MB, the opening's own rig from a fixed camera). Once they are in, the next press plays them: it folds into the steel
+    // ball in 3.6 s. The press after that plays them backwards and tells the next fact. Until they are in, with reduced motion and under Pause, every press tells a fact.
+    var CH = { n: 107, img: [], got: 0, busy: false, ball: false, cv: null };
+    function chLoad() { if (CH.img.length || REDUCE) return; for (var i = 0; i < CH.n; i++) { var im = new Image(); im.decoding = 'async'; im.onload = function () { CH.got++; }; im.src = 'kiabot/change/' + ('000' + (i + 1)).slice(-4) + '.webp'; CH.img[i] = im; } }
+    function chPlay(dir, done) {
+      if (!CH.cv) { CH.cv = document.createElement('canvas'); CH.cv.width = 464; CH.cv.height = 720; CH.cv.className = 'kbs-cv'; f.appendChild(CH.cv); }
+      var x = CH.cv.getContext('2d'), t0 = performance.now(); CH.busy = true; f.classList.add('chg');
+      (function step(now) {
+        var i = window.KP_PAUSED || !seen ? CH.n - 1 : Math.min(CH.n - 1, Math.floor((now - t0) * 0.03)); // 30 pictures a second; paused or scrolled away, straight to its end
+        x.clearRect(0, 0, 464, 720); x.drawImage(CH.img[dir > 0 ? i : CH.n - 1 - i], 0, 0, 464, 720);
+        if (i < CH.n - 1) { requestAnimationFrame(step); return; }
+        CH.busy = false; CH.ball = dir > 0; if (!CH.ball) f.classList.remove('chg'); if (done) done();
+      })(t0);
+    }
+    function tellSelf() { n = (n + 1) % SELF.length; say.lastChild.textContent = SELF[n]; say.hidden = false; }
+    fig.addEventListener('click', function () {
+      if (!came || f.classList.contains('wait') || CH.busy) return;
+      if (CH.ball) { chPlay(-1, tellSelf); return; } // from the ball: back to itself, with the next fact
+      if (n >= 0 && CH.got === CH.n && !REDUCE && !window.KP_PAUSED) { say.hidden = true; chPlay(1); return; } // a fact has been told and the pictures are in
+      tellSelf(); chLoad();
+    });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') say.hidden = true; });
     return st;
   })();
@@ -3005,7 +3028,8 @@ safe(function () {
     if (first) { var f = first; first = null; f.classList.add('out'); setTimeout(function () { f.remove(); }, 400); }
     if (document.readyState === 'complete') kb.hidden = false;
   }
-  function fold(n) { tuckPic.style.transform = 'translateX(' + (-10 * n) + '%)'; var t = first && first.querySelector('.kb-tuck img'); if (t) t.style.transform = tuckPic.style.transform; }
+  var TK = { n: 20, d: 166.5, cx: 126, up: 97.5 }; // the fold's pictures (kiabot/fold.webp, 2026-12-12: twenty frames of 232 x 360 cut from the opening's own change, Kia-bot to steel ball): in the last one the ball is 166.5 px across, centred 126 px in and 97.5 px above the box's foot
+  function fold(n) { tuckPic.style.transform = 'translateX(' + (-100 / TK.n * n) + '%)'; var t = first && first.querySelector('.kb-tuck img'); if (t) t.style.transform = tuckPic.style.transform; }
   function endAct() { endOut(); if (!ACT) return; ACT = null; ball.hidden = true; fold(0); pose('hero'); home(); }
   // ----- Two acts out in the page (2026-12-06): Kia-bot walks the route that A* has just found in About's city (window.kbCity), and surfs the swell in Surf Alert (window.kbSurf). The 3D scene draws it there.
   // Each plays once a visit, by itself, when its scene is on screen and the page has been still for a moment. The corner is empty while it is out, so there is one Kia-bot at all times; a scroll, a press,
@@ -3030,12 +3054,12 @@ safe(function () {
     var e = now - A.t0, w = window.kbBoard.where(A.i), x, y, s = 1, f, s1 = clamp(11 * w.r, 16, 28) / A.d; // in the board it is a little wider than the gap between two pegs: gold, and plainly the one to follow
     if (!w.live) { endAct(); return; }
     requestAnimationFrame(act);
-    if (A.back) { f = (now - A.back) / 450; if (f >= 1) endAct(); else fold(9 - Math.floor(f * 10)); return; } // unrolling, at home
-    if (e < 450) { fold(Math.floor(e / 45)); return; } // folding
+    if (A.back) { f = (now - A.back) / 450; if (f >= 1) endAct(); else fold(TK.n - 1 - Math.floor(f * TK.n)); return; } // unrolling, at home
+    if (e < 450) { fold(Math.floor(e / 450 * TK.n)); return; } // folding
     if (ball.hidden) { ball.hidden = false; ball.classList.remove('gold'); void ball.offsetWidth; ball.classList.add('gold'); pose('ball'); if (first) { first.remove(); first = null; } } // from here it is the ball, turning to gold: there is only ever one Kia-bot
     if (e < 450 + A.roll) { f = (e - 450) / A.roll; f = f * f * (3 - 2 * f); x = A.x + (A.xr - A.x) * f; y = A.y; } // rolling along the bottom
     else if (e < 1100 + A.roll) { f = (e - 450 - A.roll) / 650; x = A.xr + (w.x - A.xr) * f; y = A.y + (w.y - A.y) * f - (60 + 0.25 * Math.abs(w.y - A.y)) * Math.sin(Math.PI * f); s = 1 + (s1 - 1) * f * f; } // the hop into the hopper
-    else { x = w.x; y = w.y; s = s1; if (w.rest && now - (A.rest = A.rest || now) > 400) { A.back = now; ball.hidden = true; pose('tuck'); fold(9); kb.hidden = false; return; } } // riding its ball down, a moment in the bin, then home
+    else { x = w.x; y = w.y; s = s1; if (w.rest && now - (A.rest = A.rest || now) > 400) { A.back = now; ball.hidden = true; pose('tuck'); fold(TK.n - 1); kb.hidden = false; return; } } // riding its ball down, a moment in the bin, then home
     ball.style.transform = 'translate(' + (x - A.d / 2).toFixed(1) + 'px,' + (y - A.d / 2).toFixed(1) + 'px) scale(' + s.toFixed(3) + ')'; // no turning: a polished ball's light stays where the light is
   }
   // ----- The hand-over (Kia, 2026-12-07: "when I said I wanted him to turn into a ball I meant when you scroll, as that 3-D animation, for him to transform and be the ball dropping as it zooms into the animation;
@@ -3044,16 +3068,16 @@ safe(function () {
   // leaves and the film comes in over the live board (the film's first picture lies exactly on it), and fades as the film closes in and the film's own ball grows large enough to see. The film does not start
   // playing itself until the ball is there (KP_WAIT). If the page comes back to the home screen instead, the ball goes and Kia-bot is in its corner. GOLD: the film's ball in its first pictures, from the animator's
   // path-d.json and path-p.json: x, y as shares of the picture and its width in the picture's pixels. -----
-  var GOLD = window.innerWidth < 700 ? [[0.5043, 0.2933, 10.0], [0.5043, 0.2924, 10.1], [0.5043, 0.2896, 10.6], [0.5043, 0.2848, 11.4], [0.5043, 0.2775, 12.6], [0.5042, 0.2669, 14.4], [0.5042, 0.2514, 16.9], [0.5041, 0.2283, 20.7], [0.504, 0.193, 26.4], [0.5037, 0.1461, 35.5], [0.503, 0.1885, 50.1], [0.5018, 0.3491, 72.7], [0.5004, 0.4906, 102.8], [0.4996, 0.4977, 123.2]] : [[0.5015, 0.2678, 9.4], [0.5015, 0.2673, 9.5], [0.5015, 0.2659, 9.7], [0.5015, 0.2635, 10.1], [0.5015, 0.2602, 10.5], [0.5015, 0.2556, 11.2], [0.5015, 0.2497, 12.0], [0.5015, 0.2422, 13.0], [0.5015, 0.2324, 14.3], [0.5015, 0.2199, 16.1], [0.5015, 0.2036, 18.3], [0.5015, 0.1822, 21.2], [0.5014, 0.1534, 25.1], [0.5014, 0.1139, 30.4], [0.5013, 0.0952, 37.7], [0.5011, 0.1372, 47.8], [0.5008, 0.2428, 61.6], [0.5005, 0.3888, 79.6], [0.5002, 0.4878, 100.7], [0.5, 0.5005, 117.8]];
+  var GOLD = window.innerWidth < 700 ? [[0.558, 0.2992, 6.6], [0.5587, 0.2989, 6.7], [0.5606, 0.2979, 7.1], [0.564, 0.2961, 7.6], [0.5691, 0.2928, 8.5], [0.5767, 0.2875, 9.7], [0.588, 0.2786, 11.5], [0.6052, 0.2635, 14.3], [0.6325, 0.2369, 18.6], [0.6712, 0.1965, 25.7], [0.6474, 0.2417, 38.3], [0.5505, 0.4077, 61.3], [0.5005, 0.4865, 98.6], [0.5, 0.4965, 123.8]] : [[0.5206, 0.2743, 6.3], [0.5206, 0.2745, 6.4], [0.5206, 0.2751, 6.7], [0.5205, 0.2761, 7.2], [0.5203, 0.2776, 8.0], [0.5201, 0.2799, 9.1], [0.5198, 0.2832, 10.8], [0.5194, 0.2882, 13.3], [0.5187, 0.2959, 17.2], [0.5176, 0.3086, 23.6], [0.5155, 0.3312, 34.9], [0.5117, 0.3735, 55.9], [0.5051, 0.4461, 91.7], [0.5, 0.5, 118.3]]; // 2026-12-12: the new films' steel ball (film/new/path-p.json and path-d.json, widths scaled to the page's 720 and 1920 canvases), up to the picture where it fills a seventh of the width
   function handover() {
-    var f = first, tk = f.querySelector('.kb-tuck img'), r = f.getBoundingClientRect(), d = 0.393 * r.height, k = d / 141.5, x0 = r.left + r.width * WALK.mid, y0 = r.bottom - 0.2214 * r.height, t0 = performance.now(), x = x0, y = y0; // the ball in the fold's last picture, as in the board's act
-    first = null; acted = true; window.KP_WAIT = t0 + 640; if (!ballPic.getAttribute('src')) ballPic.src = 'kiabot/tuck.webp'; // first = null: from here the opening is this, and nothing that gives the opening up (a film reaching the corner's strip) cuts the fold short
-    ball.style.width = ball.style.height = d + 'px'; ballPic.style.width = 2320 * k + 'px'; ballPic.style.left = -(2088 + 124.4 - 70.75) * k + 'px'; ballPic.style.top = -(360 - 79.7 - 70.75) * k + 'px';
+    var f = first, tk = f.querySelector('.kb-tuck img'), r = f.getBoundingClientRect(), k = r.height / 360, d = TK.d * k, x0 = r.left + TK.cx * k, y0 = r.bottom - TK.up * k, t0 = performance.now(), x = x0, y = y0; // the ball in the fold's last picture, as in the board's act
+    first = null; acted = true; window.KP_WAIT = t0 + 640; if (!ballPic.getAttribute('src')) ballPic.src = 'kiabot/fold.webp'; // first = null: from here the opening is this, and nothing that gives the opening up (a film reaching the corner's strip) cuts the fold short
+    ball.style.width = ball.style.height = d + 'px'; ballPic.style.width = 232 * TK.n * k + 'px'; ballPic.style.left = -(232 * (TK.n - 1) + TK.cx - TK.d / 2) * k + 'px'; ballPic.style.top = -(360 - TK.up - TK.d / 2) * k + 'px';
     f.classList.add('fold'); unveil();
     function end() { ball.hidden = true; ball.style.opacity = ''; ball.classList.remove('gold'); f.remove(); pose('hero'); home(); }
     (function step(now) {
       var e = now - t0, F = window.kbFilm ? window.kbFilm() : null;
-      if (e < 300) { tk.style.transform = 'translateX(' + (-10 * Math.min(9, Math.floor(e / 30))) + '%)'; requestAnimationFrame(step); return; } // folding, where it stands
+      if (e < 300) { tk.style.transform = 'translateX(' + (-100 / TK.n * Math.min(TK.n - 1, Math.floor(e / 300 * TK.n))) + '%)'; requestAnimationFrame(step); return; } // folding, where it stands
       if (ball.hidden) { ball.hidden = false; ball.classList.remove('gold'); void ball.offsetWidth; ball.classList.add('gold'); f.remove(); } // from here it is the ball, turning to gold: there is only ever one Kia-bot
       var g = F && F.at ? GOLD[F.pic - 1] : null, u = clamp((e - 300) / 400, 0, 1), sm = u * u * (3 - 2 * u), w = d, o = 1;
       if (!F || (F.at && !g) || (u >= 1 && !kb.hidden && !kb.classList.contains('away'))) { end(); return; } // no film after all, its ball is past these pictures, or the page is back on the home screen with Kia-bot in its corner
@@ -3072,11 +3096,11 @@ safe(function () {
     }
     if (acted || ACT || SHOW || REDUCE || !B || !bubble.hidden || (!first && kb.hidden) || kb.classList.contains('away') || document.hidden) return;
     var pk = B.pick(1250 + roll), w = pk && B.where(pk.i); if (!w || w.y < 70 || w.y + 190 * w.r > innerHeight - 10 || w.x < 20 || w.x > innerWidth - 20) return; // the hopper and the bins must both be on screen
-    if (!tuckPic.getAttribute('src')) { tuckPic.onload = tryAct; tuckPic.src = ballPic.src = 'kiabot/tuck.webp'; return; } // its pictures are asked for the first time the act could play
+    if (!tuckPic.getAttribute('src')) { tuckPic.onload = tryAct; tuckPic.src = ballPic.src = 'kiabot/fold.webp'; return; } // its pictures are asked for the first time the act could play
     if (!tuckPic.naturalWidth) return;
     acted = true; clearTimeout(still);
-    var r = (first || fig).getBoundingClientRect(), d = 0.393 * r.height, k = d / 141.5, x0 = r.left + r.width * WALK.mid, y0 = r.bottom - 0.2214 * r.height; // the ball in the tuck's last picture: 141.5 px across in a 232 x 360 box, centred 79.7 px above the box's foot
-    ball.style.width = ball.style.height = d + 'px'; ballPic.style.width = 2320 * k + 'px'; ballPic.style.left = -(2088 + 124.4 - 70.75) * k + 'px'; ballPic.style.top = -(360 - 79.7 - 70.75) * k + 'px';
+    var r = (first || fig).getBoundingClientRect(), k = r.height / 360, d = TK.d * k, x0 = r.left + TK.cx * k, y0 = r.bottom - TK.up * k; // the ball in the fold's last picture (TK)
+    ball.style.width = ball.style.height = d + 'px'; ballPic.style.width = 232 * TK.n * k + 'px'; ballPic.style.left = -(232 * (TK.n - 1) + TK.cx - TK.d / 2) * k + 'px'; ballPic.style.top = -(360 - TK.up - TK.d / 2) * k + 'px';
     var hud = document.querySelector('.hud').getBoundingClientRect(), mid = hud.left + hud.width / 2; // the readout is centred under the board
     ACT = { i: pk.i, t0: now, x: x0, y: y0, xr: roll ? mid - 255 * (mid > x0 ? 1 : -1) : x0, roll: roll, d: d, open: !!first, sy: window.scrollY }; // from its corner it rolls to a spot between the text and the board, so its hop crosses neither the text nor the readout
     if (first) { first.classList.add('fold'); unveil(); } else pose('tuck'); // the board fades in as the large one folds
@@ -4250,10 +4274,13 @@ import * as THREE from './vendor/three.module.min.js';
   // ----- The opening film. The fly-through can be played from a film: a camera move over the same board, rendered in Blender (blender/film_galton.py) as numbered pictures with no background, film/d for computers and film/p for phones.
   // The page draws the picture that matches the scroll. The pictures load quietly after the page is up; until every one is there the live fly-through plays as before, and the film takes over only while it is off screen.
   // No film with reduced motion, when the visitor has asked to save data, or on a slow connection. -----
-  var NET = navigator.connection || {}, CINE = !REDUCE && !NET.saveData && !/2g|3g/.test(NET.effectiveType || ''), FILM = { tf: '', tiny: null, cine: false, in: window.KP_CINE ? 72 : 0, carry: window.KP_CINE ? 20 : 1, wv: [], n: PHONE ? 80 : window.KP_CINE ? 173 : 120, dir: PHONE ? './film/p/' : './film/d/', img: [], got: 0, loaded: false, ok: false, cut: false, out: 0, at: -1, a: -1, cv: document.getElementById('film'), ctx: null, stage: thru && thru.querySelector('.thru-stage'), so: '', st: '' };
+  // (Kia, 2026-12-12: "make it like 4K") tried the same day: the opening's pictures at 2560 x 1440 on screens with 2400 or more real pixels across. Measured in Safari's engine on this Mac, idle, twice: 15 pictures a second against 24 for the 1920 set (it did not
+  // reach the end in 11 s), and 3.9 GB of browser memory against 2.8. Left out; the pictures stay 1920 x 1080 like every other film here (film/new/d has the 2560 renders).
+  var NET = navigator.connection || {}, CINE = !REDUCE && !NET.saveData && !/2g|3g/.test(NET.effectiveType || ''), FILM = { tf: '', tiny: null, cine: false, in: window.KP_CINE ? 113 : 0, carry: window.KP_CINE ? 14 : 1, wv: [], n: PHONE ? 80 : window.KP_CINE ? 220 : 120, dir: PHONE ? './film/p/' : './film/d/', img: [], got: 0, loaded: false, ok: false, cut: false, out: 0, at: -1, a: -1, cv: document.getElementById('film'), ctx: null, stage: thru && thru.querySelector('.thru-stage'), so: '', st: '' };
   FILM.j = PHONE ? 61 : 87 - (FILM.carry - 1) + FILM.in; // the lit pricing tree, still close and filling the screen (the film's own picture 88 of 120, 62 of 80): the film ends here and dissolves into "graphs". Until 2026-12-09 it held picture 100 (67), where the camera has already pulled back to the whole board, small and flat on its dark panel: Kia asked for the film not to end on that
-  // On computers the film opens on Kia-bot (2026-12-07; redone 2026-12-09 on Kia's ask for a mechanical transformation): 72 pictures (film/d/in: it stands on the page's colour, draws in its legs, arms and antenna, its own head and body plates slide out, turn over to their gold side and lock into a ball, which drops into the hopper as the film's gold ball; blender/film_galton_intro3.py)
-  // take the place of the film's first 19 (the plain whole board and the move in on the hopper), and the film carries on at its own picture 20. film/d/wave: 16 pictures of it waving, in the first picture's framing, shown in a loop while the page is at its top.
+  // On computers the film opens on Kia-bot (2026-12-07; a first mechanical change 2026-12-09; remade 2026-12-12 on Kia's ask for "smaller intricate accurate parts" and "a normal ball"): 113 pictures (film/d/in: it stands on the page's colour, draws in its limbs, its lacquer skin turns over ring by ring
+  // into 160 small steel tiles that lock into a ball bearing the size of the board's own, which drops onto the heap in the hopper and cannot be told from the rest; blender/film_opening_remake.py) take the place of the film's first 13, and the film (blender/film_board_small.py) carries on at its own picture 14,
+  // which is the same picture as the opening's last. film/d/wave: 16 pictures of it waving, in the first picture's framing, shown in a loop while the page is at its top.
   if (FLY && FILM.cv && CINE) {
     flyEl.classList.add('filmed'); FILM.ctx = FILM.cv.getContext('2d'); if (PHONE) { FILM.cv.width = 720; FILM.cv.height = 1280; }
     if (window.KP_CINE) { FILM.cine = true; flyEl.classList.add('cine'); var heroH = function () { document.documentElement.style.setProperty('--hero-h', hero.offsetHeight + 'px'); }; heroH(); window.addEventListener('resize', heroH); if (window.ResizeObserver) new ResizeObserver(heroH).observe(hero); } // the home screen's height is its words' where the window is short, and changes as the fonts arrive: the film must start exactly at the page's top whatever it is
