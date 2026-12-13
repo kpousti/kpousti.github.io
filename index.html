@@ -1165,7 +1165,6 @@ try {
     </div>
   </section>
 
-  <section class="reel" data-film="armillary" data-frames="120" data-frames-p="80" aria-hidden="true"><div class="fly-stage"><canvas class="film" width="1920" height="1080"></canvas></div></section>
   <section class="chapter" id="skills" data-shape="sphere">
     <div class="wrap">
       <header class="head" data-reveal>
@@ -1186,7 +1185,6 @@ try {
     </div>
   </section>
 
-  <section class="reel" data-film="lamp" data-frames="120" data-frames-p="80" aria-hidden="true"><div class="fly-stage"><canvas class="film" width="1920" height="1080"></canvas></div></section>
   <section class="chapter" id="contact" data-shape="wave" data-size="0.7">
     <div class="wrap">
       <header class="head" data-reveal>
@@ -2505,6 +2503,7 @@ safe(function () {
   if (REDUCE) return;
   var curtains = [];
   document.querySelectorAll('main > .chapter').forEach(function (ch, k) {
+    if (ch.id === 'skills' || ch.id === 'contact') return; // (Kia, 2026-12-12: no animation into Skills or Contact) these two open plainly: no film and no title card
     var eb = ch.querySelector('.head .eyebrow'), name = eb ? eb.textContent.trim() : '';
     var c = document.createElement('div'), strips = window.innerWidth < 700 ? 4 : 6, html = '';
     c.className = 'curtain'; c.setAttribute('aria-hidden', 'true');
@@ -4303,9 +4302,7 @@ import * as THREE from './vendor/three.module.min.js';
   var OUT = { // each film's own drift as it dissolves (e: 0 to 1)
     turbine: function (e) { return 'scale(' + (1 + 0.16 * e).toFixed(4) + ')'; }, // on toward the light Kia-bot has stopped to face
     route: function (e) { return 'translate3d(0,' + (-6 * e).toFixed(2) + 'vh,0) scale(' + (1 + 0.05 * e).toFixed(4) + ')'; }, // up and away, the way the route ran
-    phone: function (e) { return 'scale(' + (1 - 0.08 * e).toFixed(4) + ')'; }, // set back down
-    armillary: function (e) { return 'rotate(' + (4 * e).toFixed(2) + 'deg) scale(' + (1 + 0.12 * e).toFixed(4) + ')'; }, // still turning
-    lamp: function (e) { return 'scale(' + (1 + 0.1 * e).toFixed(4) + ')'; } // toward the light
+    phone: function (e) { return 'scale(' + (1 - 0.08 * e).toFixed(4) + ')'; } // set back down. (Kia, 2026-12-12: the films before Skills and Contact are out; those chapters open on their own title cards)
   };
   if (CINE) Array.prototype.forEach.call(document.querySelectorAll('.reel'), function (el) {
     var c = el.querySelector('canvas'), name = el.getAttribute('data-film'), R = { el: el, cv: c, ctx: c.getContext('2d'), n: +el.getAttribute(PHONE ? 'data-frames-p' : 'data-frames') || (PHONE ? 80 : 120), dir: './film/' + name + (PHONE ? '/p/' : '/d/'), img: [], got: 0, next: 0, on: false, at: -1, a: 0, tf: '', ca: 0, out: OUT[name] || OUT.lamp, dim: name === 'lamp', rate: +el.getAttribute(PHONE ? 'data-rate-p' : 'data-rate') || 120 }; // rate: pictures a second when the page plays the film by itself. A camera move goes by in a second (120); a film with an action in it (Kia-bot running through the turbine) names a slower one, so that it lasts seven seconds
