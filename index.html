@@ -575,6 +575,18 @@ html.kb-first .hud { visibility: hidden; }
 .sname .loop.wide { aspect-ratio: 3 / 2; width: min(calc(100% + 2vw), 640px, 80vh); } /* a landscape piece */
 .sname .loop.barrel { top: calc(100% + 14px); aspect-ratio: 16 / 9; box-sizing: border-box; border: 1px solid var(--line); border-radius: 8px; } /* Surf Alert's film of the barrel: framed like the cards and not cut out, because the footage has a bright sky */
 @media (max-width: 900px) { .sname .loop { display: none; } } /* a window narrowed after loading: up to 900 px a side build is its phone alone */
+/* Kia-bot beside its own build (wide screens): a stage the size of a build's film, under the name. The figure is a button; its bubble opens beside it. */
+.kbs { position: absolute; left: 0; top: calc(100% + 8px); width: min(calc(100% + 2vw), 640px, 80vh); aspect-ratio: 3 / 2; }
+.scene[data-side="left"] .sname .kbs { left: auto; right: 0; }
+.sname.far .kbs { visibility: hidden; }
+.kbs-fig { position: absolute; left: 36%; top: 54%; height: 78%; aspect-ratio: 232 / 360; transform: translate(-50%, -50%); padding: 0; border: 0; border-radius: var(--r-lg); background: none; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.kbs-fig .kb-big { left: 50%; top: 50%; height: 100%; }
+.sname .kbs span { margin-top: 0; } /* the stage sits inside the name's block: none of the name's own rules for b and span may reach Kia-bot or what it says */
+.sname .kbs .kbs-say { left: 56%; right: auto; top: 8%; bottom: auto; width: 44%; max-width: 270px; pointer-events: auto; text-align: left; }
+#builds .kbs .kbs-say b { margin: 0 0 4px; font: 600 13px/1.5 var(--font-body); letter-spacing: 0; color: var(--accent); text-wrap: wrap; }
+.sname .kbs .kbs-say span { display: inline; font: inherit; letter-spacing: 0; color: inherit; }
+.kb.staged .kb-fig { opacity: 0; pointer-events: none; transition: opacity 180ms; }
+@media (max-width: 900px) { .kbs { display: none; } }
 .sname small { display: block; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--accent); margin-bottom: 18px; }
 .sname b { display: block; font-family: var(--font-display); font-weight: 600; font-stretch: 86%; font-size: clamp(3rem, 6.4vw, 6.2rem); line-height: 0.95; letter-spacing: -0.03em; color: var(--bright); text-wrap: balance; }
 .sname span { display: block; margin-top: 20px; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--text-dim); }
@@ -1111,7 +1123,7 @@ try {
           <div class="screen"><canvas role="img" data-demo="voice" style="height:120px" aria-label="Animated voice waveform"></canvas>
           <div class="chat" aria-label="Sample exchange with Kia-bot">
             <p class="q">How is the surf tomorrow morning?</p>
-            <p class="tools">→ surf_forecast · tides</p>
+            <p class="tools">→ get_surf_forecast</p>
             <p class="a">Three to four feet with light offshore wind. Best window is 6:30 to 8.</p>
           </div></div>
           <div class="feature-body">
@@ -1258,6 +1270,12 @@ try {
 <script>
 // ---------- Shared helpers ----------
 // Each part of the page below runs inside safe(): a fault in one part is reported and the parts after it still run (before, one error stopped everything after it in this script).
+// Kia-bot's app: the sample questions its Talk screen goes through, one a turn, and its History screen lists (Kia, 2026-12-12: "more variety of questions"). Sample data; the tools named are the bot's real two (its own repository: get_surf_forecast gives waves, wind and tides; get_calendar gives events and free time).
+var KB_TALK = [['How is the surf tomorrow morning?', 'get_surf_forecast', 'Three to four feet with light offshore wind. Best window is 6:30 to 8.'],
+  ['What is on my calendar today?', 'get_calendar', 'Two meetings, at 9 and at 2. You are free from 10 to 2.'],
+  ['When am I free Friday to surf?', 'get_calendar · get_surf_forecast', 'You are free until 10. The surf is best from 6:30 to 8, so go early.'],
+  ['When is low tide today?', 'get_surf_forecast', 'Low tide is at 2:10 this afternoon. It comes back up until about 8.'],
+  ['Is it too windy to paddle out after work?', 'get_surf_forecast', 'Yes. Twelve miles an hour onshore by five. Tomorrow before 8 is cleaner.']];
 function safe(part) { try { part(); } catch (e) { if (window.console) console.error(e); } }
 // ---------- The page's colours: Midnight, the one look since 2026-12-12 (Kia's pick: blue-black and gold, Kia-bot's own colours). Before it: Hardwood from 2026-12-06, and a colour picker with five looks before that.
 // On 2026-12-12 five looks were tried side by side behind a test bar (Hardwood, Graphite, Midnight, Blueprint, Terminal: commit 3b41ea3 has them all). Every colour on the page and in the animations comes from here;
@@ -1805,13 +1823,14 @@ safe(function () {
       function typer(p) { // split a paragraph into shown and hidden parts so the layout never jumps
         var full = p.textContent, on = document.createElement('span'), off = document.createElement('span'), last = -1;
         off.className = 'off'; p.textContent = ''; on.textContent = full; p.appendChild(on); p.appendChild(off);
-        return { len: full.length, set: function (k) { k = Math.round(k); if (k === last) return; last = k; on.textContent = full.slice(0, k); off.textContent = full.slice(k); p.classList.toggle('none', !k); } }; // none: not a letter of it said yet (inside the phone it is a speech bubble, which is not there until then)
+        return { len: full.length, say: function (x) { full = x; this.len = x.length; last = -1; }, set: function (k) { k = Math.round(k); if (k === last) return; last = k; on.textContent = full.slice(0, k); off.textContent = full.slice(k); p.classList.toggle('none', !k); } }; // none: not a letter of it said yet (inside the phone it is a speech bubble, which is not there until then)
       }
       var chat = el.closest('.build').querySelector('.chat');
       s.q = typer(chat.querySelector('.q')); s.a = typer(chat.querySelector('.a')); s.tools = chat.querySelector('.tools');
     },
     draw: function (ctx, w, h, t, s) {
-      var u = REDUCE ? 9000 : t % 11000, listening = !REDUCE && u < 2800;
+      var u = REDUCE ? 9000 : t % 11000, listening = !REDUCE && u < 2800, turn = REDUCE ? 0 : Math.floor(t / 11000) % KB_TALK.length;
+      if (turn !== s.turn) { s.turn = turn; s.q.say(KB_TALK[turn][0]); s.tools.textContent = '→ ' + KB_TALK[turn][1]; s.a.say(KB_TALK[turn][2]); } // a new question each turn
       s.q.set(s.q.len * clamp(u / 2600, 0, 1));
       s.tools.style.opacity = u > 3000 ? 1 : 0.15;
       s.a.set(s.a.len * clamp((u - 4000) / 3200, 0, 1));
@@ -2444,17 +2463,17 @@ safe(function () {
 // History: Kia took these out on 2026-12-10 after seeing them over the phones on his iPhone ("I really don't like those animations next to the phone and its app") and asked for them back on 2026-12-12 for the
 // one-to-a-row layout ("bring back the animations next to the side builds"); so: wide screens only. Gone for good on 2026-12-12: the films under three projects' names (Mini Maps, Industrial AI Notebook,
 // TheAlgorithms: "doesn't fit the background"; then "Leave them off") and the films in the Skills and Contact headings (a server chassis; a telegraph key with a flashing lamp). Nothing draws 3D dots in their place
-// (Kia, 2026-12-09: "no dots animations"): KP_CLIPS tells the 3D scene so. Unused files are still in film/ (map, recorder, tarjan, skills, contact). ----------
+// (Kia, 2026-12-09: "no dots animations"): KP_CLIPS tells the 3D scene so. The Kia-bot build has no film since 2026-12-12 either (its valve radio "seems so shallow"): Kia-bot itself stands there
+// (see "Kia-bot beside its own build"). Unused files are still in film/ (map, recorder, tarjan, skills, contact, voice). ----------
 safe(function () {
   var LOOPS = { ac: { shape: 'city', cls: ' wide', src: 'film/agentcity/agentcity.mp4', poster: 'film/agentcity/poster.webp', matte: 'film/agentcity/matte.webp' },
     surf: { shape: 'wave', cls: ' barrel', src: 'film/barrel/barrel.mp4', poster: 'film/barrel/poster.webp' }, // framed, not cut out: no matte
-    kb: { shape: 'voice', cls: ' wide', src: 'film/voice/voice.mp4', poster: 'film/voice/poster.webp', matte: 'film/voice/matte.webp' },
     qb: { shape: 'histogram', cls: ' wide', src: 'film/walkforward/walkforward.mp4', poster: 'film/walkforward/poster.webp', matte: 'film/walkforward/matte.webp' },
     la: { shape: 'funnel', cls: ' wide', src: 'film/leadtubes/leadtubes.mp4', poster: 'film/leadtubes/poster.webp', matte: 'film/leadtubes/matte.webp' },
     md: { shape: 'candles', cls: ' crop', src: 'film/dial/dial.mp4', poster: 'film/dial/poster.webp', matte: 'film/dial/matte.webp' },
     mg: { shape: 'spiral', cls: ' wide', src: 'film/splitflap/splitflap.mp4', poster: 'film/splitflap/poster.webp', matte: 'film/splitflap/matte.webp' } };
   var syncs = []; window.KP_CLIPS = {};
-  ['mm', 'rec', 'gears', 'tk', 'tools'].concat(Object.keys(LOOPS)).forEach(function (k) { window.KP_CLIPS[k] = 1; }); // none of these scenes draws dots, with or without a film
+  ['mm', 'rec', 'gears', 'tk', 'tools', 'kb'].concat(Object.keys(LOOPS)).forEach(function (k) { window.KP_CLIPS[k] = 1; }); // none of these scenes draws dots, with or without a film
   if (window.innerWidth <= 900 || !('IntersectionObserver' in window)) return; // decided once, at load
   Object.keys(LOOPS).forEach(function (k) {
     var L = LOOPS[k], sc = document.querySelector('#builds .scene[data-shape="' + L.shape + '"]'), nm = sc && sc.querySelector('.sname'); if (!nm) return;
@@ -2557,8 +2576,9 @@ safe(function () {
       sec('Notification') + card(row('Morning alert', 'One notification, only if it is worth it', sw(true)) + row('Send at', '', step(390, 'time', 15)) + row('Only above', '', step(3, 'ft', 1)))] },
     voice: { feat: ["Ask out loud; it answers out loud.", "The tools it can call to answer.", "What was asked before."], name: 'Kia-bot', tint: '#f2b56b', ico: ico('#f2b56b', '<rect x="5" y="10" width="2.6" height="6" rx="1.3"/><rect x="9.4" y="6" width="2.6" height="14" rx="1.3"/><rect x="13.8" y="8.5" width="2.6" height="9" rx="1.3"/><rect x="18.2" y="11" width="2.6" height="4" rx="1.3"/>'), tabs: ['Talk', 'Tools', 'History'], views: [
       CV + '<button class="ios-mic" data-mic aria-label="Talk" aria-pressed="false"><svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="#0b0d14" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6.5" y="1" width="7" height="12" rx="3.5" fill="#0b0d14"/><path d="M3 10a7 7 0 0 0 14 0M10 17v4"/></svg></button><p class="ios-sub" data-mic-label style="text-align:center">Tap to talk</p>',
-      sec('Tools it can call') + card(row('surf_forecast', 'Called when you ask about waves', sw(true), 'ƒ') + row('tides', 'Called when you ask about waves', sw(true), 'ƒ')),
-      sec('Earlier') + card(row('How is the surf tomorrow morning?', 'sample · answered out loud'))] },
+      sec('Tools it can call') + card(row('get_surf_forecast', 'Waves, wind and tides, up to three days', sw(true), 'ƒ') + row('get_calendar', 'Events and free time, read-only', sw(true), 'ƒ')) +
+        sec('How it answers') + card(row('Out loud', 'One to three short sentences') + row('Live data only', 'It never guesses, and says when a tool is down') + row('Up to six tool calls', 'For one question')),
+      sec('Earlier') + card(KB_TALK.map(function (x) { return row(x[0], 'sample · answered out loud'); }).join(''))] },
     histogram: { feat: ["Train and test stretches on synthetic prices.", "Fit on one stretch, test on the next, six times.", "Fees and slippage come off every trade."], name: 'Walkforward', tint: '#f2b56b', ico: ico('#f2b56b', '<rect x="4" y="15" width="3" height="6"/><rect x="8.5" y="11" width="3" height="10"/><rect x="13" y="13" width="3" height="8"/><rect x="17.5" y="7" width="3" height="14"/><path d="M7 5h9v2H9v3H7z"/>'), tabs: ['Chart', 'Folds', 'Costs'], views: [
       CV + sec('Run') + card(row('Mode', '', chip('Paper trading')) + row('Prices', '', chip('Synthetic')) + row('Validation', '', '<b>Walk-forward</b>')),
       sec('Six folds') + card([1, 2, 3, 4, 5, 6].map(function (k) { return row('<b>Fold ' + k + '</b>', '', '<span class="ios-bar two" style="max-width:130px"><i style="width:' + (30 + k * 10) + '%"></i><i style="width:10%"></i></span>'); }).join('')) + '<p class="ios-sub" style="padding:8px 4px">Blue is the stretch it fits on, amber the stretch it is tested on.</p>',
@@ -2916,6 +2936,34 @@ safe(function () {
       gl.uniform1f(uT, t); gl.uniform1f(uO, Math.max(o, 0)); gl.drawArrays(gl.TRIANGLES, 0, 3); requestAnimationFrame(draw);
     })(t0);
   }
+  // ----- Kia-bot beside its own build (Kia, 2026-12-12: "the animation should be next to it, of the robot walking through the portal, but just the robot there, and you can click and it'll tell you facts about
+  // the Kia-bot"). On a screen wider than 900 px, under the Kia-bot build's name, where the other builds have a film: the portal opens, Kia-bot walks in and stands, and each press tells the next fact about itself.
+  // (Its change into a ball on a press comes when those pictures are rendered.) While it stands on screen the corner is empty, so there is one Kia-bot at a time. With reduced motion it simply stands there. -----
+  var stage = (function () {
+    var sc = document.querySelector('#builds .scene[data-shape="voice"]'), nm = sc && sc.querySelector('.sname');
+    if (!nm || window.innerWidth <= 900 || !('IntersectionObserver' in window)) return null;
+    var SELF = ['I am Kia-bot: a hands-free voice agent for the car.', 'Say "Hey Siri, Kia bot" and a phone shortcut sends the question to a FastAPI backend.', 'There, Claude picks a tool: the surf forecast or the calendar.', 'I answer out loud, in one to three short sentences.', 'I never guess. If a tool is down, I say so.', 'The app beside me shows sample data.', 'I was modelled in Blender, like the films on this page.'];
+    var st = document.createElement('div'), n = -1, came = false, seen = false;
+    st.className = 'kbs';
+    st.innerHTML = '<button type="button" class="kbs-fig" aria-label="Kia-bot. Press for a fact about it."><span class="kb-big wait"><img src="kiabot/big.webp" alt="" loading="lazy" decoding="async"><span class="kb-in"><span><span>' + (REDUCE ? '' : '<img src="kiabot/walk.webp" alt="" decoding="async">') + '</span></span></span></span></button><p class="kb-bubble kbs-say" role="status" hidden><b>Kia-bot</b><span></span></p>'; // with reduced motion it only stands: the walk's picture is never asked for, and the standing one only once the stage is near
+    nm.removeAttribute('aria-hidden'); [].forEach.call(nm.children, function (c) { c.setAttribute('aria-hidden', 'true'); }); // the name is a copy of the card's heading, kept from screen readers; Kia-bot is not
+    nm.appendChild(st);
+    var fig = st.querySelector('.kbs-fig'), f = st.querySelector('.kb-big'), say = st.querySelector('.kbs-say'), pics = f.querySelectorAll('img');
+    function enter() {
+      if (came) return;
+      if (![].every.call(pics, function (im) { return im.complete && im.naturalWidth > 0; })) { setTimeout(function () { if (seen) enter(); }, 250); return; } // its pictures are still coming
+      came = true;
+      if (REDUCE || window.KP_PAUSED) { f.classList.remove('wait'); return; }
+      portal(f, function (ok) { if (!ok) { f.classList.remove('wait'); return; } f.classList.add('walk'); setTimeout(function () { f.classList.remove('wait', 'walk'); f.classList.add('thru'); }, 2040); });
+    }
+    new IntersectionObserver(function (es) {
+      seen = es[es.length - 1].intersectionRatio >= 0.6; kb.classList.toggle('staged', seen);
+      if (seen) { hush(); enter(); } else say.hidden = true;
+    }, { threshold: [0.6] }).observe(st);
+    fig.addEventListener('click', function () { if (!came || f.classList.contains('wait')) return; n = (n + 1) % SELF.length; say.lastChild.textContent = SELF[n]; say.hidden = false; });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') say.hidden = true; });
+    return st;
+  })();
   // ----- A third act out in the page (Kia, 2026-12-11: "add in the beginning portal to the iPhone app too"): in Side builds the Kia-bot app opens the way the page does. Once a visit, when most of its phone is on screen
   // and the page is still, a black launch screen comes over the app (under the status bar), the portal opens on it, Kia-bot walks in, the portal closes behind it and the launch screen lifts. Started and ended with the other two
   // (see "Two acts out in the page"): the corner is empty meanwhile, and a scroll, a press, Escape or Pause ends it. -----
@@ -2924,7 +2972,7 @@ safe(function () {
     if (!scr) return;
     function end(tell) { var l = L; if (!l) return; L = null; l.t.forEach(clearTimeout); l.el.classList.add('off'); setTimeout(function () { l.el.remove(); }, 400); if (tell) l.done(); }
     window.kbPhone = {
-      here: function () { var r = scr.getBoundingClientRect(); return scr.classList.contains('ios') && Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 56) > 0.85 * r.height; },
+      here: function () { var r = scr.getBoundingClientRect(); return !stage && scr.classList.contains('ios') && Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 56) > 0.85 * r.height; },
       ready: function () { if (!pics) pics = ['kiabot/big.webp', 'kiabot/walk.webp'].map(function (u) { var im = new Image(); im.src = u; return im; }); return pics.every(function (im) { return im.complete && im.naturalWidth > 0; }); },
       on: function () { return !!L; }, stop: function () { end(false); },
       go: function (done) {
